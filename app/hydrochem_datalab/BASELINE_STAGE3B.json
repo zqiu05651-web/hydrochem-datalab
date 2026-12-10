@@ -1,0 +1,164 @@
+{
+  "baseline_name": "stage3b-read-only-data-diagnostics",
+  "stage": "3B",
+  "baseline_version": "1.0.1",
+  "created_date": "2026-11-25",
+  "acceptance_status": "implementation_complete_pending_review",
+  "stage3_overall_status": "in_progress",
+  "interface_version": "1.0.0",
+  "design_record": "STAGE3B_DESIGN_2026-11-25.md",
+  "formal_acceptance_record": "STAGE3A_ACCEPTANCE_2026-11-25.md",
+  "production_files": [
+    "core/diagnostics.py"
+  ],
+  "test_files": [
+    "tests/test_diagnostics.py",
+    "tests/test_baseline_stage3b.py"
+  ],
+  "files": {
+    "core/diagnostics.py": "6AA958569B343F535C3DABA52B6EFEA7E7E8CA26A0ADAC90A89BDB67B9CF5B05",
+    "tests/test_diagnostics.py": "4227DF22A86C367AB27BD37E94B5281A4D164564911F2B1CF9A103160DB231D5",
+    "tests/test_baseline_stage3b.py": "28C5C7E21D7C19955A09AD21721DE78D60C611DA263491EB14B716B151987FC2"
+  },
+  "upstream_baselines": {
+    "BASELINE_STAGE1.json": {
+      "sha256": "93D9981B2136CC95FF8CB5A47697906494845AA9A823A8EA437E80636810CDE6",
+      "acceptance_status": "frozen"
+    },
+    "BASELINE_STAGE2A.json": {
+      "sha256": "B12AE47FA73F446ABCFDFDB6DBB57AF1E8302FA93C294480455C418B4B73F9E9",
+      "acceptance_status": "frozen"
+    },
+    "BASELINE_STAGE2B1.json": {
+      "sha256": "71B0A33F0F94C178C2A87C4E31D3EE4BD079DACD84E9ACA4D88DCC05607F9856",
+      "acceptance_status": "frozen"
+    },
+    "BASELINE_STAGE2B2.json": {
+      "original_sha256": "50EDF6D3F8795CF6D2E42D9116AEB9F50E393CB91B6FFB168BF431708217C32A",
+      "approved_revision_sha256": "13CBC8072D085EBE348810C98739A3B164F51BB489550391A7F7F30BB0F0B1DA",
+      "acceptance_status": "complete"
+    },
+    "BASELINE_STAGE3A.json": {
+      "sha256": "74B1F690B227D96EF1FA9BEBCDB1B67A915E7B7669890F9E4ACD98CA005D007B",
+      "acceptance_status": "accepted_and_frozen"
+    }
+  },
+  "upstream_baseline_sha256": {
+    "BASELINE_STAGE1.json": "93D9981B2136CC95FF8CB5A47697906494845AA9A823A8EA437E80636810CDE6",
+    "BASELINE_STAGE2A.json": "B12AE47FA73F446ABCFDFDB6DBB57AF1E8302FA93C294480455C418B4B73F9E9",
+    "BASELINE_STAGE2B1.json": "71B0A33F0F94C178C2A87C4E31D3EE4BD079DACD84E9ACA4D88DCC05607F9856",
+    "BASELINE_STAGE2B2.json": "13CBC8072D085EBE348810C98739A3B164F51BB489550391A7F7F30BB0F0B1DA",
+    "BASELINE_STAGE3A.json": "74B1F690B227D96EF1FA9BEBCDB1B67A915E7B7669890F9E4ACD98CA005D007B"
+  },
+  "gate_isolation": {
+    "quality_report_is_read_only_input": true,
+    "writes_quality_report": false,
+    "modifies_detection_report": false,
+    "calls_mark_resolved": false,
+    "formal_cbe_gate_modified": false,
+    "qc_blocking_used_for_gate": false
+  },
+  "diagnostic_contract": {
+    "source": "Stage 3A QualityReport only",
+    "cause_text": "Finite rule-specific hypotheses with explicit manual review status; no causal or geological attribution.",
+    "raw_corrected_difference": "Describe the existing evidence only; no new threshold or error verdict.",
+    "unknown_upstream_rule_version": "Preserved as not_assessable with source evidence.",
+    "persistence": "In-memory DiagnosticReport only; no file writes."
+  },
+  "test_environment": {
+    "python": "3.14.6",
+    "pytest": "9.0.3",
+    "pandas": "3.0.3",
+    "numpy": "2.4.6",
+    "openpyxl": "3.1.5",
+    "xlrd": "2.0.2 (temporary offline target)",
+    "xlwt": "1.3.0 (temporary offline target)",
+    "offline_archive_sha256": "E33CBEAF8CDF7A2A143B3B646221C19C30F77436177C72AA193F306FD30DE528",
+    "installation_scope": "Temporary environment directory outside project; not added to requirements.txt."
+  },
+  "test_command": "D:\\Anaconda3\\python.exe -m pytest -p no:cacheprovider -o addopts= -q -ra",
+  "test_summary": {
+    "focused_diagnostics": {"passed": 33, "failed": 0, "skipped": 0},
+    "focused_stage3b_and_historical_regression": {"passed": 244, "failed": 0, "skipped": 0},
+    "freeze_and_unregistered_guards": {"passed": 34, "failed": 0, "skipped": 0},
+    "full_suite_without_xlrd": {"total": 656, "passed": 654, "failed": 0, "skipped": 2},
+    "full_suite_with_xlrd": {"total": 656, "passed": 656, "failed": 0, "skipped": 0},
+    "full_suite": {"total": 656, "passed": 656, "failed": 0, "skipped": 0},
+    "xls_tests": "Without xlrd, the two existing .xls tests skipped under their existing rule. With temporary offline xlrd 2.0.2 and xlwt 1.3.0, both executed and passed.",
+    "sample_workbook_sha256_before_and_after": "F5241B28D338D7F765694097D761903CC5ACB24662F213116DF0F382A5D8E30E"
+  },
+  "known_limitations": [
+    "Diagnostic findings interpret the Stage 3A findings but do not access original workbooks or independently recompute QC.",
+    "A sample-level co-occurrence finding records association only and cannot imply shared cause.",
+    "Stable diagnostic identity retains Stage 3A finding IDs and trace IDs; Stage 3A finding identity itself does not include sheet as a separate field.",
+    "No diagnostics are persisted to disk; audit history belongs to the not-started Stage 3C scope."
+  ],
+  "revision_history": [
+    {
+      "revision": "1.0.1-bdl-classification-and-cooccurrence-filter",
+      "approved_date": "2026-11-25",
+      "reason": "Classify recorded numeric BDL replacement findings as recorded_state without unsupported detection-limit causes, and exclude not_assessable findings from sample co-occurrence diagnostics; align the design and acceptance documentation with actual interfaces and approved freeze status.",
+      "scope": [
+        "core/diagnostics.py",
+        "tests/test_diagnostics.py",
+        "BASELINE_STAGE3B.json",
+        "STAGE3B_DESIGN_2026-11-25.md",
+        "STAGE3B_IMPLEMENTATION_2026-11-25.md",
+        "PROJECT_CONTEXT.md",
+        "STAGE3A_ACCEPTANCE_2026-11-25.md",
+        "final delivery ZIP member list"
+      ],
+      "previous_baseline_version": "1.0.0",
+      "previous_baseline_sha256": "79F6DFE1894BCF7807979AB4EB1931BDABF9C5C626424A7A884B91563EF2088D",
+      "preserved_previous_file_sha256": {
+        "core/diagnostics.py": "81A76BB4417C325EBA79597B525A91FF1E9C78D605AAAB4D05E1C74958B40984",
+        "tests/test_diagnostics.py": "4EBEBE5BD52FACA01EFCD5EC0D7D7CD335655DDD0C2473C6BF452E12576D9FE3",
+        "tests/test_baseline_stage3b.py": "28C5C7E21D7C19955A09AD21721DE78D60C611DA263491EB14B716B151987FC2"
+      },
+      "previous_test_summary": {
+        "focused_diagnostics": {"passed": 29, "failed": 0, "skipped": 0},
+        "freeze_and_unregistered_guards": {"passed": 63, "failed": 0, "skipped": 0},
+        "full_suite": {"total": 652, "passed": 652, "failed": 0, "skipped": 0}
+      },
+      "verification": {
+        "diagnostic_tests": {"passed": 33, "failed": 0, "skipped": 0},
+        "focused_stage3b_and_historical_regression": {"passed": 244, "failed": 0, "skipped": 0},
+        "freeze_and_unregistered_guards": {"passed": 34, "failed": 0, "skipped": 0},
+        "full_suite_without_xlrd": {"total": 656, "passed": 654, "failed": 0, "skipped": 2},
+        "full_suite_with_offline_xlrd_xlwt": {"total": 656, "passed": 656, "failed": 0, "skipped": 0},
+        "sample_workbook_sha256_before_and_after": "F5241B28D338D7F765694097D761903CC5ACB24662F213116DF0F382A5D8E30E"
+      },
+      "historical_stage3a_and_earlier_baselines_modified": false,
+      "formal_cbe_gate_modified": false
+    }
+  ],
+  "formal_acceptance_addendum": {
+    "record": "STAGE3B_ACCEPTANCE_2026-11-25.md",
+    "status": "accepted_and_frozen",
+    "accepted_date": "2026-11-25",
+    "baseline_version": "1.0.1",
+    "scope": "Read-only Stage 3B diagnostics consuming only Stage 3A QualityReport; no formal CBE gate adapter or gate changes.",
+    "registered_files_match": true,
+    "stage3a_six_frozen_files_match": true,
+    "read_only_and_formal_gate_isolation_passed": true,
+    "accepted_test_results": {
+      "stage3b_focused": {"passed": 33, "failed": 0, "skipped": 0},
+      "stage3b_stage3a_historical_regression": {"passed": 244, "failed": 0, "skipped": 0},
+      "freeze_and_unregistered_guards": {"passed": 34, "failed": 0, "skipped": 0},
+      "full_suite_without_xlrd": {"passed": 654, "failed": 0, "skipped": 2},
+      "full_suite_with_offline_xlrd_xlwt": {"passed": 656, "failed": 0, "skipped": 0}
+    },
+    "status_field_note": "The original acceptance_status value is preserved as the implementation-time state and is not the current acceptance decision. This append-only formal_acceptance_addendum records the later acceptance and freeze decision.",
+    "tests_rerun_during_delivery_cleanup": false
+  },
+  "acceptance_addendum_history": [
+    {
+      "change_id": "stage3b-formal-acceptance-2026-11-25",
+      "previous_baseline_sha256": "8950386C7E68F926110167EF94853950E4D45D8F8549CF6EE27C9D0DB91E1F45",
+      "baseline_version_preserved": "1.0.1",
+      "registered_production_and_test_files_modified": false,
+      "historical_test_records_overwritten": false
+    }
+  ],
+  "policy": "Independent Stage 3B baseline. Stage 1 through Stage 3A remain frozen and are checked by their existing manifests. Stage 3 overall remains in progress; Stage 3C and later stages are not started."
+}

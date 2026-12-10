@@ -1,0 +1,17 @@
+{
+  "baseline_name": "stage1-frozen-kernel",
+  "baseline_version": "1.0.0",
+  "created_date": "2026-11-23",
+  "protected_files": [
+    "core/constants.py",
+    "core/units.py",
+    "core/cbe.py"
+  ],
+  "sha256": {
+    "core/constants.py": "F1CE41A96879242E97BEEC198DC89A70F9A60A2A2B53C5FE69A5DDBC2B262E44",
+    "core/units.py": "DB979F1F96696BB379866ECB6915426CD7E0B2293583E553667AEFF0BE1EEA30",
+    "core/cbe.py": "E7E7F68E009B7D0CBEBE234FC62CB90D162575FCFD9EC37596C6AFB2CD9126CE"
+  },
+  "policy": "阶段1三个内核文件冻结：任何不一致必须停止并等待用户批准，禁止自动更新本文件。",
+  "verified_by": "阶段2a 复核修复（2026-11-23）：逐一计算当前文件 SHA256 后与固定值核对一致，才写入本基线。"
+}

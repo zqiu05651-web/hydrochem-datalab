@@ -1,0 +1,194 @@
+{
+  "date": "2026-11-25",
+  "stage": "3C",
+  "status": "implementation_complete_pending_review",
+  "design_approval": {
+    "approved": true,
+    "approved_date": "2026-11-25",
+    "original_approved_design_sha256": "0DCE9FD18A5F357DEC2092BF8647506C198176CFF10E5525147C16AD19B5A5D3",
+    "current_design_sha256": "E51EA976AC957C9F3145F16240E8D54EA19DA8F66A37C3E54032FE0DCFA4F710"
+  },
+  "changes": [
+    {
+      "path": "audit_trail/store.py",
+      "sha256_before": "77894AA1F42608813F2DCF5822D6120792DA0BB1A7B358FFE88E0E03AC3B5FC1",
+      "sha256_after": "CC09E2B2BF9FB36604E01A53B278E4F12890EF0BDEE452C25C8A53816003C96C",
+      "reason": "sample association indexing/migration, atomic BDL batch writes, checkpoint export hash and full structural verification"
+    },
+    {
+      "path": "audit_trail/adapter.py",
+      "sha256_before": "297C4A53D9414E3C88A29188BB160C2F4D113A466E7A4D89F1C6F790BFD612E7",
+      "sha256_after": "D4AF4343978DDD624A0DB63F6E470F65D85F34FBE05B66775C05992B80D797A9",
+      "reason": "project/batch/sample context propagation, stable object association, real confirmation wrappers and BDL batching"
+    },
+    {
+      "path": "tests/test_audit_incremental.py",
+      "sha256_before": null,
+      "sha256_after": "6E79717F05A85A384DB830FF8ADCE9920F87B1DA7DAE9CF2024F7D6F87F3AF5F",
+      "reason": "incremental repair coverage"
+    },
+    {
+      "path": "tests/test_baseline_stage3c.py",
+      "sha256_before": "96B980FEF6518E765F91C92154FE82421C98126CEE40C183826528616B744FCB",
+      "sha256_after": "96B980FEF6518E765F91C92154FE82421C98126CEE40C183826528616B744FCB",
+      "reason": "Stage 3C baseline and frozen upstream guards, explicit confirmation wrapper allowance"
+    },
+    {
+      "path": "BASELINE_STAGE3C.json",
+      "sha256_before": "A980860C979D4AAAE271BF97D9DD7639AA1217635C84C2E29468ECF5C350C36F",
+      "sha256_after": "3CA3DBE2C727839D3E30FCE0E728B9806820F91FE466FAD15E4E7E339A34923D",
+      "reason": "append current test outcomes and refresh Stage 3C registered hashes"
+    },
+    {
+      "path": "PROJECT_CONTEXT.md",
+      "sha256_before": "0D2C256DD7503AAC68E6F89458FF4E604B5CEA10A80D37C929B63683A37E8A78",
+      "sha256_after": "89F8EE0FD5C8D2430CD70A7FB97A48E4EA298C4785283D46CDF86FED3CE25D35",
+      "reason": "correct Stage 3C status and record real test outcomes"
+    },
+    {
+      "path": "STAGE3C_DESIGN_2026-11-25.md",
+      "sha256_before": "E28F0DC5E36F6E442EDAD25D2BB9862DB8572B69918C89768DFC5D3758A80471",
+      "sha256_after": "E51EA976AC957C9F3145F16240E8D54EA19DA8F66A37C3E54032FE0DCFA4F710",
+      "reason": "replace obsolete unavailable-Python statement with actual validation result"
+    },
+    {
+      "path": "STAGE3C_IMPLEMENTATION_2026-11-25.md",
+      "sha256_before": "E5028528690CDB61CB968C6075B1CAD76B96F668E817951A2DABCA8FF5F28CCE",
+      "sha256_after": "7967FFCB67D185A40642DDE07A0F059C2D7398D7179C46CC93990BF78DE9DF56",
+      "reason": "record current validation, performance and pending-review status"
+    }
+  ],
+  "new_files": [
+    {
+      "path": "STAGE3C_INCREMENTAL_VERIFICATION_2026-11-25.json",
+      "sha256_before": null,
+      "sha256_after": null
+    }
+  ],
+  "tests": {
+    "stage3c_modules": {
+      "passed": 84,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_seconds": 13.13
+    },
+    "stage3c_with_guards": {
+      "passed": 91,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_seconds": 12.45
+    },
+    "historical_stage1_to_stage3b_regression": {
+      "passed": 654,
+      "failed": 0,
+      "skipped": 2,
+      "elapsed_seconds": 11.46
+    },
+    "full_default": {
+      "passed": 742,
+      "failed": 0,
+      "skipped": 2,
+      "elapsed_seconds": 20.94,
+      "final_run": true
+    },
+    "full_offline": {
+      "passed": 744,
+      "failed": 0,
+      "skipped": 0,
+      "elapsed_seconds": 21.59,
+      "final_run": true
+    },
+    "offline_versions": {
+      "xlrd": "2.0.2",
+      "xlwt": "1.3.0"
+    },
+    "default_xlrd_installed": false,
+    "default_xlwt_installed": false,
+    "skips": "Two pre-existing .xls tests skipped only in default environment; both ran in offline environment."
+  },
+  "historical_baseline_checks": [
+    {
+      "baseline": "BASELINE_STAGE1.json",
+      "sha256": "93D9981B2136CC95FF8CB5A47697906494845AA9A823A8EA437E80636810CDE6",
+      "references_checked": 3,
+      "mismatches": 0
+    },
+    {
+      "baseline": "BASELINE_STAGE2A.json",
+      "sha256": "B12AE47FA73F446ABCFDFDB6DBB57AF1E8302FA93C294480455C418B4B73F9E9",
+      "references_checked": 6,
+      "mismatches": 0
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "sha256": "71B0A33F0F94C178C2A87C4E31D3EE4BD079DACD84E9ACA4D88DCC05607F9856",
+      "references_checked": 23,
+      "mismatches": 0
+    },
+    {
+      "baseline": "BASELINE_STAGE2B2.json",
+      "sha256": "13CBC8072D085EBE348810C98739A3B164F51BB489550391A7F7F30BB0F0B1DA",
+      "references_checked": 10,
+      "mismatches": 0
+    },
+    {
+      "baseline": "BASELINE_STAGE3A.json",
+      "sha256": "74B1F690B227D96EF1FA9BEBCDB1B67A915E7B7669890F9E4ACD98CA005D007B",
+      "references_checked": 6,
+      "mismatches": 0
+    },
+    {
+      "baseline": "BASELINE_STAGE3B.json",
+      "sha256": "5B1EFEE155A0A1721D1B76811CEEDC784C93913086487DB52E80DC9634635311",
+      "references_checked": 3,
+      "mismatches": 0
+    }
+  ],
+  "unregistered_production_python": {
+    "count": 0,
+    "result": "passed"
+  },
+  "raw_excel": {
+    "path": "tests/fixtures/sample_hydrochem.xlsx",
+    "before_sha256": "F5241B28D338D7F765694097D761903CC5ACB24662F213116DF0F382A5D8E30E",
+    "after_sha256": "F5241B28D338D7F765694097D761903CC5ACB24662F213116DF0F382A5D8E30E",
+    "unchanged": true
+  },
+  "performance": {
+    "python": "3.14.6 | packaged by Anaconda, Inc. | (main, Jul  9 2026, 14:29:05) [MSC v.1942 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "sqlite": "3.53.2",
+    "initial_1000_events_seconds": 12.321775,
+    "verify_1000_seconds": 0.3091996,
+    "query_10000_with_full_integrity_check_seconds": 2.968872,
+    "query_matches": 100,
+    "verify_10000_seconds": 3.1421005,
+    "export_10000_seconds": 6.9724565,
+    "event_count": 10000,
+    "isolated_temp_database": true
+  },
+  "checkpoint_fault_injection": "All recorded checkpoint fault-injection cases remain covered by passing Stage 3C tests; full current Stage 3C suite passed.",
+  "scope_boundary": {
+    "stage1_to_stage3b_code_tests_baselines_acceptance_records_modified": false,
+    "formal_cbe_gate_modified": false,
+    "mark_resolved_called": false,
+    "stage3a_or_3b_objects_modified": false,
+    "stage4_or_5_started": false
+  },
+  "known_limitations": [
+    "Only explicit horizontal layout composition is supported.",
+    "Checkpoint and hash chain are not absolute tamper-proof against an actor who can rewrite both database and external checkpoint.",
+    "Operator, path and external backup locations remain caller-supplied.",
+    "Two .xls tests skip when xlrd is absent; both passed in the offline run."
+  ],
+  "package": {
+    "status": "pending_review_candidate_rebuilt_after_final_tests",
+    "file": "hydrochem_datalab_Stage3C_增量修订待独立验收_2026-11-25.zip",
+    "sha256": "in external manifest",
+    "size_bytes": null,
+    "entry_count": null
+  },
+  "notes": [
+    "An initial benchmark invocation reused an existing nonempty database and failed its 1000-event assertion; the historical benchmark database was preserved. An isolated temporary-database rerun completed successfully and produced the performance values above."
+  ]
+}

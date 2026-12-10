@@ -1,0 +1,11 @@
+# HydroChem DataLab —— 运行与测试依赖
+# 阶段1：pandas / numpy / pytest；阶段2a：openpyxl（.xlsx）、xlrd（.xls）。
+pandas>=2.0
+numpy>=1.24
+openpyxl>=3.1      # 阶段2：读取 .xlsx（计算值 + 公式 + 合并单元格）
+xlrd>=2.0          # 阶段2：读取 .xls（旧版 BIFF）
+xlwt>=1.3          # 仅测试用：生成 .xls 夹具；缺它时 .xls 测试自动 skip
+streamlit>=1.30    # 阶段4：界面
+plotly>=5.18       # 阶段4/5：交互图表
+matplotlib>=3.7    # 阶段5：Piper 图兜底实现
+pytest>=7.4        # 测试（数值断言用 pytest.approx）

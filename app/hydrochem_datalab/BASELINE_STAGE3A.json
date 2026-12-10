@@ -1,0 +1,302 @@
+{
+  "baseline_name": "stage3a-read-only-quality-control",
+  "stage": "3A",
+  "baseline_version": "0.3.0",
+  "baseline_revision": "stage3a-trace-scope-cleaning-summary-mad-constant-and-2b2-history",
+  "created_date": "2026-11-25",
+  "stage3_overall_status": "in_progress",
+  "acceptance_status": "implementation_complete_pending_review",
+  "formal_acceptance_record": {
+    "status": "accepted_and_frozen",
+    "accepted_date": "2026-11-25",
+    "scope": "Stage 3A read-only QualityReport generation; QC findings are not connected to the formal CBE gate.",
+    "gate_adapter_implemented": false,
+    "qc_blocking_is_not_connected_to_formal_gate": true,
+    "upstream_objects_are_read_only": true,
+    "accepted_test_results": {
+      "full_suite_with_verified_offline_xls_dependencies": {
+        "total": 619,
+        "passed": 619,
+        "failed": 0,
+        "skipped": 0,
+        "python": "3.14.6",
+        "pytest": "9.0.3",
+        "pandas": "3.0.3",
+        "numpy": "2.4.6",
+        "openpyxl": "3.1.5",
+        "xlrd": "2.0.2 (temporary offline target)",
+        "xlwt": "1.3.0 (temporary offline target)",
+        "executed_in_this_session": true
+      },
+      "full_suite_without_xls_dependencies": {
+        "total": 619,
+        "passed": 617,
+        "failed": 0,
+        "skipped": 2,
+        "source": "Previously supplied Stage 3A verification record; not rerun during formal acceptance because the verified offline wheels were available."
+      },
+      "stage3a_qc_rules_and_gate_isolation": {
+        "passed": 74,
+        "failed": 0,
+        "skipped": 0,
+        "source": "Previously recorded Stage 3A focused verification; the full suite including these tests was rerun in this session."
+      },
+      "stage3a_and_historical_freeze_guards": {
+        "passed": 105,
+        "failed": 0,
+        "skipped": 0,
+        "source": "Previously recorded Stage 3A focused verification; the full suite including these tests was rerun in this session."
+      },
+      "stage2b2_focused_suite": {
+        "passed": 42,
+        "failed": 0,
+        "skipped": 0,
+        "source": "Previously recorded Stage 2B-2 verification; included in the full suite rerun in this session."
+      }
+    },
+    "freeze_check": {
+      "stage3a_registered_files_match": true,
+      "stage1_stage2a_stage2b1_frozen_files_match": true,
+      "stage2b2_approved_revision_matches": true,
+      "full_pytest_freeze_guards_passed": true
+    },
+    "sample_workbook_sha256_before_and_after": "F5241B28D338D7F765694097D761903CC5ACB24662F213116DF0F382A5D8E30E",
+    "formal_record": "STAGE3A_ACCEPTANCE_2026-11-25.md",
+    "status_field_note": "The original acceptance_status value is preserved because the frozen Stage 3A manifest guard asserts the baseline-creation state. This append-only formal_acceptance_record records the later user acceptance and freeze decision."
+  },
+  "production_files": [
+    "core/quality_control.py",
+    "core/quality_control_rules.py"
+  ],
+  "test_files": [
+    "tests/test_quality_control.py",
+    "tests/test_quality_control_b_rules.py",
+    "tests/test_stage3a_gate_isolation.py",
+    "tests/test_baseline_stage3a.py"
+  ],
+  "files": {
+    "core/quality_control.py": "6D83640670897200130E2AF6E6A188C5F90D3156102A02C73DEBB681B9BEA626",
+    "core/quality_control_rules.py": "9B5DB9C1B646B14B72264B86A4EEF149AF8F18F07B2B640AFF6DAF83133211A9",
+    "tests/test_quality_control.py": "4A5C93555E6F07B7B301FF3F6D6AD648D620881EEDAAF67F214B922BC3AA2590",
+    "tests/test_quality_control_b_rules.py": "F49A048D667B42FC5615A9666C2FDA99EA181B51FD5172635F2ACDB83DEA824D",
+    "tests/test_stage3a_gate_isolation.py": "0B45FC1F60FE38C41BA55C95E12AB09C85A74E574323886D6DF478C2ED376DE8",
+    "tests/test_baseline_stage3a.py": "3B0A293CB14ED8AF94D75D67AC74D385E1974414F3D6E9C1A06C2F6A5B7B3F83"
+  },
+  "historical_baseline_sha256": {
+    "BASELINE_STAGE1.json": "93D9981B2136CC95FF8CB5A47697906494845AA9A823A8EA437E80636810CDE6",
+    "BASELINE_STAGE2A.json": "B12AE47FA73F446ABCFDFDB6DBB57AF1E8302FA93C294480455C418B4B73F9E9",
+    "BASELINE_STAGE2B1.json": "71B0A33F0F94C178C2A87C4E31D3EE4BD079DACD84E9ACA4D88DCC05607F9856",
+    "BASELINE_STAGE2B2.json": "50EDF6D3F8795CF6D2E42D9116AEB9F50E393CB91B6FFB168BF431708217C32A"
+  },
+  "rules": {
+    "rule_version": "1.1.0",
+    "ids": [
+      "sample_id_integrity",
+      "required_ion_presence",
+      "concentration_value",
+      "unit_assessment",
+      "ph_range",
+      "tds_ion_sum",
+      "tds_ec_ratio",
+      "ec_cation_ratio",
+      "cbe_status",
+      "mad_outlier",
+      "bdl_handling",
+      "duplicate_resolution",
+      "trace_completeness",
+      "formula_pairing_integrity",
+      "raw_corrected_difference"
+    ],
+    "configurable_thresholds": true,
+    "emits_basis_and_applicability_limitations": true
+  },
+  "gate_isolation": {
+    "reads_detection_report": true,
+    "writes_detection_report": false,
+    "calls_mark_resolved": false,
+    "changes_compute_cbe_verified_behavior": false,
+    "uses_existing_verified_cbe_cation_sum": true,
+    "reads_cleaning_result_trace_table_and_pairing_report": true,
+    "qc_blocking_is_not_connected_to_formal_gate": true,
+    "gate_adapter_implemented": false
+  },
+  "test_environment": {
+    "python": "3.14.6",
+    "pytest": "9.0.3",
+    "pandas": "3.0.3",
+    "numpy": "2.4.6",
+    "openpyxl": "3.1.5",
+    "xlrd": null,
+    "xlwt": null,
+    "tested_without_xlrd": true,
+    "tested_with_xlrd": true,
+    "isolated_xls_test_dependencies": {
+      "xlrd": "2.0.2",
+      "xlwt": "1.3.0",
+      "offline_archive_sha256": "E33CBEAF8CDF7A2A143B3B646221C19C30F77436177C72AA193F306FD30DE528",
+      "xlrd_wheel_sha256": "EA762C3D29F4CCA48D82DF517B6D89FBCE4DB3107F9D78713E48CD321D5C9AA9",
+      "xlwt_wheel_sha256": "A082260524678BA48A297D922CC385F58278B8AA68741596A87DE01A9C628B2E",
+      "installation_scope": "Temporary target directory via --no-index; not added to project dependencies."
+    }
+  },
+  "test_command": "D:\\Anaconda3\\python.exe -m pytest -p no:cacheprovider -o addopts= -q -ra",
+  "test_summary": {
+    "previous_stage3a_verification": {
+      "focused_passed": 58,
+      "total": 599,
+      "passed": 597,
+      "failed": 0,
+      "skipped": 2
+    },
+    "current_stage3a_focused": {
+      "quality_control_b_rules_and_gate_isolation": {"total": 74, "passed": 74, "failed": 0, "skipped": 0},
+      "stage3a_and_historical_freeze_guards": {"total": 105, "passed": 105, "failed": 0, "skipped": 0}
+    },
+    "current_full_suite": {
+      "total": 619,
+      "passed": 617,
+      "failed": 0,
+      "skipped": 2,
+      "skip_reason": "xlrd is not installed; the two existing .xls tests followed their existing dependency skip behavior",
+      "duration_seconds": 9.58
+    },
+    "full_suite_with_xlrd": {
+      "status": "passed",
+      "total": 619,
+      "passed": 619,
+      "failed": 0,
+      "skipped": 0,
+      "duration_seconds": 9.68,
+      "note": "Both .xls tests executed with xlrd and xlwt from the verified offline wheels."
+    }
+  },
+  "known_limitations": [
+    "QC is a read-only observer. Its blocking field describes only QC-side confirmation needs and never enters the formal CBE gate.",
+    "QC does not modify source data, CleaningResult, TraceTable, DetectionReport, PairingReport, or verified CBE results.",
+    "QC does not automatically confirm BDL, resolve duplicates, repair traceability, or adopt formula corrections.",
+    "A clean QC report does not establish that data are reliable or eligible for formal CBE calculation.",
+    "Statistical outlier hints are not data errors and do not replace expert review.",
+    "When cleaning, trace, detection, or pairing inputs are unavailable, corresponding checks are explicitly not_assessable; missing cleaning records are summarized unless per-field detail is requested.",
+    "EC unit normalization accepts only explicitly supported uS/cm and mS/cm spellings; unknown units are not guessed.",
+    "The default interpreter does not have xlrd/xlwt installed; its run skips two .xls tests. A separate isolated run with verified xlrd/xlwt offline wheels executed both tests successfully.",
+    "Stages 3B and 3C and later UI are not implemented."
+  ],
+  "approved_incremental_changes": [
+    {
+      "change_id": "stage3a-read-only-qc-b-rules-and-provenance",
+      "approved_date": "2026-11-25",
+      "scope": ["core/quality_control.py", "core/quality_control_rules.py", "tests/test_quality_control.py", "tests/test_quality_control_b_rules.py", "tests/test_stage3a_gate_isolation.py", "tests/test_baseline_stage3a.py"],
+      "reason": "Add read-only BDL, duplicate, source trace, formula pairing, and raw/corrected difference findings; extend finding contract and centralize QC rule metadata and HCO3 TDS coefficient.",
+      "gate_adapter_implemented": false
+    },
+    {
+      "change_id": "stage3a-trace-scope-cleaning-summary-mad-constant-and-2b2-history",
+      "approved_date": "2026-11-25",
+      "scope": ["core/quality_control.py", "core/quality_control_rules.py", "tests/test_quality_control_b_rules.py", "tests/test_baseline_stage3a.py", "BASELINE_STAGE3A.json", "PROJECT_CONTEXT.md"],
+      "reason": "Limit trace completeness to the ion fields represented by CellTrace.ion, aggregate unavailable CleaningResult notices by default with an explicit per-field option, centralize the MAD robust-z coefficient, and make the Stage 2B2 original and approved revision identities explicit.",
+      "gate_adapter_implemented": false
+    }
+  ],
+  "revision_history": [
+    {
+      "baseline_version": "0.1.0",
+      "created_date": "2026-11-25",
+      "acceptance_status": "implementation_complete_pending_review",
+      "production_files": ["core/quality_control.py"],
+      "files": {
+        "core/quality_control.py": "C94D1F896387477AC575B85F9E515E7CA3CE3FF7FD955BBBC2CCE29284F35112",
+        "tests/test_quality_control.py": "56E7E1C63809C5D890F51E10A315885468D44D3AE3D8BF03C8D6383F717D2EE5",
+        "tests/test_stage3a_gate_isolation.py": "6E575EDFD03A71B4A0B3F3C7D6BCCBA780841F088AAAB5C6CCD25BA9114BF8C2",
+        "tests/test_baseline_stage3a.py": "7781E09B219E4487BD790212C67F101D75706317E0699A8CACA92B830C754F90"
+      },
+      "test_summary": {
+        "focused_passed": 58,
+        "total": 599,
+        "passed": 597,
+        "failed": 0,
+        "skipped": 2
+      }
+    },
+    {
+      "baseline_version": "0.2.0",
+      "created_date": "2026-11-25",
+      "acceptance_status": "implementation_complete_pending_review",
+      "files": {
+        "core/quality_control.py": "73B3193DBFCDCAF153BA9A5B9DC2AE6F96B6DC756059A08FBA4CB31815E5F702",
+        "core/quality_control_rules.py": "90838D2075F140A5E3C1231E476386A341AEBA70A01DAB598F7C3E9D47356492",
+        "tests/test_quality_control.py": "4A5C93555E6F07B7B301FF3F6D6AD648D620881EEDAAF67F214B922BC3AA2590",
+        "tests/test_quality_control_b_rules.py": "7FB92F0BE5CF64E2DA77273C9CF60EC8DFAD41D03437DCC6C29E50683A88EFE9",
+        "tests/test_stage3a_gate_isolation.py": "0B45FC1F60FE38C41BA55C95E12AB09C85A74E574323886D6DF478C2ED376DE8",
+        "tests/test_baseline_stage3a.py": "FEDB4547363622BFD2604E27077A5F5CCFE30F4B620767D204FB527C52233DFB"
+      },
+      "test_summary": {"full_suite_without_xlrd": {"passed": 610, "failed": 0, "skipped": 2}}
+    },
+    {
+      "baseline_version": "0.3.0",
+      "created_date": "2026-11-25",
+      "acceptance_status": "implementation_complete_pending_review",
+      "files": {
+        "core/quality_control.py": "6D83640670897200130E2AF6E6A188C5F90D3156102A02C73DEBB681B9BEA626",
+        "core/quality_control_rules.py": "9B5DB9C1B646B14B72264B86A4EEF149AF8F18F07B2B640AFF6DAF83133211A9",
+        "tests/test_quality_control.py": "4A5C93555E6F07B7B301FF3F6D6AD648D620881EEDAAF67F214B922BC3AA2590",
+        "tests/test_quality_control_b_rules.py": "F49A048D667B42FC5615A9666C2FDA99EA181B51FD5172635F2ACDB83DEA824D",
+        "tests/test_stage3a_gate_isolation.py": "0B45FC1F60FE38C41BA55C95E12AB09C85A74E574323886D6DF478C2ED376DE8",
+        "tests/test_baseline_stage3a.py": "3B0A293CB14ED8AF94D75D67AC74D385E1974414F3D6E9C1A06C2F6A5B7B3F83"
+      },
+      "test_summary": {
+        "focused_quality_rules_and_gate_isolation": {"passed": 74, "failed": 0, "skipped": 0, "duration_seconds": 3.12},
+        "stage3a_and_historical_freeze_guards": {"passed": 105, "failed": 0, "skipped": 0, "duration_seconds": 3.34},
+        "full_suite_without_xlrd": {"total": 619, "passed": 617, "failed": 0, "skipped": 2, "duration_seconds": 9.58},
+        "full_suite_with_xlrd": {"total": 619, "passed": 619, "failed": 0, "skipped": 0, "duration_seconds": 9.68}
+      }
+    }
+  ],
+  "upstream_baseline_revision_reference": {
+    "baseline": "BASELINE_STAGE2B2.json",
+    "revision": "2026-11-25-workbook-metadata-determinism",
+    "original_baseline_json_sha256": "50EDF6D3F8795CF6D2E42D9116AEB9F50E393CB91B6FFB168BF431708217C32A",
+    "current_baseline_json_sha256": "13CBC8072D085EBE348810C98739A3B164F51BB489550391A7F7F30BB0F0B1DA",
+    "original_generator_sha256": "3C310F03AF62D41930671135453E275B8D071B574FD62F80E2D0D28C7A0001A4",
+    "current_generator_sha256": "356575C5F2353047F5D8743C3478367331DCF01B98A00277B71904C6606BB5C2",
+    "original_frozen_version": "1.0.0",
+    "original_frozen_baseline_sha256": "50EDF6D3F8795CF6D2E42D9116AEB9F50E393CB91B6FFB168BF431708217C32A",
+    "approved_revision_version": "1.0.0",
+    "approved_revision_baseline_sha256": "13CBC8072D085EBE348810C98739A3B164F51BB489550391A7F7F30BB0F0B1DA",
+    "approved_revision_date": "2026-11-25",
+    "approved_revision_reason": "Stabilize the nonessential dcterms:modified timestamp in docProps/core.xml so equivalent workbook generation is byte-repeatable.",
+    "approved_revision_scope": "Only stabilize generated workbook metadata; no cell data, formulas, styles, sheet structure, or business logic changed.",
+    "formal_revision_record": {
+      "path": "BASELINE_STAGE2B2.json",
+      "revision_entry": "revision_history[revision=2026-11-25-workbook-metadata-determinism]",
+      "sha256": "13CBC8072D085EBE348810C98739A3B164F51BB489550391A7F7F30BB0F0B1DA"
+    },
+    "repeatability_test": {"runs": 20, "passed": 20, "failed": 0},
+    "stage2b2_regression_tests": {"passed": 42, "failed": 0, "skipped": 0},
+    "verification": "20/20 repeatability runs; Stage 2B-2 suite 42 passed, 0 failed, 0 skipped"
+  },
+  "test_focus_summary": {
+    "quality_control_core_and_b_rules_and_gate_isolation": {
+      "passed": 74,
+      "failed": 0,
+      "skipped": 0
+    },
+    "stage3a_and_historical_freeze_guards": {
+      "passed": 105,
+      "failed": 0,
+      "skipped": 0
+    },
+    "stage2b2_timestamp_repeatability": {
+      "runs": 20,
+      "passed": 20,
+      "failed": 0
+    },
+    "stage2b2_full_focused_suite": {
+      "passed": 42,
+      "failed": 0,
+      "skipped": 0
+    },
+    "full_suite_without_xlrd": {"total": 619, "passed": 617, "failed": 0, "skipped": 2},
+    "full_suite_with_xlrd": {"total": 619, "passed": 619, "failed": 0, "skipped": 0}
+  },
+  "policy": "This is an independent Stage 3A baseline. Historical Stage 1 through Stage 2B2 artifact identities and original baseline hashes are retained; Stage 2B2 timestamp repair is separately registered as an approved append-only revision. Stage 3 overall remains in progress; Stages 3B and 3C are not started."
+}

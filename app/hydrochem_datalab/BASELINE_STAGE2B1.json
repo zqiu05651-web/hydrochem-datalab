@@ -1,0 +1,99 @@
+{
+  "baseline_name": "stage2b1-cleaning-and-gate",
+  "stage": "2b-1",
+  "baseline_version": "1.2.0",
+  "created_date": "2026-11-24",
+  "python_version": "3.12.14",
+  "project_version": "software 0.1.0 / CONSTANTS_VERSION 1.0.0",
+  "files": {
+    "core/consistency.py": "3DF18F91EDDCE4896FF7C97B7CA41BEDDFE9A460996B632F8EE631DCDCAF38F1",
+    "core/cleaning.py": "5E7A9DDE5010C5EEBE308C38EEDA3A48362F3CCF5249DA4B3221DF7168304358",
+    "core/duplicate_utils.py": "9E3D08CC01C393F9B523478DEEAFE221235DE5B16541D4326187050B9DDC2270",
+    "detection_report.py": "916D4091E2F21B766D983A3038F4866699EA87B25374497A20CE47656D345E97",
+    "tests/test_cleaning.py": "7ABB0E33343E5DE3E1B81325002BA92707339EEC58A27E237397FD01D47B5FDC",
+    "tests/test_duplicate_trace.py": "7ABC0B0E9C258FB62C93CB42BCDC34A7F6A83F4799183B6598CCA09961ADA545",
+    "tests/test_gate_context.py": "11BB3FBF8A257B04359637A5DA6C6AF3316FE0E3E9B2F674ECC70637F1844850",
+    "tests/test_consistency.py": "53DCA732EFCB9D44612D9CC31D3A7C2343AB90F0B5F720372603BCE729A2197B",
+    "tests/test_trace_coverage.py": "1CEB1E93C416660A56738ECBC40845C81A8449B526756191FB18701FDF168886",
+    "tests/_trace_fixtures.py": "68253F8BD535733825FC9E117E4D2AC7B251EF3D4F9E0FD7CC046C0B45D6C975",
+    "tests/test_baseline_stage2a_frozen.py": "F156DF1C39AC9996C3B1CDE80368C49B2757794FCA7005E7C2DD4138F6ED902C",
+    "tests/test_baseline_stage2b1.py": "63C4BF61768928B63B455D76B0AC59D64F021726B74247C1AA77B0561F8D3CDB",
+    "tests/test_detection_report_contracts.py": "B49504D705F4098074A1E23D2B72E96202285729C714A52692A034C98784D74E",
+    "tests/test_duplicate_event_resolution.py": "9D0ACE98E681C9BC4234F3DDBD0B1696F07D3CDB5BD66A89E3F5091D69DE2843"
+  },
+  "stage1_sha256": {
+    "core/constants.py": "F1CE41A96879242E97BEEC198DC89A70F9A60A2A2B53C5FE69A5DDBC2B262E44",
+    "core/units.py": "DB979F1F96696BB379866ECB6915426CD7E0B2293583E553667AEFF0BE1EEA30",
+    "core/cbe.py": "E7E7F68E009B7D0CBEBE234FC62CB90D162575FCFD9EC37596C6AFB2CD9126CE"
+  },
+  "stage2a_sha256": {
+    "io_excel.py": "5D8C14502E48769CF978FACF4CC16740305CC397AD7BE0EE3C8E9354834023A3",
+    "layout_detect.py": "4F61DF99CDE5D2B4D9AB2944A870234A7FF3458D99C318DBB231F42FF337EDD9",
+    "column_mapper.py": "1922EE41B1614267AA0F43B2BD6FEB3DC879A7FF88242E486A51AC41099DDA5C",
+    "trace.py": "7C39E41329680BEA353B7784884CC91FA0B68CAB657DD01BAA3F65CDB2561A52",
+    "core/consistency.py": "3DF18F91EDDCE4896FF7C97B7CA41BEDDFE9A460996B632F8EE631DCDCAF38F1",
+    "detection_report.py": "916D4091E2F21B766D983A3038F4866699EA87B25374497A20CE47656D345E97"
+  },
+  "test_files": [
+    "tests/test_baseline_frozen.py",
+    "tests/test_baseline_stage2a_frozen.py",
+    "tests/test_baseline_stage2b1.py",
+    "tests/test_detection_report_contracts.py",
+    "tests/test_gate_context.py",
+    "tests/test_trace_coverage.py",
+    "tests/test_duplicate_trace.py",
+    "tests/test_cleaning.py",
+    "tests/test_consistency.py",
+    "tests/test_duplicate_event_resolution.py",
+    "tests/_trace_fixtures.py"
+  ],
+  "authorized_changes": [
+    {
+      "change_id": "unknown-limit-bdl-no-auto-replacement",
+      "approved_date": "2026-11-24",
+      "authorization": "User-approved minimal repair task dated 2026-11-24",
+      "file": "core/cleaning.py",
+      "sha256_before": "E6E97832F2C197C72FD298C3C7458AEA7C4D95A507123988B454CDF91D026532",
+      "sha256_after": "5E7A9DDE5010C5EEBE308C38EEDA3A48362F3CCF5249DA4B3221DF7168304358",
+      "reason": "Recognize '<检出限' as an unknown-limit BDL and prevent all automatic replacement methods from producing a value.",
+      "scope": ["detect_bdl", "bdl_replacement_value"],
+      "related_test_changes": [
+        {
+          "file": "tests/test_cleaning.py",
+          "sha256_before": "63E01C3E79D5DB8B8B56E9E72AD440573E1F7F53ED5B16A0A4BC805137D5C8A5",
+          "sha256_after": "7ABB0E33343E5DE3E1B81325002BA92707339EEC58A27E237397FD01D47B5FDC"
+        },
+        {
+          "file": "tests/test_baseline_stage2b1.py",
+          "sha256_before": "E446247B0D2F4CFC0C4955378CE360B480CD7F64008678C1CEB88CDFFC94B55F",
+          "sha256_after": "63C4BF61768928B63B455D76B0AC59D64F021726B74247C1AA77B0561F8D3CDB"
+        }
+      ]
+    }
+  ],
+  "test_summary": {
+    "total": 486,
+    "passed": 486,
+    "failed": 0,
+    "skipped": 0
+  },
+  "test_summary_default_env": {
+    "total": 486,
+    "passed": 484,
+    "failed": 0,
+    "skipped": 2,
+    "skipped_reason": "未安装 xlrd 时 .xls 读取与损坏文件两项测试跳过；本轮完整依赖环境含 xlrd 2.0.2，实测486通过、0跳过"
+  },
+  "post_authorized_change_verification": {
+    "command": "D:\\Anaconda3\\python.exe -m pytest -p no:cacheprovider -o addopts= -q tests/test_cleaning.py tests/test_stage2b2_integration.py tests/test_baseline_stage2b1.py tests/test_baseline_stage2b2.py tests/test_baseline_frozen.py tests/test_baseline_stage2a_frozen.py",
+    "total": 72,
+    "passed": 72,
+    "failed": 0,
+    "skipped": 0,
+    "python": "3.14.6",
+    "pytest": "9.0.3",
+    "xlrd": null
+  },
+  "test_command": "python -m pytest -v -ra",
+  "notes": "2026-11-24专项复核：event_id跨来源重复确认、ConfirmationItem位置参数兼容、detection_report.py冻结保护及哈希自检；本次用户批准的 unknown-limit BDL 变更已记录于 authorized_changes，原始 SHA256 与历史 ZIP 身份保留。"
+}
