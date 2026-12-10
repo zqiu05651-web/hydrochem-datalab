@@ -1,0 +1,861 @@
+{
+  "date": "2026-11-25",
+  "status": "implementation_complete_pending_review",
+  "actual_runs": [
+    {
+      "label": "final_01_model",
+      "command": [
+        "D:\\Anaconda3\\python.exe",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "-ra",
+        "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\stage3c_verification\\final_01_model.xml",
+        "tests/test_audit_model.py"
+      ],
+      "offline": false,
+      "returncode": 0,
+      "elapsed_seconds": 1.6235785000001215,
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "error": 0
+    },
+    {
+      "label": "final_02_store",
+      "command": [
+        "D:\\Anaconda3\\python.exe",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "-ra",
+        "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\stage3c_verification\\final_02_store.xml",
+        "tests/test_audit_store.py",
+        "-k",
+        "not checkpoint"
+      ],
+      "offline": false,
+      "returncode": 0,
+      "elapsed_seconds": 4.786400199999889,
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 19,
+      "error": 0
+    },
+    {
+      "label": "final_03_checkpoint",
+      "command": [
+        "D:\\Anaconda3\\python.exe",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "-ra",
+        "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\stage3c_verification\\final_03_checkpoint.xml",
+        "tests/test_audit_store.py",
+        "-k",
+        "checkpoint"
+      ],
+      "offline": false,
+      "returncode": 0,
+      "elapsed_seconds": 4.382079900000008,
+      "passed": 19,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 16,
+      "error": 0
+    },
+    {
+      "label": "final_04_exceptions",
+      "command": [
+        "D:\\Anaconda3\\python.exe",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "-ra",
+        "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\stage3c_verification\\final_04_exceptions.xml",
+        "tests/test_audit_integration.py",
+        "-k",
+        "operation_"
+      ],
+      "offline": false,
+      "returncode": 0,
+      "elapsed_seconds": 3.9648515000001225,
+      "passed": 5,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 6,
+      "error": 0
+    },
+    {
+      "label": "final_05_integration",
+      "command": [
+        "D:\\Anaconda3\\python.exe",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "-ra",
+        "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\stage3c_verification\\final_05_integration.xml",
+        "tests/test_audit_integration.py"
+      ],
+      "offline": false,
+      "returncode": 0,
+      "elapsed_seconds": 6.158734299999878,
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "error": 0
+    },
+    {
+      "label": "final_06_baseline",
+      "command": [
+        "D:\\Anaconda3\\python.exe",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "-ra",
+        "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\stage3c_verification\\final_06_baseline.xml",
+        "tests/test_baseline_stage3c.py",
+        "tests/test_unregistered_files.py"
+      ],
+      "offline": false,
+      "returncode": 0,
+      "elapsed_seconds": 2.0771563000000697,
+      "passed": 7,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "error": 0
+    },
+    {
+      "label": "final_07_stage3ab",
+      "command": [
+        "D:\\Anaconda3\\python.exe",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "-ra",
+        "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\stage3c_verification\\final_07_stage3ab.xml",
+        "tests/test_quality_control.py",
+        "tests/test_quality_control_b_rules.py",
+        "tests/test_stage3a_gate_isolation.py",
+        "tests/test_baseline_stage3a.py",
+        "tests/test_diagnostics.py",
+        "tests/test_baseline_stage3b.py"
+      ],
+      "offline": false,
+      "returncode": 0,
+      "elapsed_seconds": 4.60358569999994,
+      "passed": 116,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "error": 0
+    },
+    {
+      "label": "final_08_history",
+      "command": [
+        "D:\\Anaconda3\\python.exe",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "-ra",
+        "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\stage3c_verification\\final_08_history.xml",
+        "tests\\test_baseline_frozen.py",
+        "tests\\test_baseline_stage2a_frozen.py",
+        "tests\\test_baseline_stage2b1.py",
+        "tests\\test_baseline_stage2b2.py",
+        "tests\\test_baseline_stage3a.py",
+        "tests\\test_baseline_stage3b.py",
+        "tests\\test_cbe.py",
+        "tests\\test_cleaning.py",
+        "tests\\test_column_mapper.py",
+        "tests\\test_consistency.py",
+        "tests\\test_constants.py",
+        "tests\\test_core_isolation.py",
+        "tests\\test_detection_report_contracts.py",
+        "tests\\test_diagnostics.py",
+        "tests\\test_duplicate_event_resolution.py",
+        "tests\\test_duplicate_trace.py",
+        "tests\\test_formula_pairing.py",
+        "tests\\test_gate_context.py",
+        "tests\\test_io_excel.py",
+        "tests\\test_layout_detect.py",
+        "tests\\test_quality_control.py",
+        "tests\\test_quality_control_b_rules.py",
+        "tests\\test_stage2b2_integration.py",
+        "tests\\test_stage3a_gate_isolation.py",
+        "tests\\test_trace.py",
+        "tests\\test_trace_coverage.py",
+        "tests\\test_units.py",
+        "tests\\test_unregistered_files.py",
+        "tests\\test_unsafe_guard.py"
+      ],
+      "offline": false,
+      "returncode": 0,
+      "elapsed_seconds": 12.995461100000057,
+      "passed": 654,
+      "failed": 0,
+      "skipped": 2,
+      "deselected": 0,
+      "error": 0
+    },
+    {
+      "label": "final_09_full_default",
+      "command": [
+        "D:\\Anaconda3\\python.exe",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "-ra",
+        "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\stage3c_verification\\final_09_full_default.xml"
+      ],
+      "offline": false,
+      "returncode": 0,
+      "elapsed_seconds": 20.28985939999984,
+      "passed": 734,
+      "failed": 0,
+      "skipped": 2,
+      "deselected": 0,
+      "error": 0
+    },
+    {
+      "label": "final_10_full_offline",
+      "command": [
+        "D:\\Anaconda3\\python.exe",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "-ra",
+        "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\stage3c_verification\\final_10_full_offline.xml"
+      ],
+      "offline": true,
+      "returncode": 0,
+      "elapsed_seconds": 23.052468599999884,
+      "passed": 736,
+      "failed": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "error": 0
+    }
+  ],
+  "initial_failed_attempts": [
+    {
+      "run": "A model first collection",
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "errors": 1,
+      "reason": "Unbalanced braces in newly added deep-JSON test fixture; fixture rewritten as constructed nested mapping; model rerun 30 passed."
+    },
+    {
+      "run": "A store first run",
+      "passed": 13,
+      "failed": 1,
+      "skipped": 0,
+      "deselected": 15,
+      "reason": "New test expected two project/batch events but start/import/end are three; replaced with exact three-event assertion; rerun 14 passed."
+    },
+    {
+      "run": "A checkpoint first run",
+      "passed": 14,
+      "failed": 1,
+      "skipped": 0,
+      "deselected": 14,
+      "reason": "Opening existing DB attempted unnecessary INSERT OR IGNORE while checkpoint held writer lock. Fixed new store to read metadata before writing; rerun 15 passed."
+    },
+    {
+      "run": "B integration first subset",
+      "passed": 5,
+      "failed": 1,
+      "skipped": 0,
+      "deselected": 5,
+      "reason": "New test used cbe_percent instead of existing cbe_pct; corrected field name; integration rerun 11 passed."
+    }
+  ],
+  "test_runner_notes": [
+    "Windows console encoding failed while printing history/default pytest output after pytest had returned zero; saved pytest results and XML retained. Offline test runner output configured UTF-8.",
+    "First historical-test selection wrapper had a relative/absolute path selection error before invoking pytest; corrected only external verification helper."
+  ],
+  "test_environment": {
+    "python": "3.14.6 | packaged by Anaconda, Inc. | (main, Jul  9 2026, 14:29:05) [MSC v.1942 64 bit (AMD64)]",
+    "sqlite": "3.53.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "pytest": "9.0.3",
+    "pandas": "3.0.3",
+    "numpy": "2.4.6",
+    "openpyxl": "3.1.5",
+    "xlrd_default": null,
+    "xlwt_default": null,
+    "offline_xlrd": "2.0.2",
+    "offline_xlwt": "1.3.0"
+  },
+  "frozen_verification": {
+    "BASELINE_STAGE1.json": {
+      "baseline_sha256_before": "93D9981B2136CC95FF8CB5A47697906494845AA9A823A8EA437E80636810CDE6",
+      "baseline_sha256_after": "93D9981B2136CC95FF8CB5A47697906494845AA9A823A8EA437E80636810CDE6",
+      "files": {
+        "core/constants.py": {
+          "expected": "F1CE41A96879242E97BEEC198DC89A70F9A60A2A2B53C5FE69A5DDBC2B262E44",
+          "before": "F1CE41A96879242E97BEEC198DC89A70F9A60A2A2B53C5FE69A5DDBC2B262E44",
+          "after": "F1CE41A96879242E97BEEC198DC89A70F9A60A2A2B53C5FE69A5DDBC2B262E44",
+          "match": true
+        },
+        "core/units.py": {
+          "expected": "DB979F1F96696BB379866ECB6915426CD7E0B2293583E553667AEFF0BE1EEA30",
+          "before": "DB979F1F96696BB379866ECB6915426CD7E0B2293583E553667AEFF0BE1EEA30",
+          "after": "DB979F1F96696BB379866ECB6915426CD7E0B2293583E553667AEFF0BE1EEA30",
+          "match": true
+        },
+        "core/cbe.py": {
+          "expected": "E7E7F68E009B7D0CBEBE234FC62CB90D162575FCFD9EC37596C6AFB2CD9126CE",
+          "before": "E7E7F68E009B7D0CBEBE234FC62CB90D162575FCFD9EC37596C6AFB2CD9126CE",
+          "after": "E7E7F68E009B7D0CBEBE234FC62CB90D162575FCFD9EC37596C6AFB2CD9126CE",
+          "match": true
+        }
+      }
+    },
+    "BASELINE_STAGE2A.json": {
+      "baseline_sha256_before": "B12AE47FA73F446ABCFDFDB6DBB57AF1E8302FA93C294480455C418B4B73F9E9",
+      "baseline_sha256_after": "B12AE47FA73F446ABCFDFDB6DBB57AF1E8302FA93C294480455C418B4B73F9E9",
+      "files": {
+        "io_excel.py": {
+          "expected": "5D8C14502E48769CF978FACF4CC16740305CC397AD7BE0EE3C8E9354834023A3",
+          "before": "5D8C14502E48769CF978FACF4CC16740305CC397AD7BE0EE3C8E9354834023A3",
+          "after": "5D8C14502E48769CF978FACF4CC16740305CC397AD7BE0EE3C8E9354834023A3",
+          "match": true
+        },
+        "layout_detect.py": {
+          "expected": "4F61DF99CDE5D2B4D9AB2944A870234A7FF3458D99C318DBB231F42FF337EDD9",
+          "before": "4F61DF99CDE5D2B4D9AB2944A870234A7FF3458D99C318DBB231F42FF337EDD9",
+          "after": "4F61DF99CDE5D2B4D9AB2944A870234A7FF3458D99C318DBB231F42FF337EDD9",
+          "match": true
+        },
+        "column_mapper.py": {
+          "expected": "1922EE41B1614267AA0F43B2BD6FEB3DC879A7FF88242E486A51AC41099DDA5C",
+          "before": "1922EE41B1614267AA0F43B2BD6FEB3DC879A7FF88242E486A51AC41099DDA5C",
+          "after": "1922EE41B1614267AA0F43B2BD6FEB3DC879A7FF88242E486A51AC41099DDA5C",
+          "match": true
+        },
+        "trace.py": {
+          "expected": "7C39E41329680BEA353B7784884CC91FA0B68CAB657DD01BAA3F65CDB2561A52",
+          "before": "7C39E41329680BEA353B7784884CC91FA0B68CAB657DD01BAA3F65CDB2561A52",
+          "after": "7C39E41329680BEA353B7784884CC91FA0B68CAB657DD01BAA3F65CDB2561A52",
+          "match": true
+        },
+        "core/consistency.py": {
+          "expected": "3DF18F91EDDCE4896FF7C97B7CA41BEDDFE9A460996B632F8EE631DCDCAF38F1",
+          "before": "3DF18F91EDDCE4896FF7C97B7CA41BEDDFE9A460996B632F8EE631DCDCAF38F1",
+          "after": "3DF18F91EDDCE4896FF7C97B7CA41BEDDFE9A460996B632F8EE631DCDCAF38F1",
+          "match": true
+        },
+        "detection_report.py": {
+          "expected": "916D4091E2F21B766D983A3038F4866699EA87B25374497A20CE47656D345E97",
+          "before": "916D4091E2F21B766D983A3038F4866699EA87B25374497A20CE47656D345E97",
+          "after": "916D4091E2F21B766D983A3038F4866699EA87B25374497A20CE47656D345E97",
+          "match": true
+        }
+      }
+    },
+    "BASELINE_STAGE2B1.json": {
+      "baseline_sha256_before": "71B0A33F0F94C178C2A87C4E31D3EE4BD079DACD84E9ACA4D88DCC05607F9856",
+      "baseline_sha256_after": "71B0A33F0F94C178C2A87C4E31D3EE4BD079DACD84E9ACA4D88DCC05607F9856",
+      "files": {
+        "core/consistency.py": {
+          "expected": "3DF18F91EDDCE4896FF7C97B7CA41BEDDFE9A460996B632F8EE631DCDCAF38F1",
+          "before": "3DF18F91EDDCE4896FF7C97B7CA41BEDDFE9A460996B632F8EE631DCDCAF38F1",
+          "after": "3DF18F91EDDCE4896FF7C97B7CA41BEDDFE9A460996B632F8EE631DCDCAF38F1",
+          "match": true
+        },
+        "core/cleaning.py": {
+          "expected": "5E7A9DDE5010C5EEBE308C38EEDA3A48362F3CCF5249DA4B3221DF7168304358",
+          "before": "5E7A9DDE5010C5EEBE308C38EEDA3A48362F3CCF5249DA4B3221DF7168304358",
+          "after": "5E7A9DDE5010C5EEBE308C38EEDA3A48362F3CCF5249DA4B3221DF7168304358",
+          "match": true
+        },
+        "core/duplicate_utils.py": {
+          "expected": "9E3D08CC01C393F9B523478DEEAFE221235DE5B16541D4326187050B9DDC2270",
+          "before": "9E3D08CC01C393F9B523478DEEAFE221235DE5B16541D4326187050B9DDC2270",
+          "after": "9E3D08CC01C393F9B523478DEEAFE221235DE5B16541D4326187050B9DDC2270",
+          "match": true
+        },
+        "detection_report.py": {
+          "expected": "916D4091E2F21B766D983A3038F4866699EA87B25374497A20CE47656D345E97",
+          "before": "916D4091E2F21B766D983A3038F4866699EA87B25374497A20CE47656D345E97",
+          "after": "916D4091E2F21B766D983A3038F4866699EA87B25374497A20CE47656D345E97",
+          "match": true
+        },
+        "tests/test_cleaning.py": {
+          "expected": "7ABB0E33343E5DE3E1B81325002BA92707339EEC58A27E237397FD01D47B5FDC",
+          "before": "7ABB0E33343E5DE3E1B81325002BA92707339EEC58A27E237397FD01D47B5FDC",
+          "after": "7ABB0E33343E5DE3E1B81325002BA92707339EEC58A27E237397FD01D47B5FDC",
+          "match": true
+        },
+        "tests/test_duplicate_trace.py": {
+          "expected": "7ABC0B0E9C258FB62C93CB42BCDC34A7F6A83F4799183B6598CCA09961ADA545",
+          "before": "7ABC0B0E9C258FB62C93CB42BCDC34A7F6A83F4799183B6598CCA09961ADA545",
+          "after": "7ABC0B0E9C258FB62C93CB42BCDC34A7F6A83F4799183B6598CCA09961ADA545",
+          "match": true
+        },
+        "tests/test_gate_context.py": {
+          "expected": "11BB3FBF8A257B04359637A5DA6C6AF3316FE0E3E9B2F674ECC70637F1844850",
+          "before": "11BB3FBF8A257B04359637A5DA6C6AF3316FE0E3E9B2F674ECC70637F1844850",
+          "after": "11BB3FBF8A257B04359637A5DA6C6AF3316FE0E3E9B2F674ECC70637F1844850",
+          "match": true
+        },
+        "tests/test_consistency.py": {
+          "expected": "53DCA732EFCB9D44612D9CC31D3A7C2343AB90F0B5F720372603BCE729A2197B",
+          "before": "53DCA732EFCB9D44612D9CC31D3A7C2343AB90F0B5F720372603BCE729A2197B",
+          "after": "53DCA732EFCB9D44612D9CC31D3A7C2343AB90F0B5F720372603BCE729A2197B",
+          "match": true
+        },
+        "tests/test_trace_coverage.py": {
+          "expected": "1CEB1E93C416660A56738ECBC40845C81A8449B526756191FB18701FDF168886",
+          "before": "1CEB1E93C416660A56738ECBC40845C81A8449B526756191FB18701FDF168886",
+          "after": "1CEB1E93C416660A56738ECBC40845C81A8449B526756191FB18701FDF168886",
+          "match": true
+        },
+        "tests/_trace_fixtures.py": {
+          "expected": "68253F8BD535733825FC9E117E4D2AC7B251EF3D4F9E0FD7CC046C0B45D6C975",
+          "before": "68253F8BD535733825FC9E117E4D2AC7B251EF3D4F9E0FD7CC046C0B45D6C975",
+          "after": "68253F8BD535733825FC9E117E4D2AC7B251EF3D4F9E0FD7CC046C0B45D6C975",
+          "match": true
+        },
+        "tests/test_baseline_stage2a_frozen.py": {
+          "expected": "F156DF1C39AC9996C3B1CDE80368C49B2757794FCA7005E7C2DD4138F6ED902C",
+          "before": "F156DF1C39AC9996C3B1CDE80368C49B2757794FCA7005E7C2DD4138F6ED902C",
+          "after": "F156DF1C39AC9996C3B1CDE80368C49B2757794FCA7005E7C2DD4138F6ED902C",
+          "match": true
+        },
+        "tests/test_baseline_stage2b1.py": {
+          "expected": "63C4BF61768928B63B455D76B0AC59D64F021726B74247C1AA77B0561F8D3CDB",
+          "before": "63C4BF61768928B63B455D76B0AC59D64F021726B74247C1AA77B0561F8D3CDB",
+          "after": "63C4BF61768928B63B455D76B0AC59D64F021726B74247C1AA77B0561F8D3CDB",
+          "match": true
+        },
+        "tests/test_detection_report_contracts.py": {
+          "expected": "B49504D705F4098074A1E23D2B72E96202285729C714A52692A034C98784D74E",
+          "before": "B49504D705F4098074A1E23D2B72E96202285729C714A52692A034C98784D74E",
+          "after": "B49504D705F4098074A1E23D2B72E96202285729C714A52692A034C98784D74E",
+          "match": true
+        },
+        "tests/test_duplicate_event_resolution.py": {
+          "expected": "9D0ACE98E681C9BC4234F3DDBD0B1696F07D3CDB5BD66A89E3F5091D69DE2843",
+          "before": "9D0ACE98E681C9BC4234F3DDBD0B1696F07D3CDB5BD66A89E3F5091D69DE2843",
+          "after": "9D0ACE98E681C9BC4234F3DDBD0B1696F07D3CDB5BD66A89E3F5091D69DE2843",
+          "match": true
+        },
+        "core/constants.py": {
+          "expected": "F1CE41A96879242E97BEEC198DC89A70F9A60A2A2B53C5FE69A5DDBC2B262E44",
+          "before": "F1CE41A96879242E97BEEC198DC89A70F9A60A2A2B53C5FE69A5DDBC2B262E44",
+          "after": "F1CE41A96879242E97BEEC198DC89A70F9A60A2A2B53C5FE69A5DDBC2B262E44",
+          "match": true
+        },
+        "core/units.py": {
+          "expected": "DB979F1F96696BB379866ECB6915426CD7E0B2293583E553667AEFF0BE1EEA30",
+          "before": "DB979F1F96696BB379866ECB6915426CD7E0B2293583E553667AEFF0BE1EEA30",
+          "after": "DB979F1F96696BB379866ECB6915426CD7E0B2293583E553667AEFF0BE1EEA30",
+          "match": true
+        },
+        "core/cbe.py": {
+          "expected": "E7E7F68E009B7D0CBEBE234FC62CB90D162575FCFD9EC37596C6AFB2CD9126CE",
+          "before": "E7E7F68E009B7D0CBEBE234FC62CB90D162575FCFD9EC37596C6AFB2CD9126CE",
+          "after": "E7E7F68E009B7D0CBEBE234FC62CB90D162575FCFD9EC37596C6AFB2CD9126CE",
+          "match": true
+        },
+        "io_excel.py": {
+          "expected": "5D8C14502E48769CF978FACF4CC16740305CC397AD7BE0EE3C8E9354834023A3",
+          "before": "5D8C14502E48769CF978FACF4CC16740305CC397AD7BE0EE3C8E9354834023A3",
+          "after": "5D8C14502E48769CF978FACF4CC16740305CC397AD7BE0EE3C8E9354834023A3",
+          "match": true
+        },
+        "layout_detect.py": {
+          "expected": "4F61DF99CDE5D2B4D9AB2944A870234A7FF3458D99C318DBB231F42FF337EDD9",
+          "before": "4F61DF99CDE5D2B4D9AB2944A870234A7FF3458D99C318DBB231F42FF337EDD9",
+          "after": "4F61DF99CDE5D2B4D9AB2944A870234A7FF3458D99C318DBB231F42FF337EDD9",
+          "match": true
+        },
+        "column_mapper.py": {
+          "expected": "1922EE41B1614267AA0F43B2BD6FEB3DC879A7FF88242E486A51AC41099DDA5C",
+          "before": "1922EE41B1614267AA0F43B2BD6FEB3DC879A7FF88242E486A51AC41099DDA5C",
+          "after": "1922EE41B1614267AA0F43B2BD6FEB3DC879A7FF88242E486A51AC41099DDA5C",
+          "match": true
+        },
+        "trace.py": {
+          "expected": "7C39E41329680BEA353B7784884CC91FA0B68CAB657DD01BAA3F65CDB2561A52",
+          "before": "7C39E41329680BEA353B7784884CC91FA0B68CAB657DD01BAA3F65CDB2561A52",
+          "after": "7C39E41329680BEA353B7784884CC91FA0B68CAB657DD01BAA3F65CDB2561A52",
+          "match": true
+        }
+      }
+    },
+    "BASELINE_STAGE2B2.json": {
+      "baseline_sha256_before": "13CBC8072D085EBE348810C98739A3B164F51BB489550391A7F7F30BB0F0B1DA",
+      "baseline_sha256_after": "13CBC8072D085EBE348810C98739A3B164F51BB489550391A7F7F30BB0F0B1DA",
+      "files": {
+        "formula_pairing.py": {
+          "expected": "DD652B0FA9EE14C13E1A8412D11080B86E35319FC0FC58B2966103BEBB6D350A",
+          "before": "DD652B0FA9EE14C13E1A8412D11080B86E35319FC0FC58B2966103BEBB6D350A",
+          "after": "DD652B0FA9EE14C13E1A8412D11080B86E35319FC0FC58B2966103BEBB6D350A",
+          "match": true
+        },
+        "scripts/make_sample_xlsx.py": {
+          "expected": "356575C5F2353047F5D8743C3478367331DCF01B98A00277B71904C6606BB5C2",
+          "before": "356575C5F2353047F5D8743C3478367331DCF01B98A00277B71904C6606BB5C2",
+          "after": "356575C5F2353047F5D8743C3478367331DCF01B98A00277B71904C6606BB5C2",
+          "match": true
+        },
+        "tests/fixtures/sample_hydrochem.xlsx": {
+          "expected": "F5241B28D338D7F765694097D761903CC5ACB24662F213116DF0F382A5D8E30E",
+          "before": "F5241B28D338D7F765694097D761903CC5ACB24662F213116DF0F382A5D8E30E",
+          "after": "F5241B28D338D7F765694097D761903CC5ACB24662F213116DF0F382A5D8E30E",
+          "match": true
+        },
+        "tests/test_baseline_stage2b2.py": {
+          "expected": "BD1020C1E7BA5787D6369ABF92EDA99A9F5023FBA278BD3E9DB857025F04D7BD",
+          "before": "BD1020C1E7BA5787D6369ABF92EDA99A9F5023FBA278BD3E9DB857025F04D7BD",
+          "after": "BD1020C1E7BA5787D6369ABF92EDA99A9F5023FBA278BD3E9DB857025F04D7BD",
+          "match": true
+        },
+        "tests/test_formula_pairing.py": {
+          "expected": "4F18E4E6DAB0EFAFEF8F20D44093448B9A8CB4351F3577D98D410A33BB5F5B3D",
+          "before": "4F18E4E6DAB0EFAFEF8F20D44093448B9A8CB4351F3577D98D410A33BB5F5B3D",
+          "after": "4F18E4E6DAB0EFAFEF8F20D44093448B9A8CB4351F3577D98D410A33BB5F5B3D",
+          "match": true
+        },
+        "tests/test_stage2b2_integration.py": {
+          "expected": "EA5BEC99A18F1F0BD2838F13FA74BDDCC99E2127E186BF8A28F0F3F32D609B9E",
+          "before": "EA5BEC99A18F1F0BD2838F13FA74BDDCC99E2127E186BF8A28F0F3F32D609B9E",
+          "after": "EA5BEC99A18F1F0BD2838F13FA74BDDCC99E2127E186BF8A28F0F3F32D609B9E",
+          "match": true
+        },
+        "tests/test_unregistered_files.py": {
+          "expected": "0E8B17DC842AD4DAD912A35BBBF56DDC384D62FFF84570AF371414199C6605B7",
+          "before": "0E8B17DC842AD4DAD912A35BBBF56DDC384D62FFF84570AF371414199C6605B7",
+          "after": "0E8B17DC842AD4DAD912A35BBBF56DDC384D62FFF84570AF371414199C6605B7",
+          "match": true
+        },
+        "core/cleaning.py": {
+          "expected": "5E7A9DDE5010C5EEBE308C38EEDA3A48362F3CCF5249DA4B3221DF7168304358",
+          "before": "5E7A9DDE5010C5EEBE308C38EEDA3A48362F3CCF5249DA4B3221DF7168304358",
+          "after": "5E7A9DDE5010C5EEBE308C38EEDA3A48362F3CCF5249DA4B3221DF7168304358",
+          "match": true
+        },
+        "tests/test_cleaning.py": {
+          "expected": "7ABB0E33343E5DE3E1B81325002BA92707339EEC58A27E237397FD01D47B5FDC",
+          "before": "7ABB0E33343E5DE3E1B81325002BA92707339EEC58A27E237397FD01D47B5FDC",
+          "after": "7ABB0E33343E5DE3E1B81325002BA92707339EEC58A27E237397FD01D47B5FDC",
+          "match": true
+        }
+      }
+    },
+    "BASELINE_STAGE3A.json": {
+      "baseline_sha256_before": "74B1F690B227D96EF1FA9BEBCDB1B67A915E7B7669890F9E4ACD98CA005D007B",
+      "baseline_sha256_after": "74B1F690B227D96EF1FA9BEBCDB1B67A915E7B7669890F9E4ACD98CA005D007B",
+      "files": {
+        "core/quality_control.py": {
+          "expected": "6D83640670897200130E2AF6E6A188C5F90D3156102A02C73DEBB681B9BEA626",
+          "before": "6D83640670897200130E2AF6E6A188C5F90D3156102A02C73DEBB681B9BEA626",
+          "after": "6D83640670897200130E2AF6E6A188C5F90D3156102A02C73DEBB681B9BEA626",
+          "match": true
+        },
+        "core/quality_control_rules.py": {
+          "expected": "9B5DB9C1B646B14B72264B86A4EEF149AF8F18F07B2B640AFF6DAF83133211A9",
+          "before": "9B5DB9C1B646B14B72264B86A4EEF149AF8F18F07B2B640AFF6DAF83133211A9",
+          "after": "9B5DB9C1B646B14B72264B86A4EEF149AF8F18F07B2B640AFF6DAF83133211A9",
+          "match": true
+        },
+        "tests/test_quality_control.py": {
+          "expected": "4A5C93555E6F07B7B301FF3F6D6AD648D620881EEDAAF67F214B922BC3AA2590",
+          "before": "4A5C93555E6F07B7B301FF3F6D6AD648D620881EEDAAF67F214B922BC3AA2590",
+          "after": "4A5C93555E6F07B7B301FF3F6D6AD648D620881EEDAAF67F214B922BC3AA2590",
+          "match": true
+        },
+        "tests/test_quality_control_b_rules.py": {
+          "expected": "F49A048D667B42FC5615A9666C2FDA99EA181B51FD5172635F2ACDB83DEA824D",
+          "before": "F49A048D667B42FC5615A9666C2FDA99EA181B51FD5172635F2ACDB83DEA824D",
+          "after": "F49A048D667B42FC5615A9666C2FDA99EA181B51FD5172635F2ACDB83DEA824D",
+          "match": true
+        },
+        "tests/test_stage3a_gate_isolation.py": {
+          "expected": "0B45FC1F60FE38C41BA55C95E12AB09C85A74E574323886D6DF478C2ED376DE8",
+          "before": "0B45FC1F60FE38C41BA55C95E12AB09C85A74E574323886D6DF478C2ED376DE8",
+          "after": "0B45FC1F60FE38C41BA55C95E12AB09C85A74E574323886D6DF478C2ED376DE8",
+          "match": true
+        },
+        "tests/test_baseline_stage3a.py": {
+          "expected": "3B0A293CB14ED8AF94D75D67AC74D385E1974414F3D6E9C1A06C2F6A5B7B3F83",
+          "before": "3B0A293CB14ED8AF94D75D67AC74D385E1974414F3D6E9C1A06C2F6A5B7B3F83",
+          "after": "3B0A293CB14ED8AF94D75D67AC74D385E1974414F3D6E9C1A06C2F6A5B7B3F83",
+          "match": true
+        }
+      }
+    },
+    "BASELINE_STAGE3B.json": {
+      "baseline_sha256_before": "5B1EFEE155A0A1721D1B76811CEEDC784C93913086487DB52E80DC9634635311",
+      "baseline_sha256_after": "5B1EFEE155A0A1721D1B76811CEEDC784C93913086487DB52E80DC9634635311",
+      "files": {
+        "core/diagnostics.py": {
+          "expected": "6AA958569B343F535C3DABA52B6EFEA7E7E8CA26A0ADAC90A89BDB67B9CF5B05",
+          "before": "6AA958569B343F535C3DABA52B6EFEA7E7E8CA26A0ADAC90A89BDB67B9CF5B05",
+          "after": "6AA958569B343F535C3DABA52B6EFEA7E7E8CA26A0ADAC90A89BDB67B9CF5B05",
+          "match": true
+        },
+        "tests/test_diagnostics.py": {
+          "expected": "4227DF22A86C367AB27BD37E94B5281A4D164564911F2B1CF9A103160DB231D5",
+          "before": "4227DF22A86C367AB27BD37E94B5281A4D164564911F2B1CF9A103160DB231D5",
+          "after": "4227DF22A86C367AB27BD37E94B5281A4D164564911F2B1CF9A103160DB231D5",
+          "match": true
+        },
+        "tests/test_baseline_stage3b.py": {
+          "expected": "28C5C7E21D7C19955A09AD21721DE78D60C611DA263491EB14B716B151987FC2",
+          "before": "28C5C7E21D7C19955A09AD21721DE78D60C611DA263491EB14B716B151987FC2",
+          "after": "28C5C7E21D7C19955A09AD21721DE78D60C611DA263491EB14B716B151987FC2",
+          "match": true
+        }
+      }
+    }
+  },
+  "checkpoint_and_integration_testcases": [
+    {
+      "suite": "final_03_checkpoint",
+      "name": "test_checkpoint_normal_stale_modified_truncated",
+      "status": "passed",
+      "seconds": "0.222"
+    },
+    {
+      "suite": "final_03_checkpoint",
+      "name": "test_checkpoint_faults_preserve_old[False-write]",
+      "status": "passed",
+      "seconds": "0.092"
+    },
+    {
+      "suite": "final_03_checkpoint",
+      "name": "test_checkpoint_faults_preserve_old[False-validate]",
+      "status": "passed",
+      "seconds": "0.105"
+    },
+    {
+      "suite": "final_03_checkpoint",
+      "name": "test_checkpoint_faults_preserve_old[False-replace]",
+      "status": "passed",
+      "seconds": "0.123"
+    },
+    {
+      "suite": "final_03_checkpoint",
+      "name": "test_checkpoint_faults_preserve_old[False-commit]",
+      "status": "passed",
+      "seconds": "0.127"
+    },
+    {
+      "suite": "final_03_checkpoint",
+      "name": "test_checkpoint_faults_preserve_old[True-write]",
+      "status": "passed",
+      "seconds": "0.135"
+    },
+    {
+      "suite": "final_03_checkpoint",
+      "name": "test_checkpoint_faults_preserve_old[True-validate]",
+      "status": "passed",
+      "seconds": "0.127"
+    },
+    {
+      "suite": "final_03_checkpoint",
+      "name": "test_checkpoint_faults_preserve_old[True-replace]",
+      "status": "passed",
+      "seconds": "0.140"
+    },
+    {
+      "suite": "final_03_checkpoint",
+      "name": "test_checkpoint_faults_preserve_old[True-commit]",
+      "status": "passed",
+      "seconds": "0.144"
+    },
+    {
+      "suite": "final_03_checkpoint",
+      "name": "test_checkpoint_restore_failure_is_uncertain",
+      "status": "passed",
+      "seconds": "0.182"
+    },
+    {
+      "suite": "final_03_checkpoint",
+      "name": "test_checkpoint_crash_after_replace_before_commit",
+      "status": "passed",
+      "seconds": "0.482"
+    },
+    {
+      "suite": "final_03_checkpoint",
+      "name": "test_checkpoint_snapshot_blocks_append_then_expires",
+      "status": "passed",
+      "seconds": "0.204"
+    },
+    {
+      "suite": "final_03_checkpoint",
+      "name": "test_checkpoint_refuses_database_paths[]",
+      "status": "passed",
+      "seconds": "0.026"
+    },
+    {
+      "suite": "final_03_checkpoint",
+      "name": "test_checkpoint_refuses_database_paths[-wal]",
+      "status": "passed",
+      "seconds": "0.026"
+    },
+    {
+      "suite": "final_03_checkpoint",
+      "name": "test_checkpoint_refuses_database_paths[-shm]",
+      "status": "passed",
+      "seconds": "0.029"
+    },
+    {
+      "suite": "final_03_checkpoint",
+      "name": "test_checkpoint_content_rehashed_and_wrong_database",
+      "status": "passed",
+      "seconds": "0.126"
+    },
+    {
+      "suite": "final_03_checkpoint",
+      "name": "test_checkpoint_actual_temporary_corruption",
+      "status": "passed",
+      "seconds": "0.130"
+    },
+    {
+      "suite": "final_03_checkpoint",
+      "name": "test_checkpoint_verification_phase_waits_for_append",
+      "status": "passed",
+      "seconds": "0.119"
+    },
+    {
+      "suite": "final_03_checkpoint",
+      "name": "test_checkpoint_transaction_begin_failure",
+      "status": "passed",
+      "seconds": "0.206"
+    },
+    {
+      "suite": "final_05_integration",
+      "name": "test_operation_exception_semantics[False-False]",
+      "status": "passed",
+      "seconds": "0.074"
+    },
+    {
+      "suite": "final_05_integration",
+      "name": "test_operation_exception_semantics[False-True]",
+      "status": "passed",
+      "seconds": "0.049"
+    },
+    {
+      "suite": "final_05_integration",
+      "name": "test_operation_exception_semantics[True-False]",
+      "status": "passed",
+      "seconds": "0.072"
+    },
+    {
+      "suite": "final_05_integration",
+      "name": "test_operation_exception_semantics[True-True]",
+      "status": "passed",
+      "seconds": "0.050"
+    },
+    {
+      "suite": "final_05_integration",
+      "name": "test_operation_start_failure_never_calls_business",
+      "status": "passed",
+      "seconds": "0.036"
+    },
+    {
+      "suite": "final_05_integration",
+      "name": "test_external_confirmation_records_truth_without_mutation",
+      "status": "passed",
+      "seconds": "0.051"
+    },
+    {
+      "suite": "final_05_integration",
+      "name": "test_real_excel_end_to_end[\\u5730\\u4e0b\\u6c34-D001-True]",
+      "status": "passed",
+      "seconds": "1.271"
+    },
+    {
+      "suite": "final_05_integration",
+      "name": "test_real_excel_end_to_end[\\u4fee\\u6b63\\u540e\\u5730\\u4e0b\\u6c34-D01-True]",
+      "status": "passed",
+      "seconds": "0.666"
+    },
+    {
+      "suite": "final_05_integration",
+      "name": "test_real_excel_end_to_end[\\u5730\\u4e0b\\u6c34-D01-False]",
+      "status": "passed",
+      "seconds": "0.697"
+    },
+    {
+      "suite": "final_05_integration",
+      "name": "test_real_import_failure_and_export",
+      "status": "passed",
+      "seconds": "0.118"
+    },
+    {
+      "suite": "final_05_integration",
+      "name": "test_clean_wrapper_rejects_detection_mutation",
+      "status": "passed",
+      "seconds": "0.044"
+    }
+  ],
+  "performance": {
+    "python": "3.14.6 | packaged by Anaconda, Inc. | (main, Jul  9 2026, 14:29:05) [MSC v.1942 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "sqlite": "3.53.2",
+    "initial_1000_events_seconds": 12.201485100000355,
+    "verify_1000_seconds": 0.31848340000033204,
+    "query_10000_with_full_integrity_check_seconds": 3.0198582000002716,
+    "query_matches": 100,
+    "verify_10000_seconds": 2.955287399999179,
+    "export_10000_seconds": 6.85901019999983,
+    "event_count": 10000
+  },
+  "raw_excel": {
+    "path": "tests/fixtures/sample_hydrochem.xlsx",
+    "before": "F5241B28D338D7F765694097D761903CC5ACB24662F213116DF0F382A5D8E30E",
+    "after": "F5241B28D338D7F765694097D761903CC5ACB24662F213116DF0F382A5D8E30E"
+  },
+  "offline_archive_sha256": "E33CBEAF8CDF7A2A143B3B646221C19C30F77436177C72AA193F306FD30DE528"
+}

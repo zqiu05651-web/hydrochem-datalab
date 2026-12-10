@@ -1,0 +1,1438 @@
+{
+  "date": "2026-11-25",
+  "stage": "3C",
+  "baseline_version": "1.0.2",
+  "status": "implementation_complete_pending_review",
+  "root_cause": "Run-level sample accumulation was merged into event-level sample_ids; direct BDL/confirmation writes seeded that accumulator too.",
+  "fix": "Remove the accumulator and all updates; use only current event/operation inputs and outputs.",
+  "changes": [
+    {
+      "path": "BASELINE_STAGE3C.json",
+      "sha256_before": "3CA3DBE2C727839D3E30FCE0E728B9806820F91FE466FAD15E4E7E339A34923D",
+      "sha256_after": "0346DA920F30AEAA4C7DE5247325EC9B7DC8E5D0241F366F3FD898C1701E8816"
+    },
+    {
+      "path": "PROJECT_CONTEXT.md",
+      "sha256_before": "89F8EE0FD5C8D2430CD70A7FB97A48E4EA298C4785283D46CDF86FED3CE25D35",
+      "sha256_after": "E607DF07701DED30314D27EA8D77259F22085B49939C8F84FCF16AE3474DAEA8"
+    },
+    {
+      "path": "STAGE3C_DESIGN_2026-11-25.md",
+      "sha256_before": "E51EA976AC957C9F3145F16240E8D54EA19DA8F66A37C3E54032FE0DCFA4F710",
+      "sha256_after": "5A50C60AE4678A285964653573E3503B3F0E9CC11B449C5D654BAA252D5628DE"
+    },
+    {
+      "path": "audit_trail/adapter.py",
+      "sha256_before": "D4AF4343978DDD624A0DB63F6E470F65D85F34FBE05B66775C05992B80D797A9",
+      "sha256_after": "9D3DA6A828062BD65A54A6FA4A6B5C2856B3C546E3832EFE8ADD744F65ACECB6"
+    }
+  ],
+  "new_files": [
+    {
+      "path": "tests/test_audit_sample_isolation.py",
+      "sha256": "B676946CDE669DD6954FD4738CA4BD9B904622E63514F127881258FD6312AE30"
+    },
+    {
+      "path": "STAGE3C_P1_SAMPLE_ISOLATION_REPAIR_2026-11-25.md",
+      "sha256": "7789935907A4F916E455A88AE1704AC60C9F66EA27140630C973BAC626771D5E"
+    }
+  ],
+  "tests": {
+    "01_sample_isolation": {
+      "passed": 18,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_seconds": 4.943,
+      "evidence": "01_sample_isolation.xml"
+    },
+    "02_sample_isolation": {
+      "passed": 19,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_seconds": 6.939,
+      "evidence": "02_sample_isolation.xml"
+    },
+    "03_sample_isolation": {
+      "passed": 20,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_seconds": 5.59,
+      "evidence": "03_sample_isolation.xml"
+    },
+    "04_original_adapter_integration": {
+      "passed": 19,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_seconds": 6.23,
+      "evidence": "04_original_adapter_integration.xml"
+    },
+    "05_stage3c_modules": {
+      "passed": 104,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_seconds": 14.864,
+      "evidence": "05_stage3c_modules.xml"
+    },
+    "06_stage3c_guards": {
+      "passed": 7,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_seconds": 0.496,
+      "evidence": "06_stage3c_guards.xml"
+    },
+    "07_stage3ab_regression": {
+      "passed": 116,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_seconds": 3.367,
+      "evidence": "07_stage3ab_regression.xml"
+    },
+    "08_historical_regression": {
+      "passed": 654,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 2,
+      "elapsed_seconds": 10.916,
+      "evidence": "08_historical_regression.xml"
+    },
+    "09_full_default": {
+      "passed": 762,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 2,
+      "elapsed_seconds": 24.599,
+      "evidence": "09_full_default.xml"
+    },
+    "10_full_offline": {
+      "passed": 764,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_seconds": 25.055,
+      "evidence": "10_full_offline.xml"
+    },
+    "11_final_frozen_and_registration_guards": {
+      "passed": 38,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "elapsed_seconds": 1.037,
+      "evidence": "11_final_frozen_and_registration_guards.xml"
+    }
+  },
+  "environment": {
+    "python": "3.14.6 | packaged by Anaconda, Inc. | (main, Jul  9 2026, 14:29:05) [MSC v.1942 64 bit (AMD64)]",
+    "sqlite": "3.53.2",
+    "pytest": "9.0.3",
+    "pandas": "3.0.3",
+    "numpy": "2.4.6",
+    "openpyxl": "3.1.5",
+    "xlrd_default": null,
+    "xlwt_default": null,
+    "xlrd_offline": "2.0.2",
+    "xlwt_offline": "1.3.0"
+  },
+  "sample_association_path_review": {
+    "record": "Only caller event samples; AuditEvent validates, sorts and deduplicates. No cumulative state.",
+    "operation": "Current-call sample_ids default empty; current start/failure/completion context only.",
+    "register_batch": "Only samples explicitly supplied for this batch; later batch context does not carry samples.",
+    "import_workbook": "No sample source; start/success/failure samples empty.",
+    "layout_and_mapping": "No inferred sample membership; events empty.",
+    "build_traces": "Completion samples from newly built trace records; no previous event samples.",
+    "clean": "Start/failure from input traces, completion from current CleaningResult.",
+    "record_bdl": "Summary from current BDL records; each child from its own detail records; no adapter state update.",
+    "resolve_duplicates": "Only samples in current resolutions; never all records in the trace table.",
+    "pair": "Current explicit samples and current pairing results; no run history.",
+    "confirm_pairing_issue": "Only the selected current issue sample.",
+    "record_external_confirmation": "Only the actual externally confirmed item sample.",
+    "record_cleaning_confirmations": "Each event links only its confirmed current row.",
+    "compute_cbe": "Start/failure from current source index; completion from current verified result index.",
+    "quality_checks": "Current explicit/input/report samples only.",
+    "diagnostics": "Current explicit/QualityReport/DiagnosticReport samples only.",
+    "export_result": "No sample source; events empty.",
+    "AuditStore.start_run/end_run": "Lifecycle events remain sample-free; lifecycle constraints unchanged."
+  },
+  "pre_fix_reproduction": {
+    "events": [
+      {
+        "event_type": "diagnostics_completed",
+        "batch_id": null,
+        "sample_ids": [
+          "S1"
+        ]
+      },
+      {
+        "event_type": "diagnostics_completed",
+        "batch_id": null,
+        "sample_ids": [
+          "S1",
+          "S2"
+        ]
+      },
+      {
+        "event_type": "data_batch_registered",
+        "batch_id": "b1",
+        "sample_ids": [
+          "S1",
+          "S2",
+          "S3"
+        ]
+      },
+      {
+        "event_type": "data_batch_registered",
+        "batch_id": "b2",
+        "sample_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ]
+      },
+      {
+        "event_type": "report_exported",
+        "batch_id": "b2",
+        "sample_ids": [
+          "S1",
+          "S2",
+          "S3",
+          "S4"
+        ]
+      }
+    ],
+    "query_S1_types": [
+      "diagnostics_completed",
+      "diagnostics_completed",
+      "data_batch_registered",
+      "data_batch_registered",
+      "report_exported"
+    ],
+    "chain_valid": true
+  },
+  "post_fix_reproduction": {
+    "events": [
+      {
+        "event_id": "c5e3186c-73cc-48a6-b7f6-03777482dd67",
+        "event_type": "diagnostics_completed",
+        "batch_id": null,
+        "sample_ids": [
+          "S1"
+        ]
+      },
+      {
+        "event_id": "68ca8292-1630-4fb0-b7c3-41b9b883d658",
+        "event_type": "diagnostics_completed",
+        "batch_id": null,
+        "sample_ids": [
+          "S2"
+        ]
+      },
+      {
+        "event_id": "32e3a4cd-e824-4f2b-9c67-06d671f5d9f7",
+        "event_type": "data_batch_registered",
+        "batch_id": "b1",
+        "sample_ids": [
+          "S3"
+        ]
+      },
+      {
+        "event_id": "82d2ebe8-8b90-47ee-b5ea-a4ea5a508a30",
+        "event_type": "data_batch_registered",
+        "batch_id": "b2",
+        "sample_ids": [
+          "S4"
+        ]
+      },
+      {
+        "event_id": "e231a4b3-e49b-4575-8c87-721ba3715228",
+        "event_type": "report_exported",
+        "batch_id": "b2",
+        "sample_ids": []
+      }
+    ],
+    "sample_queries": {
+      "S1": [
+        "c5e3186c-73cc-48a6-b7f6-03777482dd67"
+      ],
+      "S2": [
+        "68ca8292-1630-4fb0-b7c3-41b9b883d658"
+      ],
+      "S3": [
+        "32e3a4cd-e824-4f2b-9c67-06d671f5d9f7"
+      ],
+      "S4": [
+        "82d2ebe8-8b90-47ee-b5ea-a4ea5a508a30"
+      ]
+    },
+    "event_samples": [
+      [
+        2,
+        "S1"
+      ],
+      [
+        3,
+        "S2"
+      ],
+      [
+        4,
+        "S3"
+      ],
+      [
+        5,
+        "S4"
+      ]
+    ],
+    "chain": {
+      "valid": true,
+      "event_count": 6,
+      "head_hash": "ff9ad03d0363b2e3a3c6b1196f3d34c391e3302f754b826a925a56ec448ddc64",
+      "sequence": null,
+      "event_id": null,
+      "error": null
+    },
+    "jsonl_verification": {
+      "valid": true,
+      "event_count": 6,
+      "head_hash": "ff9ad03d0363b2e3a3c6b1196f3d34c391e3302f754b826a925a56ec448ddc64",
+      "sequence": null,
+      "event_id": null,
+      "error": null
+    },
+    "export": {
+      "path": "C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\stage3c_sample_isolation_verification_2026-11-25\\post_fix_full.jsonl",
+      "event_count": 6,
+      "head_hash": "ff9ad03d0363b2e3a3c6b1196f3d34c391e3302f754b826a925a56ec448ddc64",
+      "sha256": "89ef01388d27bbc38a00279e8ec5c71c41d8337fa08298941d510c5717653034",
+      "partial": false
+    }
+  },
+  "index_consistency_mutations": [
+    "add",
+    "remove",
+    "reassign"
+  ],
+  "index_tamper_result": "All detected by full-chain/index consistency checks; queries and exports refused; event payloads and tip hash unchanged.",
+  "baseline_checks_before": [
+    {
+      "baseline": "BASELINE_STAGE1.json",
+      "field": "sha256",
+      "path": "core/constants.py",
+      "expected": "F1CE41A96879242E97BEEC198DC89A70F9A60A2A2B53C5FE69A5DDBC2B262E44",
+      "actual": "F1CE41A96879242E97BEEC198DC89A70F9A60A2A2B53C5FE69A5DDBC2B262E44",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE1.json",
+      "field": "sha256",
+      "path": "core/units.py",
+      "expected": "DB979F1F96696BB379866ECB6915426CD7E0B2293583E553667AEFF0BE1EEA30",
+      "actual": "DB979F1F96696BB379866ECB6915426CD7E0B2293583E553667AEFF0BE1EEA30",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE1.json",
+      "field": "sha256",
+      "path": "core/cbe.py",
+      "expected": "E7E7F68E009B7D0CBEBE234FC62CB90D162575FCFD9EC37596C6AFB2CD9126CE",
+      "actual": "E7E7F68E009B7D0CBEBE234FC62CB90D162575FCFD9EC37596C6AFB2CD9126CE",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2A.json",
+      "field": "sha256",
+      "path": "io_excel.py",
+      "expected": "5D8C14502E48769CF978FACF4CC16740305CC397AD7BE0EE3C8E9354834023A3",
+      "actual": "5D8C14502E48769CF978FACF4CC16740305CC397AD7BE0EE3C8E9354834023A3",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2A.json",
+      "field": "sha256",
+      "path": "layout_detect.py",
+      "expected": "4F61DF99CDE5D2B4D9AB2944A870234A7FF3458D99C318DBB231F42FF337EDD9",
+      "actual": "4F61DF99CDE5D2B4D9AB2944A870234A7FF3458D99C318DBB231F42FF337EDD9",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2A.json",
+      "field": "sha256",
+      "path": "column_mapper.py",
+      "expected": "1922EE41B1614267AA0F43B2BD6FEB3DC879A7FF88242E486A51AC41099DDA5C",
+      "actual": "1922EE41B1614267AA0F43B2BD6FEB3DC879A7FF88242E486A51AC41099DDA5C",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2A.json",
+      "field": "sha256",
+      "path": "trace.py",
+      "expected": "7C39E41329680BEA353B7784884CC91FA0B68CAB657DD01BAA3F65CDB2561A52",
+      "actual": "7C39E41329680BEA353B7784884CC91FA0B68CAB657DD01BAA3F65CDB2561A52",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2A.json",
+      "field": "sha256",
+      "path": "core/consistency.py",
+      "expected": "3DF18F91EDDCE4896FF7C97B7CA41BEDDFE9A460996B632F8EE631DCDCAF38F1",
+      "actual": "3DF18F91EDDCE4896FF7C97B7CA41BEDDFE9A460996B632F8EE631DCDCAF38F1",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2A.json",
+      "field": "sha256",
+      "path": "detection_report.py",
+      "expected": "916D4091E2F21B766D983A3038F4866699EA87B25374497A20CE47656D345E97",
+      "actual": "916D4091E2F21B766D983A3038F4866699EA87B25374497A20CE47656D345E97",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "core/consistency.py",
+      "expected": "3DF18F91EDDCE4896FF7C97B7CA41BEDDFE9A460996B632F8EE631DCDCAF38F1",
+      "actual": "3DF18F91EDDCE4896FF7C97B7CA41BEDDFE9A460996B632F8EE631DCDCAF38F1",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "core/cleaning.py",
+      "expected": "5E7A9DDE5010C5EEBE308C38EEDA3A48362F3CCF5249DA4B3221DF7168304358",
+      "actual": "5E7A9DDE5010C5EEBE308C38EEDA3A48362F3CCF5249DA4B3221DF7168304358",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "core/duplicate_utils.py",
+      "expected": "9E3D08CC01C393F9B523478DEEAFE221235DE5B16541D4326187050B9DDC2270",
+      "actual": "9E3D08CC01C393F9B523478DEEAFE221235DE5B16541D4326187050B9DDC2270",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "detection_report.py",
+      "expected": "916D4091E2F21B766D983A3038F4866699EA87B25374497A20CE47656D345E97",
+      "actual": "916D4091E2F21B766D983A3038F4866699EA87B25374497A20CE47656D345E97",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "tests/test_cleaning.py",
+      "expected": "7ABB0E33343E5DE3E1B81325002BA92707339EEC58A27E237397FD01D47B5FDC",
+      "actual": "7ABB0E33343E5DE3E1B81325002BA92707339EEC58A27E237397FD01D47B5FDC",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "tests/test_duplicate_trace.py",
+      "expected": "7ABC0B0E9C258FB62C93CB42BCDC34A7F6A83F4799183B6598CCA09961ADA545",
+      "actual": "7ABC0B0E9C258FB62C93CB42BCDC34A7F6A83F4799183B6598CCA09961ADA545",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "tests/test_gate_context.py",
+      "expected": "11BB3FBF8A257B04359637A5DA6C6AF3316FE0E3E9B2F674ECC70637F1844850",
+      "actual": "11BB3FBF8A257B04359637A5DA6C6AF3316FE0E3E9B2F674ECC70637F1844850",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "tests/test_consistency.py",
+      "expected": "53DCA732EFCB9D44612D9CC31D3A7C2343AB90F0B5F720372603BCE729A2197B",
+      "actual": "53DCA732EFCB9D44612D9CC31D3A7C2343AB90F0B5F720372603BCE729A2197B",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "tests/test_trace_coverage.py",
+      "expected": "1CEB1E93C416660A56738ECBC40845C81A8449B526756191FB18701FDF168886",
+      "actual": "1CEB1E93C416660A56738ECBC40845C81A8449B526756191FB18701FDF168886",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "tests/_trace_fixtures.py",
+      "expected": "68253F8BD535733825FC9E117E4D2AC7B251EF3D4F9E0FD7CC046C0B45D6C975",
+      "actual": "68253F8BD535733825FC9E117E4D2AC7B251EF3D4F9E0FD7CC046C0B45D6C975",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "tests/test_baseline_stage2a_frozen.py",
+      "expected": "F156DF1C39AC9996C3B1CDE80368C49B2757794FCA7005E7C2DD4138F6ED902C",
+      "actual": "F156DF1C39AC9996C3B1CDE80368C49B2757794FCA7005E7C2DD4138F6ED902C",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "tests/test_baseline_stage2b1.py",
+      "expected": "63C4BF61768928B63B455D76B0AC59D64F021726B74247C1AA77B0561F8D3CDB",
+      "actual": "63C4BF61768928B63B455D76B0AC59D64F021726B74247C1AA77B0561F8D3CDB",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "tests/test_detection_report_contracts.py",
+      "expected": "B49504D705F4098074A1E23D2B72E96202285729C714A52692A034C98784D74E",
+      "actual": "B49504D705F4098074A1E23D2B72E96202285729C714A52692A034C98784D74E",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "tests/test_duplicate_event_resolution.py",
+      "expected": "9D0ACE98E681C9BC4234F3DDBD0B1696F07D3CDB5BD66A89E3F5091D69DE2843",
+      "actual": "9D0ACE98E681C9BC4234F3DDBD0B1696F07D3CDB5BD66A89E3F5091D69DE2843",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "stage1_sha256",
+      "path": "core/constants.py",
+      "expected": "F1CE41A96879242E97BEEC198DC89A70F9A60A2A2B53C5FE69A5DDBC2B262E44",
+      "actual": "F1CE41A96879242E97BEEC198DC89A70F9A60A2A2B53C5FE69A5DDBC2B262E44",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "stage1_sha256",
+      "path": "core/units.py",
+      "expected": "DB979F1F96696BB379866ECB6915426CD7E0B2293583E553667AEFF0BE1EEA30",
+      "actual": "DB979F1F96696BB379866ECB6915426CD7E0B2293583E553667AEFF0BE1EEA30",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "stage1_sha256",
+      "path": "core/cbe.py",
+      "expected": "E7E7F68E009B7D0CBEBE234FC62CB90D162575FCFD9EC37596C6AFB2CD9126CE",
+      "actual": "E7E7F68E009B7D0CBEBE234FC62CB90D162575FCFD9EC37596C6AFB2CD9126CE",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "stage2a_sha256",
+      "path": "io_excel.py",
+      "expected": "5D8C14502E48769CF978FACF4CC16740305CC397AD7BE0EE3C8E9354834023A3",
+      "actual": "5D8C14502E48769CF978FACF4CC16740305CC397AD7BE0EE3C8E9354834023A3",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "stage2a_sha256",
+      "path": "layout_detect.py",
+      "expected": "4F61DF99CDE5D2B4D9AB2944A870234A7FF3458D99C318DBB231F42FF337EDD9",
+      "actual": "4F61DF99CDE5D2B4D9AB2944A870234A7FF3458D99C318DBB231F42FF337EDD9",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "stage2a_sha256",
+      "path": "column_mapper.py",
+      "expected": "1922EE41B1614267AA0F43B2BD6FEB3DC879A7FF88242E486A51AC41099DDA5C",
+      "actual": "1922EE41B1614267AA0F43B2BD6FEB3DC879A7FF88242E486A51AC41099DDA5C",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "stage2a_sha256",
+      "path": "trace.py",
+      "expected": "7C39E41329680BEA353B7784884CC91FA0B68CAB657DD01BAA3F65CDB2561A52",
+      "actual": "7C39E41329680BEA353B7784884CC91FA0B68CAB657DD01BAA3F65CDB2561A52",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "stage2a_sha256",
+      "path": "core/consistency.py",
+      "expected": "3DF18F91EDDCE4896FF7C97B7CA41BEDDFE9A460996B632F8EE631DCDCAF38F1",
+      "actual": "3DF18F91EDDCE4896FF7C97B7CA41BEDDFE9A460996B632F8EE631DCDCAF38F1",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "stage2a_sha256",
+      "path": "detection_report.py",
+      "expected": "916D4091E2F21B766D983A3038F4866699EA87B25374497A20CE47656D345E97",
+      "actual": "916D4091E2F21B766D983A3038F4866699EA87B25374497A20CE47656D345E97",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B2.json",
+      "field": "files",
+      "path": "formula_pairing.py",
+      "expected": "DD652B0FA9EE14C13E1A8412D11080B86E35319FC0FC58B2966103BEBB6D350A",
+      "actual": "DD652B0FA9EE14C13E1A8412D11080B86E35319FC0FC58B2966103BEBB6D350A",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B2.json",
+      "field": "files",
+      "path": "scripts/make_sample_xlsx.py",
+      "expected": "356575C5F2353047F5D8743C3478367331DCF01B98A00277B71904C6606BB5C2",
+      "actual": "356575C5F2353047F5D8743C3478367331DCF01B98A00277B71904C6606BB5C2",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B2.json",
+      "field": "files",
+      "path": "tests/fixtures/sample_hydrochem.xlsx",
+      "expected": "F5241B28D338D7F765694097D761903CC5ACB24662F213116DF0F382A5D8E30E",
+      "actual": "F5241B28D338D7F765694097D761903CC5ACB24662F213116DF0F382A5D8E30E",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B2.json",
+      "field": "files",
+      "path": "tests/test_baseline_stage2b2.py",
+      "expected": "BD1020C1E7BA5787D6369ABF92EDA99A9F5023FBA278BD3E9DB857025F04D7BD",
+      "actual": "BD1020C1E7BA5787D6369ABF92EDA99A9F5023FBA278BD3E9DB857025F04D7BD",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B2.json",
+      "field": "files",
+      "path": "tests/test_formula_pairing.py",
+      "expected": "4F18E4E6DAB0EFAFEF8F20D44093448B9A8CB4351F3577D98D410A33BB5F5B3D",
+      "actual": "4F18E4E6DAB0EFAFEF8F20D44093448B9A8CB4351F3577D98D410A33BB5F5B3D",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B2.json",
+      "field": "files",
+      "path": "tests/test_stage2b2_integration.py",
+      "expected": "EA5BEC99A18F1F0BD2838F13FA74BDDCC99E2127E186BF8A28F0F3F32D609B9E",
+      "actual": "EA5BEC99A18F1F0BD2838F13FA74BDDCC99E2127E186BF8A28F0F3F32D609B9E",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B2.json",
+      "field": "files",
+      "path": "tests/test_unregistered_files.py",
+      "expected": "0E8B17DC842AD4DAD912A35BBBF56DDC384D62FFF84570AF371414199C6605B7",
+      "actual": "0E8B17DC842AD4DAD912A35BBBF56DDC384D62FFF84570AF371414199C6605B7",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B2.json",
+      "field": "cross_stage_sha256",
+      "path": "core/cleaning.py",
+      "expected": "5E7A9DDE5010C5EEBE308C38EEDA3A48362F3CCF5249DA4B3221DF7168304358",
+      "actual": "5E7A9DDE5010C5EEBE308C38EEDA3A48362F3CCF5249DA4B3221DF7168304358",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B2.json",
+      "field": "cross_stage_sha256",
+      "path": "tests/test_cleaning.py",
+      "expected": "7ABB0E33343E5DE3E1B81325002BA92707339EEC58A27E237397FD01D47B5FDC",
+      "actual": "7ABB0E33343E5DE3E1B81325002BA92707339EEC58A27E237397FD01D47B5FDC",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B2.json",
+      "field": "cross_stage_sha256",
+      "path": "tests/test_stage2b2_integration.py",
+      "expected": "EA5BEC99A18F1F0BD2838F13FA74BDDCC99E2127E186BF8A28F0F3F32D609B9E",
+      "actual": "EA5BEC99A18F1F0BD2838F13FA74BDDCC99E2127E186BF8A28F0F3F32D609B9E",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3A.json",
+      "field": "files",
+      "path": "core/quality_control.py",
+      "expected": "6D83640670897200130E2AF6E6A188C5F90D3156102A02C73DEBB681B9BEA626",
+      "actual": "6D83640670897200130E2AF6E6A188C5F90D3156102A02C73DEBB681B9BEA626",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3A.json",
+      "field": "files",
+      "path": "core/quality_control_rules.py",
+      "expected": "9B5DB9C1B646B14B72264B86A4EEF149AF8F18F07B2B640AFF6DAF83133211A9",
+      "actual": "9B5DB9C1B646B14B72264B86A4EEF149AF8F18F07B2B640AFF6DAF83133211A9",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3A.json",
+      "field": "files",
+      "path": "tests/test_quality_control.py",
+      "expected": "4A5C93555E6F07B7B301FF3F6D6AD648D620881EEDAAF67F214B922BC3AA2590",
+      "actual": "4A5C93555E6F07B7B301FF3F6D6AD648D620881EEDAAF67F214B922BC3AA2590",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3A.json",
+      "field": "files",
+      "path": "tests/test_quality_control_b_rules.py",
+      "expected": "F49A048D667B42FC5615A9666C2FDA99EA181B51FD5172635F2ACDB83DEA824D",
+      "actual": "F49A048D667B42FC5615A9666C2FDA99EA181B51FD5172635F2ACDB83DEA824D",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3A.json",
+      "field": "files",
+      "path": "tests/test_stage3a_gate_isolation.py",
+      "expected": "0B45FC1F60FE38C41BA55C95E12AB09C85A74E574323886D6DF478C2ED376DE8",
+      "actual": "0B45FC1F60FE38C41BA55C95E12AB09C85A74E574323886D6DF478C2ED376DE8",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3A.json",
+      "field": "files",
+      "path": "tests/test_baseline_stage3a.py",
+      "expected": "3B0A293CB14ED8AF94D75D67AC74D385E1974414F3D6E9C1A06C2F6A5B7B3F83",
+      "actual": "3B0A293CB14ED8AF94D75D67AC74D385E1974414F3D6E9C1A06C2F6A5B7B3F83",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3B.json",
+      "field": "files",
+      "path": "core/diagnostics.py",
+      "expected": "6AA958569B343F535C3DABA52B6EFEA7E7E8CA26A0ADAC90A89BDB67B9CF5B05",
+      "actual": "6AA958569B343F535C3DABA52B6EFEA7E7E8CA26A0ADAC90A89BDB67B9CF5B05",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3B.json",
+      "field": "files",
+      "path": "tests/test_diagnostics.py",
+      "expected": "4227DF22A86C367AB27BD37E94B5281A4D164564911F2B1CF9A103160DB231D5",
+      "actual": "4227DF22A86C367AB27BD37E94B5281A4D164564911F2B1CF9A103160DB231D5",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3B.json",
+      "field": "files",
+      "path": "tests/test_baseline_stage3b.py",
+      "expected": "28C5C7E21D7C19955A09AD21721DE78D60C611DA263491EB14B716B151987FC2",
+      "actual": "28C5C7E21D7C19955A09AD21721DE78D60C611DA263491EB14B716B151987FC2",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3B.json",
+      "field": "upstream_baseline_sha256",
+      "path": "BASELINE_STAGE1.json",
+      "expected": "93D9981B2136CC95FF8CB5A47697906494845AA9A823A8EA437E80636810CDE6",
+      "actual": "93D9981B2136CC95FF8CB5A47697906494845AA9A823A8EA437E80636810CDE6",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3B.json",
+      "field": "upstream_baseline_sha256",
+      "path": "BASELINE_STAGE2A.json",
+      "expected": "B12AE47FA73F446ABCFDFDB6DBB57AF1E8302FA93C294480455C418B4B73F9E9",
+      "actual": "B12AE47FA73F446ABCFDFDB6DBB57AF1E8302FA93C294480455C418B4B73F9E9",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3B.json",
+      "field": "upstream_baseline_sha256",
+      "path": "BASELINE_STAGE2B1.json",
+      "expected": "71B0A33F0F94C178C2A87C4E31D3EE4BD079DACD84E9ACA4D88DCC05607F9856",
+      "actual": "71B0A33F0F94C178C2A87C4E31D3EE4BD079DACD84E9ACA4D88DCC05607F9856",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3B.json",
+      "field": "upstream_baseline_sha256",
+      "path": "BASELINE_STAGE2B2.json",
+      "expected": "13CBC8072D085EBE348810C98739A3B164F51BB489550391A7F7F30BB0F0B1DA",
+      "actual": "13CBC8072D085EBE348810C98739A3B164F51BB489550391A7F7F30BB0F0B1DA",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3B.json",
+      "field": "upstream_baseline_sha256",
+      "path": "BASELINE_STAGE3A.json",
+      "expected": "74B1F690B227D96EF1FA9BEBCDB1B67A915E7B7669890F9E4ACD98CA005D007B",
+      "actual": "74B1F690B227D96EF1FA9BEBCDB1B67A915E7B7669890F9E4ACD98CA005D007B",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3C.json",
+      "field": "files",
+      "path": "audit_trail/__init__.py",
+      "expected": "E392A707E2B10D02A87EE6F360BDE52C5FED29C97994178BF42102BE1324F91C",
+      "actual": "E392A707E2B10D02A87EE6F360BDE52C5FED29C97994178BF42102BE1324F91C",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3C.json",
+      "field": "files",
+      "path": "audit_trail/model.py",
+      "expected": "9E4544777454D77C2F0A5D138F55F219166C6B173573256B35C6EB85798719DD",
+      "actual": "9E4544777454D77C2F0A5D138F55F219166C6B173573256B35C6EB85798719DD",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3C.json",
+      "field": "files",
+      "path": "audit_trail/store.py",
+      "expected": "CC09E2B2BF9FB36604E01A53B278E4F12890EF0BDEE452C25C8A53816003C96C",
+      "actual": "CC09E2B2BF9FB36604E01A53B278E4F12890EF0BDEE452C25C8A53816003C96C",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3C.json",
+      "field": "files",
+      "path": "audit_trail/adapter.py",
+      "expected": "D4AF4343978DDD624A0DB63F6E470F65D85F34FBE05B66775C05992B80D797A9",
+      "actual": "D4AF4343978DDD624A0DB63F6E470F65D85F34FBE05B66775C05992B80D797A9",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3C.json",
+      "field": "files",
+      "path": "tests/test_audit_incremental.py",
+      "expected": "6E79717F05A85A384DB830FF8ADCE9920F87B1DA7DAE9CF2024F7D6F87F3AF5F",
+      "actual": "6E79717F05A85A384DB830FF8ADCE9920F87B1DA7DAE9CF2024F7D6F87F3AF5F",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3C.json",
+      "field": "files",
+      "path": "tests/test_audit_integration.py",
+      "expected": "6D28790FD975CCCA617CDCD06D3A0E520CFFA871A7388C59A2E130AC51631C63",
+      "actual": "6D28790FD975CCCA617CDCD06D3A0E520CFFA871A7388C59A2E130AC51631C63",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3C.json",
+      "field": "files",
+      "path": "tests/test_audit_model.py",
+      "expected": "3C16133E6BC185BA2A2011731D67241BF0402C5F401D61E69108C23B1D623AF0",
+      "actual": "3C16133E6BC185BA2A2011731D67241BF0402C5F401D61E69108C23B1D623AF0",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3C.json",
+      "field": "files",
+      "path": "tests/test_audit_store.py",
+      "expected": "A46846F23DD1D7025547FBD6400A7D2A9E9C921EB6F835D373A16D29C06C660E",
+      "actual": "A46846F23DD1D7025547FBD6400A7D2A9E9C921EB6F835D373A16D29C06C660E",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3C.json",
+      "field": "files",
+      "path": "tests/test_baseline_stage3c.py",
+      "expected": "96B980FEF6518E765F91C92154FE82421C98126CEE40C183826528616B744FCB",
+      "actual": "96B980FEF6518E765F91C92154FE82421C98126CEE40C183826528616B744FCB",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3C.json",
+      "field": "upstream_baseline_sha256",
+      "path": "BASELINE_STAGE1.json",
+      "expected": "93D9981B2136CC95FF8CB5A47697906494845AA9A823A8EA437E80636810CDE6",
+      "actual": "93D9981B2136CC95FF8CB5A47697906494845AA9A823A8EA437E80636810CDE6",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3C.json",
+      "field": "upstream_baseline_sha256",
+      "path": "BASELINE_STAGE2A.json",
+      "expected": "B12AE47FA73F446ABCFDFDB6DBB57AF1E8302FA93C294480455C418B4B73F9E9",
+      "actual": "B12AE47FA73F446ABCFDFDB6DBB57AF1E8302FA93C294480455C418B4B73F9E9",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3C.json",
+      "field": "upstream_baseline_sha256",
+      "path": "BASELINE_STAGE2B1.json",
+      "expected": "71B0A33F0F94C178C2A87C4E31D3EE4BD079DACD84E9ACA4D88DCC05607F9856",
+      "actual": "71B0A33F0F94C178C2A87C4E31D3EE4BD079DACD84E9ACA4D88DCC05607F9856",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3C.json",
+      "field": "upstream_baseline_sha256",
+      "path": "BASELINE_STAGE2B2.json",
+      "expected": "13CBC8072D085EBE348810C98739A3B164F51BB489550391A7F7F30BB0F0B1DA",
+      "actual": "13CBC8072D085EBE348810C98739A3B164F51BB489550391A7F7F30BB0F0B1DA",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3C.json",
+      "field": "upstream_baseline_sha256",
+      "path": "BASELINE_STAGE3A.json",
+      "expected": "74B1F690B227D96EF1FA9BEBCDB1B67A915E7B7669890F9E4ACD98CA005D007B",
+      "actual": "74B1F690B227D96EF1FA9BEBCDB1B67A915E7B7669890F9E4ACD98CA005D007B",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3C.json",
+      "field": "upstream_baseline_sha256",
+      "path": "BASELINE_STAGE3B.json",
+      "expected": "5B1EFEE155A0A1721D1B76811CEEDC784C93913086487DB52E80DC9634635311",
+      "actual": "5B1EFEE155A0A1721D1B76811CEEDC784C93913086487DB52E80DC9634635311",
+      "match": true
+    }
+  ],
+  "historical_baselines": [
+    {
+      "path": "BASELINE_STAGE1.json",
+      "before": "93D9981B2136CC95FF8CB5A47697906494845AA9A823A8EA437E80636810CDE6",
+      "after": "93D9981B2136CC95FF8CB5A47697906494845AA9A823A8EA437E80636810CDE6",
+      "expected": "93D9981B2136CC95FF8CB5A47697906494845AA9A823A8EA437E80636810CDE6",
+      "match": true
+    },
+    {
+      "path": "BASELINE_STAGE2A.json",
+      "before": "B12AE47FA73F446ABCFDFDB6DBB57AF1E8302FA93C294480455C418B4B73F9E9",
+      "after": "B12AE47FA73F446ABCFDFDB6DBB57AF1E8302FA93C294480455C418B4B73F9E9",
+      "expected": "B12AE47FA73F446ABCFDFDB6DBB57AF1E8302FA93C294480455C418B4B73F9E9",
+      "match": true
+    },
+    {
+      "path": "BASELINE_STAGE2B1.json",
+      "before": "71B0A33F0F94C178C2A87C4E31D3EE4BD079DACD84E9ACA4D88DCC05607F9856",
+      "after": "71B0A33F0F94C178C2A87C4E31D3EE4BD079DACD84E9ACA4D88DCC05607F9856",
+      "expected": "71B0A33F0F94C178C2A87C4E31D3EE4BD079DACD84E9ACA4D88DCC05607F9856",
+      "match": true
+    },
+    {
+      "path": "BASELINE_STAGE2B2.json",
+      "before": "13CBC8072D085EBE348810C98739A3B164F51BB489550391A7F7F30BB0F0B1DA",
+      "after": "13CBC8072D085EBE348810C98739A3B164F51BB489550391A7F7F30BB0F0B1DA",
+      "expected": "13CBC8072D085EBE348810C98739A3B164F51BB489550391A7F7F30BB0F0B1DA",
+      "match": true
+    },
+    {
+      "path": "BASELINE_STAGE3A.json",
+      "before": "74B1F690B227D96EF1FA9BEBCDB1B67A915E7B7669890F9E4ACD98CA005D007B",
+      "after": "74B1F690B227D96EF1FA9BEBCDB1B67A915E7B7669890F9E4ACD98CA005D007B",
+      "expected": "74B1F690B227D96EF1FA9BEBCDB1B67A915E7B7669890F9E4ACD98CA005D007B",
+      "match": true
+    },
+    {
+      "path": "BASELINE_STAGE3B.json",
+      "before": "5B1EFEE155A0A1721D1B76811CEEDC784C93913086487DB52E80DC9634635311",
+      "after": "5B1EFEE155A0A1721D1B76811CEEDC784C93913086487DB52E80DC9634635311",
+      "expected": "5B1EFEE155A0A1721D1B76811CEEDC784C93913086487DB52E80DC9634635311",
+      "match": true
+    }
+  ],
+  "historical_frozen_files": [
+    {
+      "baseline": "BASELINE_STAGE1.json",
+      "field": "sha256",
+      "path": "core/constants.py",
+      "before": "F1CE41A96879242E97BEEC198DC89A70F9A60A2A2B53C5FE69A5DDBC2B262E44",
+      "after": "F1CE41A96879242E97BEEC198DC89A70F9A60A2A2B53C5FE69A5DDBC2B262E44",
+      "expected": "F1CE41A96879242E97BEEC198DC89A70F9A60A2A2B53C5FE69A5DDBC2B262E44",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE1.json",
+      "field": "sha256",
+      "path": "core/units.py",
+      "before": "DB979F1F96696BB379866ECB6915426CD7E0B2293583E553667AEFF0BE1EEA30",
+      "after": "DB979F1F96696BB379866ECB6915426CD7E0B2293583E553667AEFF0BE1EEA30",
+      "expected": "DB979F1F96696BB379866ECB6915426CD7E0B2293583E553667AEFF0BE1EEA30",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE1.json",
+      "field": "sha256",
+      "path": "core/cbe.py",
+      "before": "E7E7F68E009B7D0CBEBE234FC62CB90D162575FCFD9EC37596C6AFB2CD9126CE",
+      "after": "E7E7F68E009B7D0CBEBE234FC62CB90D162575FCFD9EC37596C6AFB2CD9126CE",
+      "expected": "E7E7F68E009B7D0CBEBE234FC62CB90D162575FCFD9EC37596C6AFB2CD9126CE",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2A.json",
+      "field": "sha256",
+      "path": "io_excel.py",
+      "before": "5D8C14502E48769CF978FACF4CC16740305CC397AD7BE0EE3C8E9354834023A3",
+      "after": "5D8C14502E48769CF978FACF4CC16740305CC397AD7BE0EE3C8E9354834023A3",
+      "expected": "5D8C14502E48769CF978FACF4CC16740305CC397AD7BE0EE3C8E9354834023A3",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2A.json",
+      "field": "sha256",
+      "path": "layout_detect.py",
+      "before": "4F61DF99CDE5D2B4D9AB2944A870234A7FF3458D99C318DBB231F42FF337EDD9",
+      "after": "4F61DF99CDE5D2B4D9AB2944A870234A7FF3458D99C318DBB231F42FF337EDD9",
+      "expected": "4F61DF99CDE5D2B4D9AB2944A870234A7FF3458D99C318DBB231F42FF337EDD9",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2A.json",
+      "field": "sha256",
+      "path": "column_mapper.py",
+      "before": "1922EE41B1614267AA0F43B2BD6FEB3DC879A7FF88242E486A51AC41099DDA5C",
+      "after": "1922EE41B1614267AA0F43B2BD6FEB3DC879A7FF88242E486A51AC41099DDA5C",
+      "expected": "1922EE41B1614267AA0F43B2BD6FEB3DC879A7FF88242E486A51AC41099DDA5C",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2A.json",
+      "field": "sha256",
+      "path": "trace.py",
+      "before": "7C39E41329680BEA353B7784884CC91FA0B68CAB657DD01BAA3F65CDB2561A52",
+      "after": "7C39E41329680BEA353B7784884CC91FA0B68CAB657DD01BAA3F65CDB2561A52",
+      "expected": "7C39E41329680BEA353B7784884CC91FA0B68CAB657DD01BAA3F65CDB2561A52",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2A.json",
+      "field": "sha256",
+      "path": "core/consistency.py",
+      "before": "3DF18F91EDDCE4896FF7C97B7CA41BEDDFE9A460996B632F8EE631DCDCAF38F1",
+      "after": "3DF18F91EDDCE4896FF7C97B7CA41BEDDFE9A460996B632F8EE631DCDCAF38F1",
+      "expected": "3DF18F91EDDCE4896FF7C97B7CA41BEDDFE9A460996B632F8EE631DCDCAF38F1",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2A.json",
+      "field": "sha256",
+      "path": "detection_report.py",
+      "before": "916D4091E2F21B766D983A3038F4866699EA87B25374497A20CE47656D345E97",
+      "after": "916D4091E2F21B766D983A3038F4866699EA87B25374497A20CE47656D345E97",
+      "expected": "916D4091E2F21B766D983A3038F4866699EA87B25374497A20CE47656D345E97",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "core/consistency.py",
+      "before": "3DF18F91EDDCE4896FF7C97B7CA41BEDDFE9A460996B632F8EE631DCDCAF38F1",
+      "after": "3DF18F91EDDCE4896FF7C97B7CA41BEDDFE9A460996B632F8EE631DCDCAF38F1",
+      "expected": "3DF18F91EDDCE4896FF7C97B7CA41BEDDFE9A460996B632F8EE631DCDCAF38F1",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "core/cleaning.py",
+      "before": "5E7A9DDE5010C5EEBE308C38EEDA3A48362F3CCF5249DA4B3221DF7168304358",
+      "after": "5E7A9DDE5010C5EEBE308C38EEDA3A48362F3CCF5249DA4B3221DF7168304358",
+      "expected": "5E7A9DDE5010C5EEBE308C38EEDA3A48362F3CCF5249DA4B3221DF7168304358",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "core/duplicate_utils.py",
+      "before": "9E3D08CC01C393F9B523478DEEAFE221235DE5B16541D4326187050B9DDC2270",
+      "after": "9E3D08CC01C393F9B523478DEEAFE221235DE5B16541D4326187050B9DDC2270",
+      "expected": "9E3D08CC01C393F9B523478DEEAFE221235DE5B16541D4326187050B9DDC2270",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "detection_report.py",
+      "before": "916D4091E2F21B766D983A3038F4866699EA87B25374497A20CE47656D345E97",
+      "after": "916D4091E2F21B766D983A3038F4866699EA87B25374497A20CE47656D345E97",
+      "expected": "916D4091E2F21B766D983A3038F4866699EA87B25374497A20CE47656D345E97",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "tests/test_cleaning.py",
+      "before": "7ABB0E33343E5DE3E1B81325002BA92707339EEC58A27E237397FD01D47B5FDC",
+      "after": "7ABB0E33343E5DE3E1B81325002BA92707339EEC58A27E237397FD01D47B5FDC",
+      "expected": "7ABB0E33343E5DE3E1B81325002BA92707339EEC58A27E237397FD01D47B5FDC",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "tests/test_duplicate_trace.py",
+      "before": "7ABC0B0E9C258FB62C93CB42BCDC34A7F6A83F4799183B6598CCA09961ADA545",
+      "after": "7ABC0B0E9C258FB62C93CB42BCDC34A7F6A83F4799183B6598CCA09961ADA545",
+      "expected": "7ABC0B0E9C258FB62C93CB42BCDC34A7F6A83F4799183B6598CCA09961ADA545",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "tests/test_gate_context.py",
+      "before": "11BB3FBF8A257B04359637A5DA6C6AF3316FE0E3E9B2F674ECC70637F1844850",
+      "after": "11BB3FBF8A257B04359637A5DA6C6AF3316FE0E3E9B2F674ECC70637F1844850",
+      "expected": "11BB3FBF8A257B04359637A5DA6C6AF3316FE0E3E9B2F674ECC70637F1844850",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "tests/test_consistency.py",
+      "before": "53DCA732EFCB9D44612D9CC31D3A7C2343AB90F0B5F720372603BCE729A2197B",
+      "after": "53DCA732EFCB9D44612D9CC31D3A7C2343AB90F0B5F720372603BCE729A2197B",
+      "expected": "53DCA732EFCB9D44612D9CC31D3A7C2343AB90F0B5F720372603BCE729A2197B",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "tests/test_trace_coverage.py",
+      "before": "1CEB1E93C416660A56738ECBC40845C81A8449B526756191FB18701FDF168886",
+      "after": "1CEB1E93C416660A56738ECBC40845C81A8449B526756191FB18701FDF168886",
+      "expected": "1CEB1E93C416660A56738ECBC40845C81A8449B526756191FB18701FDF168886",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "tests/_trace_fixtures.py",
+      "before": "68253F8BD535733825FC9E117E4D2AC7B251EF3D4F9E0FD7CC046C0B45D6C975",
+      "after": "68253F8BD535733825FC9E117E4D2AC7B251EF3D4F9E0FD7CC046C0B45D6C975",
+      "expected": "68253F8BD535733825FC9E117E4D2AC7B251EF3D4F9E0FD7CC046C0B45D6C975",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "tests/test_baseline_stage2a_frozen.py",
+      "before": "F156DF1C39AC9996C3B1CDE80368C49B2757794FCA7005E7C2DD4138F6ED902C",
+      "after": "F156DF1C39AC9996C3B1CDE80368C49B2757794FCA7005E7C2DD4138F6ED902C",
+      "expected": "F156DF1C39AC9996C3B1CDE80368C49B2757794FCA7005E7C2DD4138F6ED902C",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "tests/test_baseline_stage2b1.py",
+      "before": "63C4BF61768928B63B455D76B0AC59D64F021726B74247C1AA77B0561F8D3CDB",
+      "after": "63C4BF61768928B63B455D76B0AC59D64F021726B74247C1AA77B0561F8D3CDB",
+      "expected": "63C4BF61768928B63B455D76B0AC59D64F021726B74247C1AA77B0561F8D3CDB",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "tests/test_detection_report_contracts.py",
+      "before": "B49504D705F4098074A1E23D2B72E96202285729C714A52692A034C98784D74E",
+      "after": "B49504D705F4098074A1E23D2B72E96202285729C714A52692A034C98784D74E",
+      "expected": "B49504D705F4098074A1E23D2B72E96202285729C714A52692A034C98784D74E",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "files",
+      "path": "tests/test_duplicate_event_resolution.py",
+      "before": "9D0ACE98E681C9BC4234F3DDBD0B1696F07D3CDB5BD66A89E3F5091D69DE2843",
+      "after": "9D0ACE98E681C9BC4234F3DDBD0B1696F07D3CDB5BD66A89E3F5091D69DE2843",
+      "expected": "9D0ACE98E681C9BC4234F3DDBD0B1696F07D3CDB5BD66A89E3F5091D69DE2843",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "stage1_sha256",
+      "path": "core/constants.py",
+      "before": "F1CE41A96879242E97BEEC198DC89A70F9A60A2A2B53C5FE69A5DDBC2B262E44",
+      "after": "F1CE41A96879242E97BEEC198DC89A70F9A60A2A2B53C5FE69A5DDBC2B262E44",
+      "expected": "F1CE41A96879242E97BEEC198DC89A70F9A60A2A2B53C5FE69A5DDBC2B262E44",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "stage1_sha256",
+      "path": "core/units.py",
+      "before": "DB979F1F96696BB379866ECB6915426CD7E0B2293583E553667AEFF0BE1EEA30",
+      "after": "DB979F1F96696BB379866ECB6915426CD7E0B2293583E553667AEFF0BE1EEA30",
+      "expected": "DB979F1F96696BB379866ECB6915426CD7E0B2293583E553667AEFF0BE1EEA30",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "stage1_sha256",
+      "path": "core/cbe.py",
+      "before": "E7E7F68E009B7D0CBEBE234FC62CB90D162575FCFD9EC37596C6AFB2CD9126CE",
+      "after": "E7E7F68E009B7D0CBEBE234FC62CB90D162575FCFD9EC37596C6AFB2CD9126CE",
+      "expected": "E7E7F68E009B7D0CBEBE234FC62CB90D162575FCFD9EC37596C6AFB2CD9126CE",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "stage2a_sha256",
+      "path": "io_excel.py",
+      "before": "5D8C14502E48769CF978FACF4CC16740305CC397AD7BE0EE3C8E9354834023A3",
+      "after": "5D8C14502E48769CF978FACF4CC16740305CC397AD7BE0EE3C8E9354834023A3",
+      "expected": "5D8C14502E48769CF978FACF4CC16740305CC397AD7BE0EE3C8E9354834023A3",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "stage2a_sha256",
+      "path": "layout_detect.py",
+      "before": "4F61DF99CDE5D2B4D9AB2944A870234A7FF3458D99C318DBB231F42FF337EDD9",
+      "after": "4F61DF99CDE5D2B4D9AB2944A870234A7FF3458D99C318DBB231F42FF337EDD9",
+      "expected": "4F61DF99CDE5D2B4D9AB2944A870234A7FF3458D99C318DBB231F42FF337EDD9",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "stage2a_sha256",
+      "path": "column_mapper.py",
+      "before": "1922EE41B1614267AA0F43B2BD6FEB3DC879A7FF88242E486A51AC41099DDA5C",
+      "after": "1922EE41B1614267AA0F43B2BD6FEB3DC879A7FF88242E486A51AC41099DDA5C",
+      "expected": "1922EE41B1614267AA0F43B2BD6FEB3DC879A7FF88242E486A51AC41099DDA5C",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "stage2a_sha256",
+      "path": "trace.py",
+      "before": "7C39E41329680BEA353B7784884CC91FA0B68CAB657DD01BAA3F65CDB2561A52",
+      "after": "7C39E41329680BEA353B7784884CC91FA0B68CAB657DD01BAA3F65CDB2561A52",
+      "expected": "7C39E41329680BEA353B7784884CC91FA0B68CAB657DD01BAA3F65CDB2561A52",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "stage2a_sha256",
+      "path": "core/consistency.py",
+      "before": "3DF18F91EDDCE4896FF7C97B7CA41BEDDFE9A460996B632F8EE631DCDCAF38F1",
+      "after": "3DF18F91EDDCE4896FF7C97B7CA41BEDDFE9A460996B632F8EE631DCDCAF38F1",
+      "expected": "3DF18F91EDDCE4896FF7C97B7CA41BEDDFE9A460996B632F8EE631DCDCAF38F1",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B1.json",
+      "field": "stage2a_sha256",
+      "path": "detection_report.py",
+      "before": "916D4091E2F21B766D983A3038F4866699EA87B25374497A20CE47656D345E97",
+      "after": "916D4091E2F21B766D983A3038F4866699EA87B25374497A20CE47656D345E97",
+      "expected": "916D4091E2F21B766D983A3038F4866699EA87B25374497A20CE47656D345E97",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B2.json",
+      "field": "files",
+      "path": "formula_pairing.py",
+      "before": "DD652B0FA9EE14C13E1A8412D11080B86E35319FC0FC58B2966103BEBB6D350A",
+      "after": "DD652B0FA9EE14C13E1A8412D11080B86E35319FC0FC58B2966103BEBB6D350A",
+      "expected": "DD652B0FA9EE14C13E1A8412D11080B86E35319FC0FC58B2966103BEBB6D350A",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B2.json",
+      "field": "files",
+      "path": "scripts/make_sample_xlsx.py",
+      "before": "356575C5F2353047F5D8743C3478367331DCF01B98A00277B71904C6606BB5C2",
+      "after": "356575C5F2353047F5D8743C3478367331DCF01B98A00277B71904C6606BB5C2",
+      "expected": "356575C5F2353047F5D8743C3478367331DCF01B98A00277B71904C6606BB5C2",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B2.json",
+      "field": "files",
+      "path": "tests/fixtures/sample_hydrochem.xlsx",
+      "before": "F5241B28D338D7F765694097D761903CC5ACB24662F213116DF0F382A5D8E30E",
+      "after": "F5241B28D338D7F765694097D761903CC5ACB24662F213116DF0F382A5D8E30E",
+      "expected": "F5241B28D338D7F765694097D761903CC5ACB24662F213116DF0F382A5D8E30E",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B2.json",
+      "field": "files",
+      "path": "tests/test_baseline_stage2b2.py",
+      "before": "BD1020C1E7BA5787D6369ABF92EDA99A9F5023FBA278BD3E9DB857025F04D7BD",
+      "after": "BD1020C1E7BA5787D6369ABF92EDA99A9F5023FBA278BD3E9DB857025F04D7BD",
+      "expected": "BD1020C1E7BA5787D6369ABF92EDA99A9F5023FBA278BD3E9DB857025F04D7BD",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B2.json",
+      "field": "files",
+      "path": "tests/test_formula_pairing.py",
+      "before": "4F18E4E6DAB0EFAFEF8F20D44093448B9A8CB4351F3577D98D410A33BB5F5B3D",
+      "after": "4F18E4E6DAB0EFAFEF8F20D44093448B9A8CB4351F3577D98D410A33BB5F5B3D",
+      "expected": "4F18E4E6DAB0EFAFEF8F20D44093448B9A8CB4351F3577D98D410A33BB5F5B3D",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B2.json",
+      "field": "files",
+      "path": "tests/test_stage2b2_integration.py",
+      "before": "EA5BEC99A18F1F0BD2838F13FA74BDDCC99E2127E186BF8A28F0F3F32D609B9E",
+      "after": "EA5BEC99A18F1F0BD2838F13FA74BDDCC99E2127E186BF8A28F0F3F32D609B9E",
+      "expected": "EA5BEC99A18F1F0BD2838F13FA74BDDCC99E2127E186BF8A28F0F3F32D609B9E",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B2.json",
+      "field": "files",
+      "path": "tests/test_unregistered_files.py",
+      "before": "0E8B17DC842AD4DAD912A35BBBF56DDC384D62FFF84570AF371414199C6605B7",
+      "after": "0E8B17DC842AD4DAD912A35BBBF56DDC384D62FFF84570AF371414199C6605B7",
+      "expected": "0E8B17DC842AD4DAD912A35BBBF56DDC384D62FFF84570AF371414199C6605B7",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B2.json",
+      "field": "cross_stage_sha256",
+      "path": "core/cleaning.py",
+      "before": "5E7A9DDE5010C5EEBE308C38EEDA3A48362F3CCF5249DA4B3221DF7168304358",
+      "after": "5E7A9DDE5010C5EEBE308C38EEDA3A48362F3CCF5249DA4B3221DF7168304358",
+      "expected": "5E7A9DDE5010C5EEBE308C38EEDA3A48362F3CCF5249DA4B3221DF7168304358",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B2.json",
+      "field": "cross_stage_sha256",
+      "path": "tests/test_cleaning.py",
+      "before": "7ABB0E33343E5DE3E1B81325002BA92707339EEC58A27E237397FD01D47B5FDC",
+      "after": "7ABB0E33343E5DE3E1B81325002BA92707339EEC58A27E237397FD01D47B5FDC",
+      "expected": "7ABB0E33343E5DE3E1B81325002BA92707339EEC58A27E237397FD01D47B5FDC",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE2B2.json",
+      "field": "cross_stage_sha256",
+      "path": "tests/test_stage2b2_integration.py",
+      "before": "EA5BEC99A18F1F0BD2838F13FA74BDDCC99E2127E186BF8A28F0F3F32D609B9E",
+      "after": "EA5BEC99A18F1F0BD2838F13FA74BDDCC99E2127E186BF8A28F0F3F32D609B9E",
+      "expected": "EA5BEC99A18F1F0BD2838F13FA74BDDCC99E2127E186BF8A28F0F3F32D609B9E",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3A.json",
+      "field": "files",
+      "path": "core/quality_control.py",
+      "before": "6D83640670897200130E2AF6E6A188C5F90D3156102A02C73DEBB681B9BEA626",
+      "after": "6D83640670897200130E2AF6E6A188C5F90D3156102A02C73DEBB681B9BEA626",
+      "expected": "6D83640670897200130E2AF6E6A188C5F90D3156102A02C73DEBB681B9BEA626",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3A.json",
+      "field": "files",
+      "path": "core/quality_control_rules.py",
+      "before": "9B5DB9C1B646B14B72264B86A4EEF149AF8F18F07B2B640AFF6DAF83133211A9",
+      "after": "9B5DB9C1B646B14B72264B86A4EEF149AF8F18F07B2B640AFF6DAF83133211A9",
+      "expected": "9B5DB9C1B646B14B72264B86A4EEF149AF8F18F07B2B640AFF6DAF83133211A9",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3A.json",
+      "field": "files",
+      "path": "tests/test_quality_control.py",
+      "before": "4A5C93555E6F07B7B301FF3F6D6AD648D620881EEDAAF67F214B922BC3AA2590",
+      "after": "4A5C93555E6F07B7B301FF3F6D6AD648D620881EEDAAF67F214B922BC3AA2590",
+      "expected": "4A5C93555E6F07B7B301FF3F6D6AD648D620881EEDAAF67F214B922BC3AA2590",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3A.json",
+      "field": "files",
+      "path": "tests/test_quality_control_b_rules.py",
+      "before": "F49A048D667B42FC5615A9666C2FDA99EA181B51FD5172635F2ACDB83DEA824D",
+      "after": "F49A048D667B42FC5615A9666C2FDA99EA181B51FD5172635F2ACDB83DEA824D",
+      "expected": "F49A048D667B42FC5615A9666C2FDA99EA181B51FD5172635F2ACDB83DEA824D",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3A.json",
+      "field": "files",
+      "path": "tests/test_stage3a_gate_isolation.py",
+      "before": "0B45FC1F60FE38C41BA55C95E12AB09C85A74E574323886D6DF478C2ED376DE8",
+      "after": "0B45FC1F60FE38C41BA55C95E12AB09C85A74E574323886D6DF478C2ED376DE8",
+      "expected": "0B45FC1F60FE38C41BA55C95E12AB09C85A74E574323886D6DF478C2ED376DE8",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3A.json",
+      "field": "files",
+      "path": "tests/test_baseline_stage3a.py",
+      "before": "3B0A293CB14ED8AF94D75D67AC74D385E1974414F3D6E9C1A06C2F6A5B7B3F83",
+      "after": "3B0A293CB14ED8AF94D75D67AC74D385E1974414F3D6E9C1A06C2F6A5B7B3F83",
+      "expected": "3B0A293CB14ED8AF94D75D67AC74D385E1974414F3D6E9C1A06C2F6A5B7B3F83",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3B.json",
+      "field": "files",
+      "path": "core/diagnostics.py",
+      "before": "6AA958569B343F535C3DABA52B6EFEA7E7E8CA26A0ADAC90A89BDB67B9CF5B05",
+      "after": "6AA958569B343F535C3DABA52B6EFEA7E7E8CA26A0ADAC90A89BDB67B9CF5B05",
+      "expected": "6AA958569B343F535C3DABA52B6EFEA7E7E8CA26A0ADAC90A89BDB67B9CF5B05",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3B.json",
+      "field": "files",
+      "path": "tests/test_diagnostics.py",
+      "before": "4227DF22A86C367AB27BD37E94B5281A4D164564911F2B1CF9A103160DB231D5",
+      "after": "4227DF22A86C367AB27BD37E94B5281A4D164564911F2B1CF9A103160DB231D5",
+      "expected": "4227DF22A86C367AB27BD37E94B5281A4D164564911F2B1CF9A103160DB231D5",
+      "match": true
+    },
+    {
+      "baseline": "BASELINE_STAGE3B.json",
+      "field": "files",
+      "path": "tests/test_baseline_stage3b.py",
+      "before": "28C5C7E21D7C19955A09AD21721DE78D60C611DA263491EB14B716B151987FC2",
+      "after": "28C5C7E21D7C19955A09AD21721DE78D60C611DA263491EB14B716B151987FC2",
+      "expected": "28C5C7E21D7C19955A09AD21721DE78D60C611DA263491EB14B716B151987FC2",
+      "match": true
+    }
+  ],
+  "historical_unique_frozen_file_count": 37,
+  "stage3a_six_files_unchanged": true,
+  "stage3b_three_files_unchanged": true,
+  "all_preexisting_tests_unchanged": true,
+  "all_other_preexisting_files_unchanged": true,
+  "unregistered_production_files": 0,
+  "database_schema_changed": false,
+  "existing_event_history_rewritten": false,
+  "formal_cbe_gate_modified": false,
+  "model_and_store_unchanged": true,
+  "raw_excel": {
+    "path": "tests/fixtures/sample_hydrochem.xlsx",
+    "before": "F5241B28D338D7F765694097D761903CC5ACB24662F213116DF0F382A5D8E30E",
+    "after": "F5241B28D338D7F765694097D761903CC5ACB24662F213116DF0F382A5D8E30E"
+  },
+  "historical_archives_preserved": [
+    {
+      "path": "hydrochem_datalab_阶段2b-2b_修复复核版_2026-11-24.zip",
+      "sha256": "115C79C5A902CAE073FF54478AE0FB8D9EBB616337D012614E5BC7B72FCC8724"
+    },
+    {
+      "path": "hydrochem_datalab_阶段2b-2b_最终版_2026-11-24.zip",
+      "sha256": "012168EF41037ACF4DC81A6D5A0101A74E28E1FBC4C662F4119E4C07631AEC1A"
+    },
+    {
+      "path": "hydrochem_datalab_阶段3A冻结_阶段3B实现复核版_2026-11-25.zip",
+      "sha256": "14BE09C9E7BD296F3FF69E4C4C9041005269092B6B17B4E48B44AA913F208713"
+    },
+    {
+      "path": "hydrochem_datalab_阶段3B增量修复复核版_2026-11-25.zip",
+      "sha256": "7065F646B626AAA6A90A857214DD612C96143E73BB4276D9CDB9B53BBEA47B9E"
+    }
+  ],
+  "approved_design_sha256_preserved": "0DCE9FD18A5F357DEC2092BF8647506C198176CFF10E5525147C16AD19B5A5D3",
+  "initial_failed_attempts": "01:18 passed/1 failed (one-ion layout fixture); 02:19 passed/1 failed (wrong expected missing-file exception); 03:20 passed/0 failed. Fixtures corrected without weakening assertions.",
+  "evidence_note": "JUnit XML and run logs are external originals; delivery ZIP copies them under verification/stage3c_p1/. Historical verification reports are retained unchanged.",
+  "known_limitations": [
+    "Previously stored polluted sample associations are preserved and require independent semantic review; a valid hash chain alone cannot detect them.",
+    "Generic record callers must supply truthful current participants; samples are not inferred when no reliable source is available."
+  ],
+  "unresolved_code_defects_in_scope": [],
+  "requires_user_independent_review": true
+}

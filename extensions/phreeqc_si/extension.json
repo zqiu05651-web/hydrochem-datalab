@@ -1,0 +1,1 @@
+{"description":"调用随包的 PHREEQC 3.8.6-17100（USGS 官方批处理版）计算方解石 / 白云石 / 石膏 / 岩盐饱和指数 SI。结果为参考值，展示与导出不进入主程序审计链。桥接脚本纯标准库，不需要独立环境。","display_name":"饱和指数 SI（PHREEQC）","entry":"run_si.py","name":"phreeqc_si","requires":"无需安装：随包附带官方 phreeqc.exe 与 phreeqc.dat，删除本文件夹即卸载","version":"1.0.0"}

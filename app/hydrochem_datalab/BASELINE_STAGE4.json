@@ -1,0 +1,779 @@
+{
+  "stage": "stage4",
+  "baseline_version": "0.2.1",
+  "implementation_status": "batch1_implementation_complete_pending_review",
+  "batch_scope": "batch1 only: service, persistence, horizontal import and explicit mapping; batches 2-6 not implemented",
+  "authorized_batches": [
+    1
+  ],
+  "unauthorized_batches": [
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "formal_acceptance_record": null,
+  "delivery_target": "Python 3.14.x",
+  "delivery_target_note": "交付目标：Python 3.14.x（实际 3.14.6）；未验证 3.12/3.13，不声明兼容。",
+  "actual_environment": {
+    "python_version": "3.14.6",
+    "python_full": "3.14.6 | packaged by Anaconda, Inc. | (main, Jul  9 2026, 14:29:05) [MSC v.1942 64 bit (AMD64)]",
+    "executable": "C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_2026-11-26\\venv314\\Scripts\\python.exe",
+    "sys_prefix": "C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_2026-11-26\\venv314",
+    "sys_base_prefix": "D:\\Anaconda3",
+    "clean_venv": true,
+    "include_system_site_packages": false,
+    "platform": "Windows-11-10.0.26300-SP0",
+    "packages": {
+      "GitPython": "3.1.50",
+      "Jinja2": "3.1.6",
+      "MarkupSafe": "3.0.3",
+      "Pygments": "2.20.0",
+      "altair": "6.0.0",
+      "anyio": "4.12.1",
+      "attrs": "26.1.0",
+      "blinker": "1.9.0",
+      "cachetools": "6.2.2",
+      "certifi": "2026.6.17",
+      "charset-normalizer": "3.4.7",
+      "click": "8.4.1",
+      "colorama": "0.4.6",
+      "et_xmlfile": "2.0.0",
+      "gitdb": "4.0.12",
+      "h11": "0.16.0",
+      "httptools": "0.7.1",
+      "idna": "3.18",
+      "iniconfig": "2.3.0",
+      "itsdangerous": "2.2.0",
+      "jsonschema": "4.25.1",
+      "jsonschema-specifications": "2025.9.1",
+      "narwhals": "2.23.0",
+      "numpy": "2.4.6",
+      "openpyxl": "3.1.5",
+      "packaging": "26.0",
+      "pandas": "3.0.3",
+      "pillow": "12.3.0",
+      "pip": "26.1.2",
+      "pluggy": "1.6.0",
+      "protobuf": "6.33.5",
+      "pyarrow": "23.0.1",
+      "pydeck": "0.9.3",
+      "pytest": "9.0.3",
+      "python-dateutil": "2.9.0.post0",
+      "python-multipart": "0.0.32",
+      "referencing": "0.37.0",
+      "requests": "2.34.2",
+      "rpds-py": "0.28.0",
+      "six": "1.17.0",
+      "smmap": "4.0.0",
+      "starlette": "1.3.1",
+      "streamlit": "1.58.0",
+      "tenacity": "9.1.4",
+      "toml": "0.10.2",
+      "typing_extensions": "4.16.0",
+      "tzdata": "2026.2",
+      "urllib3": "2.7.0",
+      "uvicorn": "0.40.0",
+      "watchdog": "6.0.0",
+      "websockets": "16.0",
+      "xlrd": "2.0.2",
+      "xlwt": "1.3.0"
+    },
+    "xlrd": "2.0.2",
+    "xlwt": "1.3.0"
+  },
+  "environment_lock": {
+    "path": "requirements-stage4-batch1.lock.txt",
+    "sha256": "18BD580DE6C1DCFEBFF7F3914A1588411BCD7A0B1798CB8C81F00C8EB127FFED",
+    "format": "complete installed package set pinned with =="
+  },
+  "production_files": [
+    "application/__init__.py",
+    "application/audit_facade.py",
+    "application/errors.py",
+    "application/importing.py",
+    "application/locking.py",
+    "application/models.py",
+    "application/repository.py",
+    "application/service.py",
+    "application/storage.py",
+    "app.py"
+  ],
+  "test_files": [
+    "tests/test_stage4_foundations.py",
+    "tests/test_stage4_import.py",
+    "tests/test_stage4_ui.py",
+    "tests/test_baseline_stage4.py"
+  ],
+  "files": {
+    "application/__init__.py": "FD58B5294AC69F951965B8E162DA24D5D5FDEA56F5C44D2B180C11CAB590B6AA",
+    "application/audit_facade.py": "B5813B46C308BB446B2D72483CB0C65CD13A120B6F52FC31BC27F8B65CC1B1A2",
+    "application/errors.py": "CFD3D127518A9462942E3306695EF3F671E2472769C962582E332125C9F256C9",
+    "application/importing.py": "3671FE96592E19E509A0937DDBD8C0371296E66863BED72947C9531565C8448D",
+    "application/locking.py": "3DB30BE5C79D9198565FBC3069BB4E364E9C23AF48485AD4794B49B7A329001F",
+    "application/models.py": "B115A5853B11E653A8533156317ACA6C3B6EC5AB7B2A74AB7969F64E984E6545",
+    "application/repository.py": "D154669EC4CE3BEB7310340B8A378103772BBBE82FD434CCBF4152118776D89C",
+    "application/service.py": "DD57A273DBE427EFD4F928645D4732A97E416873FA2CF3FDAC02B259A6CD5767",
+    "application/storage.py": "371C9C86B177C09BB7642F91544E6081D3A26618C05319EBCF88BB9D9F65E263",
+    "app.py": "A856B350909B3E2E5D3224BCE9B1D1EAB0CD6E76C3A2A397586C290348C96ACD",
+    "tests/test_stage4_foundations.py": "A264B82B66BC73F2E92F116868F8A1F0E6A17E428BDC3AC563E829477ACC74A9",
+    "tests/test_stage4_import.py": "6D07DE4AB4E51FD64C1A389B2A102E64F3D009E231AB7650185A28B395EEB9AE",
+    "tests/test_stage4_ui.py": "BE399D65E1464A204FCD2CC75808E782F1DF4F85422AB58280105027380383AD",
+    "tests/test_baseline_stage4.py": "75B2D53F4BD27FA18797097903B0AFE5D43BEFA5A04B1CC3E2CBB0AC8822698B"
+  },
+  "upstream_baseline_sha256": {
+    "BASELINE_STAGE1.json": "93D9981B2136CC95FF8CB5A47697906494845AA9A823A8EA437E80636810CDE6",
+    "BASELINE_STAGE2A.json": "B12AE47FA73F446ABCFDFDB6DBB57AF1E8302FA93C294480455C418B4B73F9E9",
+    "BASELINE_STAGE2B1.json": "71B0A33F0F94C178C2A87C4E31D3EE4BD079DACD84E9ACA4D88DCC05607F9856",
+    "BASELINE_STAGE2B2.json": "13CBC8072D085EBE348810C98739A3B164F51BB489550391A7F7F30BB0F0B1DA",
+    "BASELINE_STAGE3A.json": "74B1F690B227D96EF1FA9BEBCDB1B67A915E7B7669890F9E4ACD98CA005D007B",
+    "BASELINE_STAGE3B.json": "5B1EFEE155A0A1721D1B76811CEEDC784C93913086487DB52E80DC9634635311",
+    "BASELINE_STAGE3C.json": "FC3DDCEE6A99D32DEDF8AD7CF15C6AC2132E27D0B0722AC0843D233505B44AF2"
+  },
+  "supporting_files": {
+    "STAGE4_BATCH1_IMPLEMENTATION_REPORT.md": "3734C345BADBB71DD480CB218A87C0A853C7A4F0B687D9BE5E28D61CF4ABF1DB",
+    "STAGE4_BATCH1_OFFLINE_XLS_VERIFICATION.md": "E1E9A3C95087CB545E0E65EFC18BB44AEB1D67A8A7796ECE7A3784472FAB79F2",
+    "STAGE4_BATCH1_WINDOWS_ACCEPTANCE_CHECKLIST.md": "9918878A2FFC105A054BE17707EFB4C5D8931DC49F96DE07A6DD2F5683BC2CA8",
+    "STAGE4_DESIGN.md": "48F887BD70BB597BD66F63D8C57CD9E4E7A4134A8B47DCE68688F2CF3F3D815A",
+    "STAGE4_IMPLEMENTATION_PLAN.md": "BEB37EF50C52D24FEF0786344417060CF18A022969EA05C5982A7C9E1AE4043D",
+    "STAGE4_MODULE_INVENTORY.md": "71CFEEEC3A80F574B8481C5929EB9D81E6C63B3BA351C621E348BB9A7E952896",
+    "STAGE4_REAL_HEADER_REVIEW_2026-11-26.md": "F2B2232C1AF610709B70DD9A4331DF1E07D8C1EFD73D94EC1C3447EF42A19A85",
+    "STAGE4_TEST_PLAN.md": "D18CD6BADF2D81EF2FD348C63E10B1411EAC78C0ED66C1321C4B8FC99A8111BE"
+  },
+  "test_results": {
+    "01_batch1": {
+      "command": [
+        "C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_2026-11-26\\venv314\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "-ra",
+        "--tb=short",
+        "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_mapping_2026-11-26\\01_batch1.xml",
+        "tests/test_stage4_foundations.py",
+        "tests/test_stage4_import.py",
+        "tests/test_stage4_ui.py"
+      ],
+      "cwd": "C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\hydrochem_datalab",
+      "exit_code": 0,
+      "terminal_log": "01_batch1.txt",
+      "junit": "01_batch1.xml",
+      "passed": 65,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "02_guards": {
+      "command": [
+        "C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_2026-11-26\\venv314\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "-ra",
+        "--tb=short",
+        "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_mapping_2026-11-26\\02_guards.xml",
+        "tests/test_baseline_stage4.py",
+        "tests/test_baseline_frozen.py",
+        "tests/test_baseline_stage2a_frozen.py",
+        "tests/test_baseline_stage2b1.py",
+        "tests/test_baseline_stage2b2.py",
+        "tests/test_baseline_stage3a.py",
+        "tests/test_baseline_stage3b.py",
+        "tests/test_baseline_stage3c.py",
+        "tests/test_unregistered_files.py"
+      ],
+      "cwd": "C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\hydrochem_datalab",
+      "exit_code": 0,
+      "terminal_log": "02_guards.txt",
+      "junit": "02_guards.xml",
+      "passed": 48,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "03_full": {
+      "command": [
+        "C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_2026-11-26\\venv314\\Scripts\\python.exe",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "-ra",
+        "--tb=short",
+        "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_mapping_2026-11-26\\03_full.xml"
+      ],
+      "cwd": "C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\hydrochem_datalab",
+      "exit_code": 0,
+      "terminal_log": "03_full.txt",
+      "junit": "03_full.xml",
+      "passed": 839,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "final_ui": {
+      "command_scope": "python -m pytest -p no:cacheprovider -o addopts= -q tests/test_stage4_ui.py",
+      "junit": "final_ui.xml",
+      "passed": 4,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "not_implemented": [
+    "batch2-6 orchestration",
+    "formal TraceTable/cleaning/BDL processing/pairing/CBE/QC/diagnostics in application",
+    "manual numeric correction/revocation",
+    "full offline environment reinstall on another PC",
+    "automatic audit for direct legacy business calls"
+  ],
+  "user_windows_acceptance": "pending_user_interactive_windows_checklist_review",
+  "runtime_data_in_source_zip": false,
+  "revision_history": [
+    {
+      "date": "2026-11-26",
+      "version": "0.1.0-preheader",
+      "reason": "批次1获准后先完成不依赖真实表头的基础部分；用户改定 Python 3.14.x 交付目标",
+      "historical_baselines_modified": false,
+      "header_review": "not_received; import layout/UI not finalized"
+    },
+    {
+      "date": "2026-11-26",
+      "version": "0.1.1-preheader",
+      "reason": "用户提醒使用此前提供的已核验 xlrd/xlwt 离线包，补齐 .xls 两项真实测试；只更新环境、独立基线和交付说明",
+      "previous_baseline_sha256": "A3518B199CC453C9D8FB52896B78419295F22D2090B2CDCD3FF44E07B4CE6C30",
+      "production_or_test_files_changed": false,
+      "historical_stage1_to_3c_baselines_changed": false
+    },
+    {
+      "revision": "2026-11-26-batch1-import-mapping",
+      "previous_version": "0.1.1-preheader",
+      "reason": "用户提供真实XLS并批准横向导入及冲突逐组确认；不修改Stage1–3C",
+      "status": "in_progress",
+      "previous_baseline_sha256": "1092766CE1CE8B4E5E9BCBA71CCDE3F8251EF4016F50121ACFCFB2B042340655"
+    },
+    {
+      "revision": "2026-11-26-review-state-restoration",
+      "previous_version": "0.2.0",
+      "reason": "DSH只读复核P1控件恢复；单位差异提示、XLS未知结构、唯一样品ID/行数语义及应用层XLS回归",
+      "status": "in_progress",
+      "previous_baseline_sha256": "B9CA988C87B9B0C95037B9EF828E21C6A4E29A8C9AEECEBC8D7B038162A32FEA"
+    },
+    {
+      "revision": "2026-11-26-final-batch1-review-materials",
+      "version": "0.2.1",
+      "status": "implementation_complete_pending_review",
+      "scope": "batch1 only; no historical frozen changes",
+      "external_review": {
+        "model_reported": "DeepSeek-V4.1-Flash-1017",
+        "mode": "static only; DSH ran no pytest"
+      },
+      "fixes": [
+        "saved mapping widget restoration",
+        "unit mismatch visibility",
+        "XLS unknown-structure warning",
+        "distinct audit samples versus source row count",
+        "strict unit keys",
+        "direct source details"
+      ],
+      "actual_test_summary": {
+        "01_batch1": {
+          "passed": 65,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        "02_guards": {
+          "passed": 48,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        "03_full": {
+          "passed": 839,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        },
+        "final_ui": {
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "errors": 0
+        }
+      }
+    }
+  ],
+  "verification_scope_note": "Batch1 service/persistence/import/mapping and UI tests actually executed; full regression and historical guards passed. Batches2-6 not implemented.",
+  "historical_frozen_verification": {
+    "baseline_json_count": 7,
+    "unique_registered_paths": 47,
+    "all_unchanged": true
+  },
+  "test_attempt_history": [
+    {
+      "phase": "initial foundations",
+      "passed": 12,
+      "failed": 9,
+      "errors": 8,
+      "skipped": 0,
+      "evidence_kind": "actual tool output in this conversation; no JUnit artifact created",
+      "cause": "Windows path exceeded MAX_PATH; SQLite read-only preflight handle not explicitly closed"
+    },
+    {
+      "phase": "shorter Unicode path diagnostic",
+      "passed": 21,
+      "failed": 0,
+      "errors": 17,
+      "skipped": 0,
+      "evidence_kind": "actual tool output in this conversation",
+      "cause": "SQLite read-only preflight handle leak; fixed in new application layer"
+    },
+    {
+      "phase": "after preflight connection close",
+      "passed": 21,
+      "failed": 0,
+      "errors": 1,
+      "skipped": 0,
+      "evidence_kind": "actual tool output in this conversation",
+      "cause": "test-owned SQLite connection was not closed; fixture fixed without weakening assertions"
+    },
+    {
+      "phase": "first Stage 4 AST guards",
+      "passed": 9,
+      "failed": 1,
+      "errors": 0,
+      "skipped": 0,
+      "terminal_log": "verification/stage4_batch1/02_initial_stage4_guards_failure.txt",
+      "cause": "getattr for Windows error code conflicted with strict dynamic-access guard; new storage code now uses explicit attribute access"
+    },
+    {
+      "phase": "Stage4 import/mapping review corrections",
+      "post_review_attempt1": {
+        "passed": 38,
+        "failed": 1,
+        "errors": 0,
+        "skipped": 0,
+        "junit": "post_review_attempt1_failure.xml"
+      },
+      "prior_failures": [
+        "initial incorrect test import caused one collection error; corrected to actual audit_trail.store API",
+        "mixed-type excluded-row display failed; display uses text while raw snapshot is unchanged"
+      ],
+      "final_ui": {
+        "command_scope": "python -m pytest -p no:cacheprovider -o addopts= -q tests/test_stage4_ui.py",
+        "junit": "final_ui.xml",
+        "passed": 4,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "all_existing_tests_preserved": true
+    }
+  ],
+  "test_results_history": [
+    {
+      "version": "0.1.0-preheader",
+      "preserved_on": "2026-11-26",
+      "reason": "Retain prior clean venv results before adding verified offline xlrd/xlwt",
+      "baseline_sha256": "A3518B199CC453C9D8FB52896B78419295F22D2090B2CDCD3FF44E07B4CE6C30",
+      "test_results": {
+        "01_foundations": {
+          "command": [
+            "C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_2026-11-26\\venv314\\Scripts\\python.exe",
+            "-m",
+            "pytest",
+            "-p",
+            "no:cacheprovider",
+            "-o",
+            "addopts=",
+            "-q",
+            "-ra",
+            "--tb=short",
+            "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_2026-11-26\\01_foundations.xml",
+            "tests/test_stage4_foundations.py"
+          ],
+          "cwd": "C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\hydrochem_datalab",
+          "exit_code": 0,
+          "terminal_log": "verification/stage4_batch1/01_foundations.txt",
+          "junit": "verification/stage4_batch1/01_foundations.xml",
+          "passed": 26,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "terminal_log_sha256": "BF55443AF4F6A4C8839CD2C48D513EDF326D815FEAFA9D004F4D2D9C0B2CECCC",
+          "junit_sha256": "30F0E2E953547BA140E585AA9A7D5E2B880BFF4614B2D8B620F2EF26B1AE4B1A"
+        },
+        "02_stage4_guards": {
+          "command": [
+            "C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_2026-11-26\\venv314\\Scripts\\python.exe",
+            "-m",
+            "pytest",
+            "-p",
+            "no:cacheprovider",
+            "-o",
+            "addopts=",
+            "-q",
+            "-ra",
+            "--tb=short",
+            "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_2026-11-26\\02_stage4_guards.xml",
+            "tests/test_baseline_stage4.py"
+          ],
+          "cwd": "C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\hydrochem_datalab",
+          "exit_code": 0,
+          "terminal_log": "verification/stage4_batch1/02_stage4_guards.txt",
+          "junit": "verification/stage4_batch1/02_stage4_guards.xml",
+          "passed": 10,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "terminal_log_sha256": "A7F00166F3182D88872CEBFFFA4248B036101ECC6EC9F312850C8AE157DB8CEF",
+          "junit_sha256": "71FFCD246AA667208BBFC64047635A7D4B9631AEF485E40106FC3C5B1CE44EDA"
+        },
+        "03_historical_guards": {
+          "command": [
+            "C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_2026-11-26\\venv314\\Scripts\\python.exe",
+            "-m",
+            "pytest",
+            "-p",
+            "no:cacheprovider",
+            "-o",
+            "addopts=",
+            "-q",
+            "-ra",
+            "--tb=short",
+            "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_2026-11-26\\03_historical_guards.xml",
+            "tests/test_baseline_frozen.py",
+            "tests/test_baseline_stage2a_frozen.py",
+            "tests/test_baseline_stage2b1.py",
+            "tests/test_baseline_stage2b2.py",
+            "tests/test_baseline_stage3a.py",
+            "tests/test_baseline_stage3b.py",
+            "tests/test_baseline_stage3c.py",
+            "tests/test_unregistered_files.py"
+          ],
+          "cwd": "C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\hydrochem_datalab",
+          "exit_code": 0,
+          "terminal_log": "verification/stage4_batch1/03_historical_guards.txt",
+          "junit": "verification/stage4_batch1/03_historical_guards.xml",
+          "passed": 38,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "terminal_log_sha256": "FFC235AEB2A439F5ED09A5A29D436F3BEE66C7C42859DEBF877922F46B57E97E",
+          "junit_sha256": "6F6DFD49297FB8FCD100B2B1559C40592853E2812274704333F12A85C83BE376"
+        },
+        "04_full_clean314": {
+          "command": [
+            "C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_2026-11-26\\venv314\\Scripts\\python.exe",
+            "-m",
+            "pytest",
+            "-p",
+            "no:cacheprovider",
+            "-o",
+            "addopts=",
+            "-q",
+            "-ra",
+            "--tb=short",
+            "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_2026-11-26\\04_full_clean314.xml"
+          ],
+          "cwd": "C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\hydrochem_datalab",
+          "exit_code": 0,
+          "terminal_log": "verification/stage4_batch1/04_full_clean314.txt",
+          "junit": "verification/stage4_batch1/04_full_clean314.xml",
+          "passed": 798,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 2,
+          "terminal_log_sha256": "ED757D03D2C309E27FC9598F09DB2C26FE6FA991711A396681EACDC4521710A6",
+          "junit_sha256": "2342A1CB001FC92792139BBF431EC470385FD5EAE81CDD520164144BFD825715"
+        }
+      },
+      "preserved_baseline": "verification/stage4_batch1_offline_xls/prior_without_xls/BASELINE_STAGE4.json"
+    },
+    {
+      "baseline_version": "0.1.1-preheader",
+      "test_results": {
+        "01_foundations": {
+          "command": [
+            "C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_2026-11-26\\venv314\\Scripts\\python.exe",
+            "-m",
+            "pytest",
+            "-p",
+            "no:cacheprovider",
+            "-o",
+            "addopts=",
+            "-q",
+            "-ra",
+            "--tb=short",
+            "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_offline_xls_2026-11-26\\01_foundations.xml",
+            "tests/test_stage4_foundations.py"
+          ],
+          "cwd": "C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\hydrochem_datalab",
+          "exit_code": 0,
+          "terminal_log": "verification/stage4_batch1_offline_xls/01_foundations.txt",
+          "junit": "verification/stage4_batch1_offline_xls/01_foundations.xml",
+          "passed": 26,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "terminal_log_sha256": "3B5C2F7858DF7ABB5ED946646AC1A99D229B404E0367042C99C9B796A2674BBA",
+          "junit_sha256": "D0D5CD0AEBDF28B91A46E2BE5089D9C181132054EC01478D2DEA5B77B5E838EA"
+        },
+        "04_full_clean314": {
+          "command": [
+            "C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_2026-11-26\\venv314\\Scripts\\python.exe",
+            "-m",
+            "pytest",
+            "-p",
+            "no:cacheprovider",
+            "-o",
+            "addopts=",
+            "-q",
+            "-ra",
+            "--tb=short",
+            "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_offline_xls_2026-11-26\\04_full_clean314.xml"
+          ],
+          "cwd": "C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\hydrochem_datalab",
+          "exit_code": 0,
+          "terminal_log": "verification/stage4_batch1_offline_xls/04_full_clean314.txt",
+          "junit": "verification/stage4_batch1_offline_xls/04_full_clean314.xml",
+          "passed": 800,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "terminal_log_sha256": "C4850DAF4B0466A785B14BAC17536C84C233C996FA77657A5B3F7AFD59561A42",
+          "junit_sha256": "316A86C2ACE23E6431D20BE3ABFA3C97E4875165A9F8CFD55BE44D96BD8FBEFE"
+        },
+        "05_final_guards": {
+          "command": [
+            "C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_2026-11-26\\venv314\\Scripts\\python.exe",
+            "-m",
+            "pytest",
+            "-p",
+            "no:cacheprovider",
+            "-o",
+            "addopts=",
+            "-q",
+            "-ra",
+            "--tb=short",
+            "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_offline_xls_2026-11-26\\05_final_guards.xml",
+            "tests/test_baseline_stage4.py",
+            "tests/test_baseline_frozen.py",
+            "tests/test_baseline_stage2a_frozen.py",
+            "tests/test_baseline_stage2b1.py",
+            "tests/test_baseline_stage2b2.py",
+            "tests/test_baseline_stage3a.py",
+            "tests/test_baseline_stage3b.py",
+            "tests/test_baseline_stage3c.py",
+            "tests/test_unregistered_files.py"
+          ],
+          "cwd": "C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\hydrochem_datalab",
+          "exit_code": 0,
+          "terminal_log": "verification/stage4_batch1_offline_xls/05_final_guards.txt",
+          "junit": "verification/stage4_batch1_offline_xls/05_final_guards.xml",
+          "passed": 48,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "terminal_log_sha256": "2DE46FEEC4AEBA2EC721D2BC58EFEB5F45365B5120BA076CE0E44B22D3753438",
+          "junit_sha256": "F4FA7B22B03412D2F71B4339B441D309F508CA4C9AF5869DE8B8E22378821386"
+        },
+        "06_xls": {
+          "command": [
+            "C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_2026-11-26\\venv314\\Scripts\\python.exe",
+            "-m",
+            "pytest",
+            "-p",
+            "no:cacheprovider",
+            "-o",
+            "addopts=",
+            "-q",
+            "-ra",
+            "--tb=short",
+            "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_offline_xls_2026-11-26\\06_xls.xml",
+            "tests/test_io_excel.py::test_xls_read",
+            "tests/test_io_excel.py::test_xls_corrupt_file"
+          ],
+          "cwd": "C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\hydrochem_datalab",
+          "exit_code": 0,
+          "terminal_log": "verification/stage4_batch1_offline_xls/06_xls.txt",
+          "junit": "verification/stage4_batch1_offline_xls/06_xls.xml",
+          "passed": 2,
+          "failed": 0,
+          "errors": 0,
+          "skipped": 0,
+          "terminal_log_sha256": "6F50653ACEE9BA61053511122829B45F3F7DB7569CEE2A0B39FB2E33B2DA1B30",
+          "junit_sha256": "E17A09B3F598916B70F160F6CAEBD00533ECE234E0F9EA4CE1082DCA5CBC86DF"
+        }
+      }
+    },
+    {
+      "baseline_version": "0.2.0",
+      "phase": "pre_review_fix",
+      "test_group": "01_batch1",
+      "actual_result": {
+        "command": [
+          "C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_2026-11-26\\venv314\\Scripts\\python.exe",
+          "-m",
+          "pytest",
+          "-p",
+          "no:cacheprovider",
+          "-o",
+          "addopts=",
+          "-q",
+          "-ra",
+          "--tb=short",
+          "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_mapping_2026-11-26\\01_batch1.xml",
+          "tests/test_stage4_foundations.py",
+          "tests/test_stage4_import.py",
+          "tests/test_stage4_ui.py"
+        ],
+        "cwd": "C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\hydrochem_datalab",
+        "exit_code": 0,
+        "terminal_log": "01_batch1.txt",
+        "junit": "01_batch1.xml",
+        "passed": 60,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "baseline_version": "0.2.0",
+      "phase": "pre_review_fix",
+      "test_group": "02_guards",
+      "actual_result": {
+        "command": [
+          "C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_2026-11-26\\venv314\\Scripts\\python.exe",
+          "-m",
+          "pytest",
+          "-p",
+          "no:cacheprovider",
+          "-o",
+          "addopts=",
+          "-q",
+          "-ra",
+          "--tb=short",
+          "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_mapping_2026-11-26\\02_guards.xml",
+          "tests/test_baseline_stage4.py",
+          "tests/test_baseline_frozen.py",
+          "tests/test_baseline_stage2a_frozen.py",
+          "tests/test_baseline_stage2b1.py",
+          "tests/test_baseline_stage2b2.py",
+          "tests/test_baseline_stage3a.py",
+          "tests/test_baseline_stage3b.py",
+          "tests/test_baseline_stage3c.py",
+          "tests/test_unregistered_files.py"
+        ],
+        "cwd": "C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\hydrochem_datalab",
+        "exit_code": 0,
+        "terminal_log": "02_guards.txt",
+        "junit": "02_guards.xml",
+        "passed": 48,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "baseline_version": "0.2.0",
+      "phase": "pre_review_fix",
+      "test_group": "03_full",
+      "actual_result": {
+        "command": [
+          "C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_2026-11-26\\venv314\\Scripts\\python.exe",
+          "-m",
+          "pytest",
+          "-p",
+          "no:cacheprovider",
+          "-o",
+          "addopts=",
+          "-q",
+          "-ra",
+          "--tb=short",
+          "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_mapping_2026-11-26\\03_full.xml"
+        ],
+        "cwd": "C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\hydrochem_datalab",
+        "exit_code": 0,
+        "terminal_log": "03_full.txt",
+        "junit": "03_full.xml",
+        "passed": 834,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  ],
+  "offline_xls_dependencies": {
+    "archive": "C:\\Users\\86186\\Desktop\\xlrd_xlwt_offline_wheels_2026-11-25.zip",
+    "archive_sha256": "E33CBEAF8CDF7A2A143B3B646221C19C30F77436177C72AA193F306FD30DE528",
+    "archive_bytes": 195625,
+    "all_match_user_supplied_hashes": true,
+    "wheels": [
+      {
+        "filename": "xlrd-2.0.2-py2.py3-none-any.whl",
+        "sha256": "EA762C3D29F4CCA48D82DF517B6D89FBCE4DB3107F9D78713E48CD321D5C9AA9",
+        "bytes": 96555
+      },
+      {
+        "filename": "xlwt-1.3.0-py2.py3-none-any.whl",
+        "sha256": "A082260524678BA48A297D922CC385F58278B8AA68741596A87DE01A9C628B2E",
+        "bytes": 99981
+      }
+    ],
+    "extracted_directory": "C:\\Users\\86186\\Documents\\Codex\\2026-11-24\\c-users-86186-documents-codex-2026-2\\outputs\\stage4_batch1_offline_xls_2026-11-26\\offline_wheels",
+    "network_used": false
+  },
+  "real_file_validation": {
+    "file": "水质检测数据.xls",
+    "sha256": "ED2E2131D07BE4BAE8AA6D2AC450E338EDE34A9AF79C6CBE7820F25A8E6BF63A",
+    "header_review": "STAGE4_REAL_HEADER_REVIEW_2026-11-26.md",
+    "status": "actual_original_xls_import_mapping_reopen_audit_and_ui_executed",
+    "scientific_confirmation": "pending_user_confirmation",
+    "checks": {
+      "original_structure_and_rows": "passed",
+      "all_six_have_evidence_only_suggestions": "passed",
+      "unselected_conflicts_block": "passed",
+      "all_raw_and_reference_values_unchanged": "passed",
+      "reopen_retains_mapping": "passed",
+      "audit_chain_and_full_export": "passed",
+      "sample_query_only_actual_mapping_events": "passed",
+      "original_xls_ui_saved_mapping_renders": "passed",
+      "ui_rerun_does_not_append_audit": "passed"
+    },
+    "sha256_before": "ED2E2131D07BE4BAE8AA6D2AC450E338EDE34A9AF79C6CBE7820F25A8E6BF63A",
+    "sha256_after": "ED2E2131D07BE4BAE8AA6D2AC450E338EDE34A9AF79C6CBE7820F25A8E6BF63A",
+    "original_unchanged": true,
+    "formula_text_and_merge_structure": "not_exposed_by_frozen_xls_reader_manual_review_required"
+  },
+  "browser_prototype": {
+    "status": "passed",
+    "browser": "headless Chrome",
+    "scope": "initial page and original XLS import rendered",
+    "native_cell_selection_details_visible": true,
+    "row_selection_and_column_dropdown_fallback": true
+  },
+  "limitations": [
+    "Only Python3.14.6 tested; use exact lock when reinstalling.",
+    "XLS formulas/merge structures require manual review.",
+    "User scientific unit/column confirmation and interactive Windows checklist pending.",
+    "Large-table and long-revision-chain performance not benchmarked; full evidence validation retained without mtime cache.",
+    "Cell audit links are batch context; formal traces belong to unapproved batch2."
+  ],
+  "deployment_files": {
+    "run_stage4_batch1.bat": "781164E9B03BA1EC5CAD906F0CC84A318EAF994F4023FDDDA9A1FCA38B2973C2"
+  }
+}

@@ -1,0 +1,17 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.streamlit/secrets.toml
+deepseek_secrets.toml
+*.log
+.DS_Store
+# Private research data and local project exports must never be committed
+*.xlsx
+*.xls
+!app/hydrochem_datalab/tests/fixtures/sample_hydrochem.xlsx
+tests/fixtures/phreeqc_si/source_2_2.xlsx
+tests/fixtures/phreeqc_si/SI.csv
+tests/fixtures/phreeqc_si/phreeqc_input.pqi
+tests/fixtures/phreeqc_si/selected_output_1.sel

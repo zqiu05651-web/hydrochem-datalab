@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "backend_identity": "a72ed6937491bdc981bbef32cc61d69a2911d33e2b4097bda08af7ba138ea411",
+  "qc_extension_identity": "fac2709e6b93b3f6295eda18057b596851ae25e7532759537ca25f99c70d6dc9",
+  "files": [
+    {
+      "path": "interface/batch5/audit_views.py",
+      "sha256": "389aacca81102212b494ed4ff832fd450960c78c1099441f061db5cbae3eca80",
+      "bytes": 4247
+    },
+    {
+      "path": "interface/batch5/export_models.py",
+      "sha256": "204b2560eee14aa086aee78830f2a78d5ec31d323d50a18b9953e85da86d69bd",
+      "bytes": 8980
+    },
+    {
+      "path": "interface/batch5/export_codecs.py",
+      "sha256": "d37c2acd0de1f27154944aa1cc996f3783b57cf035ebdd71f9d9bac0200d35a8",
+      "bytes": 9072
+    },
+    {
+      "path": "interface/batch5/export_dependencies.py",
+      "sha256": "708ad4cd3fdeb6264c3cbe98ff7e9872b2b26047f84e743265f5148d5bb2150f",
+      "bytes": 2379
+    },
+    {
+      "path": "interface/batch5/export_repository.py",
+      "sha256": "0d32f0d8777ae7d7987077c4b21184e16d2b0e55b1355abef43be8bdf0880954",
+      "bytes": 14227
+    },
+    {
+      "path": "interface/batch5/export_service.py",
+      "sha256": "4a50607ecb8bcca2cbe7f3031a5cef15e8a0c2702c7a1d98c38fa552c230ce77",
+      "bytes": 14221
+    },
+    {
+      "path": "interface/batch5/export_package.py",
+      "sha256": "8ff9d75f8f771ecf1b26d1ae9bacbfb462f8d98cf39ea543b3b28d41829e5748",
+      "bytes": 9958
+    },
+    {
+      "path": "interface/batch5/verify_bundle.py",
+      "sha256": "c4b975616d205f5df7ab1dab6b62f46dcee4e91fe6d3c2cdc64dbe8d44a64dbf",
+      "bytes": 12565
+    }
+  ]
+}

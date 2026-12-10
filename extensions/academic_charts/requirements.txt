@@ -1,0 +1,6 @@
+# 学术图件扩展的独立依赖（仅安装到本目录的 .venv，不进入主程序锁定环境）
+# numpy / pandas 与主程序锁定版本保持一致；matplotlib / wqchartpy 为扩展独有。
+numpy==2.4.6
+pandas==3.0.3
+matplotlib==3.11.2
+wqchartpy==0.1.10

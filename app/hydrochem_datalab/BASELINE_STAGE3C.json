@@ -1,0 +1,1061 @@
+{
+  "baseline_name": "stage3c-audit-trail",
+  "stage": "3C",
+  "baseline_version": "1.0.3",
+  "created_date": "2026-11-25",
+  "acceptance_status": "implementation_complete_pending_review",
+  "stage3_overall_status": "in_progress",
+  "production_files": [
+    "audit_trail/__init__.py",
+    "audit_trail/model.py",
+    "audit_trail/store.py",
+    "audit_trail/adapter.py"
+  ],
+  "test_files": [
+    "tests/test_audit_incremental.py",
+    "tests/test_audit_integration.py",
+    "tests/test_audit_model.py",
+    "tests/test_audit_store.py",
+    "tests/test_baseline_stage3c.py",
+    "tests/test_audit_sample_isolation.py"
+  ],
+  "files": {
+    "audit_trail/__init__.py": "E392A707E2B10D02A87EE6F360BDE52C5FED29C97994178BF42102BE1324F91C",
+    "audit_trail/model.py": "9E4544777454D77C2F0A5D138F55F219166C6B173573256B35C6EB85798719DD",
+    "audit_trail/store.py": "CC09E2B2BF9FB36604E01A53B278E4F12890EF0BDEE452C25C8A53816003C96C",
+    "audit_trail/adapter.py": "9D3DA6A828062BD65A54A6FA4A6B5C2856B3C546E3832EFE8ADD744F65ACECB6",
+    "tests/test_audit_incremental.py": "6E79717F05A85A384DB830FF8ADCE9920F87B1DA7DAE9CF2024F7D6F87F3AF5F",
+    "tests/test_audit_integration.py": "6D28790FD975CCCA617CDCD06D3A0E520CFFA871A7388C59A2E130AC51631C63",
+    "tests/test_audit_model.py": "3C16133E6BC185BA2A2011731D67241BF0402C5F401D61E69108C23B1D623AF0",
+    "tests/test_audit_store.py": "A46846F23DD1D7025547FBD6400A7D2A9E9C921EB6F835D373A16D29C06C660E",
+    "tests/test_baseline_stage3c.py": "96B980FEF6518E765F91C92154FE82421C98126CEE40C183826528616B744FCB",
+    "tests/test_audit_sample_isolation.py": "B676946CDE669DD6954FD4738CA4BD9B904622E63514F127881258FD6312AE30"
+  },
+  "upstream_baseline_sha256": {
+    "BASELINE_STAGE1.json": "93D9981B2136CC95FF8CB5A47697906494845AA9A823A8EA437E80636810CDE6",
+    "BASELINE_STAGE2A.json": "B12AE47FA73F446ABCFDFDB6DBB57AF1E8302FA93C294480455C418B4B73F9E9",
+    "BASELINE_STAGE2B1.json": "71B0A33F0F94C178C2A87C4E31D3EE4BD079DACD84E9ACA4D88DCC05607F9856",
+    "BASELINE_STAGE2B2.json": "13CBC8072D085EBE348810C98739A3B164F51BB489550391A7F7F30BB0F0B1DA",
+    "BASELINE_STAGE3A.json": "74B1F690B227D96EF1FA9BEBCDB1B67A915E7B7669890F9E4ACD98CA005D007B",
+    "BASELINE_STAGE3B.json": "5B1EFEE155A0A1721D1B76811CEEDC784C93913086487DB52E80DC9634635311"
+  },
+  "approved_design_sha256_before_implementation": "0DCE9FD18A5F357DEC2092BF8647506C198176CFF10E5525147C16AD19B5A5D3",
+  "scope": [
+    "immutable validated events",
+    "SQLite authority and hash chain",
+    "run lifecycle",
+    "indexed query and summary",
+    "full and partial JSONL export",
+    "external checkpoint and transactional receipt",
+    "read-only frozen-interface adapters"
+  ],
+  "test_status": "final_acceptance_preparation_validation_passed_pending_independent_review",
+  "test_results": {
+    "sample_isolation_focused": {
+      "passed": 20,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "status": "passed",
+      "elapsed_seconds": 6.127,
+      "evidence": "verification/stage3c_closeout/02_sample_isolation.xml",
+      "evidence_sha256": "7721C7164BDF1CA8717B0F4D67FFB91527DB88DC4E4244815978C0AB4D4A487C",
+      "timestamp": "2026-11-25T21:10:11.292619+08:00",
+      "terminal_log": {
+        "path": "verification/stage3c_closeout/02_sample_isolation.txt",
+        "sha256": "C891AECFAC6EC29179114D7480499442EF4D5A508D0AB04DB361FC70E39EC139"
+      },
+      "command": [
+        "D:\\Anaconda3\\python.exe",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "-ra",
+        "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\stage3c_acceptance_closeout_verification_2026-11-25\\02_sample_isolation.xml",
+        "tests/test_audit_sample_isolation.py"
+      ],
+      "rerun_during_closeout": true
+    },
+    "stage3c_modules": {
+      "passed": 104,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "status": "passed",
+      "elapsed_seconds": 14.864,
+      "evidence": "verification/stage3c_p1/05_stage3c_modules.xml",
+      "evidence_sha256": "AFBBBC62AA16139D313FC49C253DBCC61C389C9AF70668A1BAD302BFDCE5D700",
+      "timestamp": "2026-11-25T20:49:35.620530+08:00",
+      "terminal_log": {
+        "path": "verification/stage3c_p1/05_stage3c_modules.txt",
+        "sha256": "80235693510FA8853F51E2BC7471FD634CB41F20479288DCBE04AC974D704024"
+      }
+    },
+    "stage3c_with_guards": {
+      "passed": 111,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "status": "passed",
+      "elapsed_seconds": 16.445,
+      "evidence": "verification/stage3c_closeout/01_stage3c_modules_and_guards.xml",
+      "evidence_sha256": "42A37ED9BE15B8DF791660209C7313C3C65178FA29520F6695CB5365B22A12AC",
+      "timestamp": "2026-11-25T21:08:18.606706+08:00",
+      "terminal_log": {
+        "path": "verification/stage3c_closeout/01_stage3c_modules_and_guards.txt",
+        "sha256": "F19F54E9BB94E980AFE55ADCF5653752DAB080129309F4C6F569551B27521005"
+      },
+      "command": [
+        "D:\\Anaconda3\\python.exe",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "-ra",
+        "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\stage3c_acceptance_closeout_verification_2026-11-25\\01_stage3c_modules_and_guards.xml",
+        "tests/test_audit_model.py",
+        "tests/test_audit_store.py",
+        "tests/test_audit_integration.py",
+        "tests/test_audit_incremental.py",
+        "tests/test_audit_sample_isolation.py",
+        "tests/test_baseline_stage3c.py",
+        "tests/test_unregistered_files.py"
+      ],
+      "rerun_during_closeout": true
+    },
+    "stage1_stage3b_regression": {
+      "passed": 654,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 2,
+      "status": "passed",
+      "elapsed_seconds": 10.916,
+      "evidence": "verification/stage3c_p1/08_historical_regression.xml",
+      "evidence_sha256": "3E098B21C1ED92676CABCA421AC2CF1A44D0B9C96690F3E2DCF7A0274239A5D1",
+      "timestamp": "2026-11-25T20:51:00.039619+08:00",
+      "terminal_log": {
+        "path": "verification/stage3c_p1/08_historical_regression.txt",
+        "sha256": "74D61C7C82AA76AF4E17561FC9DD42E886DAC8A6C26E5457042B2DC498D19D44"
+      }
+    },
+    "full_default": {
+      "passed": 762,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 2,
+      "status": "passed",
+      "elapsed_seconds": 25.647,
+      "evidence": "verification/stage3c_closeout/03_full_default.xml",
+      "evidence_sha256": "EFFD0FC49060A775A8DE6C99BD94CF5CDBA9DB15C0838989555F5A35A259529F",
+      "timestamp": "2026-11-25T21:11:05.144356+08:00",
+      "terminal_log": {
+        "path": "verification/stage3c_closeout/03_full_default.txt",
+        "sha256": "4ECC60A4C3D713BF2B3A81CB9CF4E23441BB5B1E9791D59452FFA25FBF3E8A0A"
+      },
+      "command": [
+        "D:\\Anaconda3\\python.exe",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "-ra",
+        "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\stage3c_acceptance_closeout_verification_2026-11-25\\03_full_default.xml"
+      ],
+      "rerun_during_closeout": true
+    },
+    "full_offline": {
+      "passed": 764,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "status": "passed",
+      "elapsed_seconds": 25.913,
+      "evidence": "verification/stage3c_closeout/04_full_offline.xml",
+      "evidence_sha256": "16DDBE907CA94A991F586EDC467A847BA785EAC6F1A2AE36EE2C146665F56E32",
+      "timestamp": "2026-11-25T21:11:48.692030+08:00",
+      "terminal_log": {
+        "path": "verification/stage3c_closeout/04_full_offline.txt",
+        "sha256": "03D5CDAEB9FC628E18AB9142208950ECFE3E819A3B6F8242BC113191C9469D2D"
+      },
+      "command": [
+        "D:\\Anaconda3\\python.exe",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "-ra",
+        "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\stage3c_acceptance_closeout_verification_2026-11-25\\04_full_offline.xml"
+      ],
+      "rerun_during_closeout": true
+    },
+    "freeze_and_registration_guards": {
+      "passed": 38,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "status": "passed",
+      "elapsed_seconds": 1.091,
+      "evidence": "verification/stage3c_closeout/05_final_baseline_guards.xml",
+      "evidence_sha256": "9758529C68E07E7EB7A99CECC1B6C9924DB086EFD40DDF693E0939922F31F96A",
+      "terminal_log": {
+        "path": "verification/stage3c_closeout/05_final_baseline_guards.txt",
+        "sha256": "C878DAD25CD031E736E28FC2EBF236DE2CC49729E9BD8A8455D8D6FD97FC31DC"
+      },
+      "timestamp": "2026-11-25T21:12:42.645156+08:00",
+      "command": [
+        "D:\\Anaconda3\\python.exe",
+        "-m",
+        "pytest",
+        "-p",
+        "no:cacheprovider",
+        "-o",
+        "addopts=",
+        "-q",
+        "-ra",
+        "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\stage3c_acceptance_closeout_verification_2026-11-25\\05_final_baseline_guards.xml",
+        "tests/test_baseline_frozen.py",
+        "tests/test_baseline_stage2a_frozen.py",
+        "tests/test_baseline_stage2b1.py",
+        "tests/test_baseline_stage2b2.py",
+        "tests/test_baseline_stage3a.py",
+        "tests/test_baseline_stage3b.py",
+        "tests/test_baseline_stage3c.py",
+        "tests/test_unregistered_files.py"
+      ],
+      "rerun_during_closeout": true
+    }
+  },
+  "gate_isolation": {
+    "formal_cbe_gate_modified": false,
+    "calls_mark_resolved": false,
+    "upstream_objects_modified": false
+  },
+  "checkpoint_commit_receipt": "Separate metadata receipt in the same SQLite transaction detects replacement-before-commit crashes; audit events and tip hash are unchanged.",
+  "limitations": [
+    "Local hashes/checkpoints are not tamper-proof against an actor able to rewrite database and checkpoint together.",
+    "Filesystem replacement and SQLite commit are not one atomic transaction; failures are explicit and checked on restart.",
+    "Adapters explicitly support horizontal layout composition; no UI or implicit global instrumentation.",
+    "Operator and database/checkpoint paths must be supplied explicitly."
+  ],
+  "historical_records_preserved": true,
+  "initial_failed_attempts_preserved_in": "STAGE3C_VERIFICATION_2026-11-25.json",
+  "environment": {
+    "python": "3.14.6 | packaged by Anaconda, Inc. | (main, Jul  9 2026, 14:29:05) [MSC v.1942 64 bit (AMD64)]",
+    "sqlite": "3.53.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "pytest": "9.0.3",
+    "pandas": "3.0.3",
+    "numpy": "2.4.6",
+    "openpyxl": "3.1.5",
+    "xlrd_default": null,
+    "xlwt_default": null,
+    "offline_xlrd": "2.0.2",
+    "offline_xlwt": "1.3.0"
+  },
+  "performance": {
+    "python": "3.14.6 | packaged by Anaconda, Inc. | (main, Jul  9 2026, 14:29:05) [MSC v.1942 64 bit (AMD64)]",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "sqlite": "3.53.2",
+    "initial_1000_events_seconds": 12.201485100000355,
+    "verify_1000_seconds": 0.31848340000033204,
+    "query_10000_with_full_integrity_check_seconds": 3.0198582000002716,
+    "query_matches": 100,
+    "verify_10000_seconds": 2.955287399999179,
+    "export_10000_seconds": 6.85901019999983,
+    "event_count": 10000
+  },
+  "raw_excel_sha256_before_and_after": {
+    "path": "tests/fixtures/sample_hydrochem.xlsx",
+    "before": "F5241B28D338D7F765694097D761903CC5ACB24662F213116DF0F382A5D8E30E",
+    "after": "F5241B28D338D7F765694097D761903CC5ACB24662F213116DF0F382A5D8E30E"
+  },
+  "revision_history": [
+    {
+      "revision": "2026-11-25-stage3c-incremental-fixes",
+      "baseline_version_before": "1.0.0",
+      "baseline_version_after": "1.0.1",
+      "reason": "修复关联字段传播与样品查询、记录真实人工确认、BDL动态字节分批原子写入、checkpoint导出哈希校验和事件父子结构校验；更新设计审批状态。",
+      "approved_date": "2026-11-25",
+      "design_approval_sha256_preserved": "0DCE9FD18A5F357DEC2092BF8647506C198176CFF10E5525147C16AD19B5A5D3",
+      "tests": "本环境未发现Python 3/pytest；新增及历史专项/全量测试未执行，上一轮结果保留为历史记录",
+      "files_changed": [
+        "audit_trail/__init__.py",
+        "audit_trail/adapter.py",
+        "audit_trail/model.py",
+        "audit_trail/store.py",
+        "PROJECT_CONTEXT.md",
+        "STAGE3C_DESIGN_2026-11-25.md",
+        "STAGE3C_IMPLEMENTATION_2026-11-25.md",
+        "tests/test_audit_incremental.py",
+        "tests/test_baseline_stage3c.py"
+      ],
+      "status": "implementation_complete_pending_review",
+      "current_design_sha256": "E28F0DC5E36F6E442EDAD25D2BB9862DB8572B69918C89768DFC5D3758A80471",
+      "source_version_after": "1.0.1"
+    },
+    {
+      "revision": "2026-11-25-stage3c-incremental-validation",
+      "baseline_version": "1.0.1",
+      "reason": "在获批Stage 3C增量修复后补记本轮真实专项、历史守卫、默认及离线全量验证结果；刷新Stage 3C登记文件哈希并保持待独立审查状态。",
+      "approved_date": "2026-11-25",
+      "tests": "Stage 3C模块84 passed；Stage 3C加守卫91 passed；全量默认742 passed/0 failed/2 skipped；离线744 passed/0 failed/0 skipped。",
+      "status": "implementation_complete_pending_review"
+    },
+    {
+      "revision": "2026-11-25-stage3c-final-validation-and-documentation",
+      "baseline_version": "1.0.1",
+      "reason": "追加最终实测测试结果、纠正设计/项目状态文档中的过时环境说明，并登记当前设计文档哈希；原始审批哈希不变。",
+      "approved_date": "2026-11-25",
+      "current_design_sha256": "E51EA976AC957C9F3145F16240E8D54EA19DA8F66A37C3E54032FE0DCFA4F710",
+      "tests": "Stage 3C 84 passed；含守卫91 passed；历史回归654 passed/0 failed/2 skipped；默认742 passed/0 failed/2 skipped；离线744 passed/0 failed/0 skipped。",
+      "status": "implementation_complete_pending_review"
+    },
+    {
+      "revision": "2026-11-25-stage3c-p1-event-sample-isolation",
+      "approved_date": "2026-11-25",
+      "authorization": "User Stage 3C P1 sample_ids cross-event contamination repair instruction",
+      "baseline_version_before": "1.0.1",
+      "baseline_version_after": "1.0.2",
+      "previous_baseline_sha256": "3CA3DBE2C727839D3E30FCE0E728B9806820F91FE466FAD15E4E7E339A34923D",
+      "reason": "Remove run-level sample accumulation; propagate only current operation participants into start/failure/completion events. Preserve model validation and existing indexed payload integrity checks.",
+      "files_before": {
+        "audit_trail/__init__.py": "E392A707E2B10D02A87EE6F360BDE52C5FED29C97994178BF42102BE1324F91C",
+        "audit_trail/model.py": "9E4544777454D77C2F0A5D138F55F219166C6B173573256B35C6EB85798719DD",
+        "audit_trail/store.py": "CC09E2B2BF9FB36604E01A53B278E4F12890EF0BDEE452C25C8A53816003C96C",
+        "audit_trail/adapter.py": "D4AF4343978DDD624A0DB63F6E470F65D85F34FBE05B66775C05992B80D797A9",
+        "tests/test_audit_incremental.py": "6E79717F05A85A384DB830FF8ADCE9920F87B1DA7DAE9CF2024F7D6F87F3AF5F",
+        "tests/test_audit_integration.py": "6D28790FD975CCCA617CDCD06D3A0E520CFFA871A7388C59A2E130AC51631C63",
+        "tests/test_audit_model.py": "3C16133E6BC185BA2A2011731D67241BF0402C5F401D61E69108C23B1D623AF0",
+        "tests/test_audit_store.py": "A46846F23DD1D7025547FBD6400A7D2A9E9C921EB6F835D373A16D29C06C660E",
+        "tests/test_baseline_stage3c.py": "96B980FEF6518E765F91C92154FE82421C98126CEE40C183826528616B744FCB"
+      },
+      "files_after": {
+        "audit_trail/adapter.py": "9D3DA6A828062BD65A54A6FA4A6B5C2856B3C546E3832EFE8ADD744F65ACECB6",
+        "tests/test_audit_sample_isolation.py": "B676946CDE669DD6954FD4738CA4BD9B904622E63514F127881258FD6312AE30"
+      },
+      "database_schema_changed": false,
+      "existing_event_history_modified": false,
+      "upstream_frozen_files_modified": false,
+      "status": "implementation_complete_pending_review",
+      "validation": {
+        "date": "2026-11-25",
+        "status": "implementation_complete_pending_review",
+        "tests": {
+          "01_sample_isolation": {
+            "passed": 18,
+            "failed": 1,
+            "errors": 0,
+            "skipped": 0,
+            "elapsed_seconds": 4.943,
+            "evidence": "01_sample_isolation.xml"
+          },
+          "02_sample_isolation": {
+            "passed": 19,
+            "failed": 1,
+            "errors": 0,
+            "skipped": 0,
+            "elapsed_seconds": 6.939,
+            "evidence": "02_sample_isolation.xml"
+          },
+          "03_sample_isolation": {
+            "passed": 20,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "elapsed_seconds": 5.59,
+            "evidence": "03_sample_isolation.xml"
+          },
+          "04_original_adapter_integration": {
+            "passed": 19,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "elapsed_seconds": 6.23,
+            "evidence": "04_original_adapter_integration.xml"
+          },
+          "05_stage3c_modules": {
+            "passed": 104,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "elapsed_seconds": 14.864,
+            "evidence": "05_stage3c_modules.xml"
+          },
+          "06_stage3c_guards": {
+            "passed": 7,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "elapsed_seconds": 0.496,
+            "evidence": "06_stage3c_guards.xml"
+          },
+          "07_stage3ab_regression": {
+            "passed": 116,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "elapsed_seconds": 3.367,
+            "evidence": "07_stage3ab_regression.xml"
+          },
+          "08_historical_regression": {
+            "passed": 654,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 2,
+            "elapsed_seconds": 10.916,
+            "evidence": "08_historical_regression.xml"
+          },
+          "09_full_default": {
+            "passed": 762,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 2,
+            "elapsed_seconds": 24.599,
+            "evidence": "09_full_default.xml"
+          },
+          "10_full_offline": {
+            "passed": 764,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "elapsed_seconds": 25.055,
+            "evidence": "10_full_offline.xml"
+          },
+          "11_final_frozen_and_registration_guards": {
+            "passed": 38,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "elapsed_seconds": 1.037,
+            "evidence": "11_final_frozen_and_registration_guards.xml"
+          }
+        },
+        "environment": {
+          "python": "3.14.6 | packaged by Anaconda, Inc. | (main, Jul  9 2026, 14:29:05) [MSC v.1942 64 bit (AMD64)]",
+          "sqlite": "3.53.2",
+          "pytest": "9.0.3",
+          "pandas": "3.0.3",
+          "numpy": "2.4.6",
+          "openpyxl": "3.1.5",
+          "xlrd_default": null,
+          "xlwt_default": null,
+          "xlrd_offline": "2.0.2",
+          "xlwt_offline": "1.3.0"
+        },
+        "report": "STAGE3C_P1_SAMPLE_ISOLATION_VERIFICATION_2026-11-25.json",
+        "scope": "Event-local samples only; no schema migration or historical event rewrite",
+        "initial_failed_attempts": "01:18 passed/1 failed (one-ion layout fixture); 02:19 passed/1 failed (wrong expected missing-file exception); 03:20 passed/0 failed. Fixtures corrected without weakening assertions."
+      },
+      "current_design_sha256": "5A50C60AE4678A285964653573E3503B3F0E9CC11B449C5D654BAA252D5628DE",
+      "documentation_changed": [
+        "STAGE3C_DESIGN_2026-11-25.md",
+        "PROJECT_CONTEXT.md",
+        "STAGE3C_P1_SAMPLE_ISOLATION_REPAIR_2026-11-25.md",
+        "STAGE3C_P1_SAMPLE_ISOLATION_VERIFICATION_2026-11-25.json"
+      ]
+    },
+    {
+      "revision": "2026-11-25-stage3c-final-acceptance-closeout",
+      "approved_date": "2026-11-25",
+      "authorization": "User final Stage 3C acceptance closeout instruction; do not freeze",
+      "baseline_version_before": "1.0.2",
+      "baseline_version_after": "1.0.3",
+      "previous_baseline_sha256": "0346DA920F30AEAA4C7DE5247325EC9B7DC8E5D0241F366F3FD898C1701E8816",
+      "reason": "Promote verified P1 outcomes to main test_results, preserve previous 742/744 results verbatim, and clarify accepted-for-review scope and sample association semantics.",
+      "p1_fix_record": "Event sample_ids represent only current-event participants and never inherit adapter historical samples.",
+      "production_and_test_files_modified": false,
+      "historical_frozen_files_modified": false,
+      "historical_sqlite_events_modified": false,
+      "status": "implementation_complete_pending_review",
+      "validation": {
+        "main_results": {
+          "sample_isolation_focused": {
+            "passed": 20,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "status": "passed",
+            "elapsed_seconds": 6.127,
+            "evidence": "verification/stage3c_closeout/02_sample_isolation.xml",
+            "evidence_sha256": "7721C7164BDF1CA8717B0F4D67FFB91527DB88DC4E4244815978C0AB4D4A487C",
+            "timestamp": "2026-11-25T21:10:11.292619+08:00",
+            "terminal_log": {
+              "path": "verification/stage3c_closeout/02_sample_isolation.txt",
+              "sha256": "C891AECFAC6EC29179114D7480499442EF4D5A508D0AB04DB361FC70E39EC139"
+            },
+            "command": [
+              "D:\\Anaconda3\\python.exe",
+              "-m",
+              "pytest",
+              "-p",
+              "no:cacheprovider",
+              "-o",
+              "addopts=",
+              "-q",
+              "-ra",
+              "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\stage3c_acceptance_closeout_verification_2026-11-25\\02_sample_isolation.xml",
+              "tests/test_audit_sample_isolation.py"
+            ],
+            "rerun_during_closeout": true
+          },
+          "stage3c_modules": {
+            "passed": 104,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "status": "passed",
+            "elapsed_seconds": 14.864,
+            "evidence": "verification/stage3c_p1/05_stage3c_modules.xml",
+            "evidence_sha256": "AFBBBC62AA16139D313FC49C253DBCC61C389C9AF70668A1BAD302BFDCE5D700",
+            "timestamp": "2026-11-25T20:49:35.620530+08:00",
+            "terminal_log": {
+              "path": "verification/stage3c_p1/05_stage3c_modules.txt",
+              "sha256": "80235693510FA8853F51E2BC7471FD634CB41F20479288DCBE04AC974D704024"
+            }
+          },
+          "stage3c_with_guards": {
+            "passed": 111,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "status": "passed",
+            "elapsed_seconds": 16.445,
+            "evidence": "verification/stage3c_closeout/01_stage3c_modules_and_guards.xml",
+            "evidence_sha256": "42A37ED9BE15B8DF791660209C7313C3C65178FA29520F6695CB5365B22A12AC",
+            "timestamp": "2026-11-25T21:08:18.606706+08:00",
+            "terminal_log": {
+              "path": "verification/stage3c_closeout/01_stage3c_modules_and_guards.txt",
+              "sha256": "F19F54E9BB94E980AFE55ADCF5653752DAB080129309F4C6F569551B27521005"
+            },
+            "command": [
+              "D:\\Anaconda3\\python.exe",
+              "-m",
+              "pytest",
+              "-p",
+              "no:cacheprovider",
+              "-o",
+              "addopts=",
+              "-q",
+              "-ra",
+              "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\stage3c_acceptance_closeout_verification_2026-11-25\\01_stage3c_modules_and_guards.xml",
+              "tests/test_audit_model.py",
+              "tests/test_audit_store.py",
+              "tests/test_audit_integration.py",
+              "tests/test_audit_incremental.py",
+              "tests/test_audit_sample_isolation.py",
+              "tests/test_baseline_stage3c.py",
+              "tests/test_unregistered_files.py"
+            ],
+            "rerun_during_closeout": true
+          },
+          "stage1_stage3b_regression": {
+            "passed": 654,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 2,
+            "status": "passed",
+            "elapsed_seconds": 10.916,
+            "evidence": "verification/stage3c_p1/08_historical_regression.xml",
+            "evidence_sha256": "3E098B21C1ED92676CABCA421AC2CF1A44D0B9C96690F3E2DCF7A0274239A5D1",
+            "timestamp": "2026-11-25T20:51:00.039619+08:00",
+            "terminal_log": {
+              "path": "verification/stage3c_p1/08_historical_regression.txt",
+              "sha256": "74D61C7C82AA76AF4E17561FC9DD42E886DAC8A6C26E5457042B2DC498D19D44"
+            }
+          },
+          "full_default": {
+            "passed": 762,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 2,
+            "status": "passed",
+            "elapsed_seconds": 25.647,
+            "evidence": "verification/stage3c_closeout/03_full_default.xml",
+            "evidence_sha256": "EFFD0FC49060A775A8DE6C99BD94CF5CDBA9DB15C0838989555F5A35A259529F",
+            "timestamp": "2026-11-25T21:11:05.144356+08:00",
+            "terminal_log": {
+              "path": "verification/stage3c_closeout/03_full_default.txt",
+              "sha256": "4ECC60A4C3D713BF2B3A81CB9CF4E23441BB5B1E9791D59452FFA25FBF3E8A0A"
+            },
+            "command": [
+              "D:\\Anaconda3\\python.exe",
+              "-m",
+              "pytest",
+              "-p",
+              "no:cacheprovider",
+              "-o",
+              "addopts=",
+              "-q",
+              "-ra",
+              "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\stage3c_acceptance_closeout_verification_2026-11-25\\03_full_default.xml"
+            ],
+            "rerun_during_closeout": true
+          },
+          "full_offline": {
+            "passed": 764,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "status": "passed",
+            "elapsed_seconds": 25.913,
+            "evidence": "verification/stage3c_closeout/04_full_offline.xml",
+            "evidence_sha256": "16DDBE907CA94A991F586EDC467A847BA785EAC6F1A2AE36EE2C146665F56E32",
+            "timestamp": "2026-11-25T21:11:48.692030+08:00",
+            "terminal_log": {
+              "path": "verification/stage3c_closeout/04_full_offline.txt",
+              "sha256": "03D5CDAEB9FC628E18AB9142208950ECFE3E819A3B6F8242BC113191C9469D2D"
+            },
+            "command": [
+              "D:\\Anaconda3\\python.exe",
+              "-m",
+              "pytest",
+              "-p",
+              "no:cacheprovider",
+              "-o",
+              "addopts=",
+              "-q",
+              "-ra",
+              "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\stage3c_acceptance_closeout_verification_2026-11-25\\04_full_offline.xml"
+            ],
+            "rerun_during_closeout": true
+          },
+          "freeze_and_registration_guards": {
+            "passed": 38,
+            "failed": 0,
+            "errors": 0,
+            "skipped": 0,
+            "status": "passed",
+            "elapsed_seconds": 1.091,
+            "evidence": "verification/stage3c_closeout/05_final_baseline_guards.xml",
+            "evidence_sha256": "9758529C68E07E7EB7A99CECC1B6C9924DB086EFD40DDF693E0939922F31F96A",
+            "terminal_log": {
+              "path": "verification/stage3c_closeout/05_final_baseline_guards.txt",
+              "sha256": "C878DAD25CD031E736E28FC2EBF236DE2CC49729E9BD8A8455D8D6FD97FC31DC"
+            },
+            "timestamp": "2026-11-25T21:12:42.645156+08:00",
+            "command": [
+              "D:\\Anaconda3\\python.exe",
+              "-m",
+              "pytest",
+              "-p",
+              "no:cacheprovider",
+              "-o",
+              "addopts=",
+              "-q",
+              "-ra",
+              "--junitxml=C:\\Users\\86186\\Documents\\Codex\\2026-11-23\\hydrochem-datalab-python-python-hydrochem-datalab\\work\\audit_project\\stage3c_acceptance_closeout_verification_2026-11-25\\05_final_baseline_guards.xml",
+              "tests/test_baseline_frozen.py",
+              "tests/test_baseline_stage2a_frozen.py",
+              "tests/test_baseline_stage2b1.py",
+              "tests/test_baseline_stage2b2.py",
+              "tests/test_baseline_stage3a.py",
+              "tests/test_baseline_stage3b.py",
+              "tests/test_baseline_stage3c.py",
+              "tests/test_unregistered_files.py"
+            ],
+            "rerun_during_closeout": true
+          }
+        },
+        "history_preserved": true,
+        "production_and_test_hashes_unchanged": true
+      },
+      "files_changed": [
+        "BASELINE_STAGE3C.json",
+        "PROJECT_CONTEXT.md"
+      ],
+      "files_added": [
+        "STAGE3C_ACCEPTANCE_REVIEW_2026-11-25.md",
+        "STAGE3C_CLOSEOUT_VERIFICATION_2026-11-25.json"
+      ],
+      "acceptance_document_sha256": "19F953BF4E1FB28DFC72060F7715FEB8BE54849F666BE15C31F7D2C37233AB1A",
+      "project_context_sha256": "DDAD7AAFC07EE7EBF1494DCDA7897BAD6E7FCDEAA6949150CAF87163870DCCC9"
+    }
+  ],
+  "incremental_validation": {
+    "python": "3.14.6 | packaged by Anaconda, Inc. | (main, Jul  9 2026, 14:29:05) [MSC v.1942 64 bit (AMD64)]",
+    "pytest": "9.0.3",
+    "pandas": "3.0.3",
+    "numpy": "2.4.6",
+    "openpyxl": "3.1.5",
+    "sqlite": "3.53.2",
+    "xlrd_default": null,
+    "xlwt_default": null,
+    "xlrd_offline": "2.0.2",
+    "xlwt_offline": "1.3.0",
+    "stage3c_modules": {
+      "passed": 84,
+      "failed": 0,
+      "skipped": 0
+    },
+    "stage3c_with_guards": {
+      "passed": 91,
+      "failed": 0,
+      "skipped": 0
+    },
+    "full_default": {
+      "passed": 742,
+      "failed": 0,
+      "skipped": 2
+    },
+    "full_offline": {
+      "passed": 744,
+      "failed": 0,
+      "skipped": 0
+    },
+    "raw_excel_sha256_before": "F5241B28D338D7F765694097D761903CC5ACB24662F213116DF0F382A5D8E30E",
+    "raw_excel_sha256_after": "F5241B28D338D7F765694097D761903CC5ACB24662F213116DF0F382A5D8E30E",
+    "stage1_to_stage3b_baseline_guards": "passed",
+    "unregistered_production_files": 0,
+    "performance": {
+      "initial_1000_events_seconds": 12.321775,
+      "verify_1000_seconds": 0.3091996,
+      "query_10000_with_full_integrity_check_seconds": 2.968872,
+      "query_matches": 100,
+      "verify_10000_seconds": 3.1421005,
+      "export_10000_seconds": 6.9724565,
+      "event_count": 10000
+    },
+    "failed_benchmark_attempt": "Existing performance_runtime database was reused and already contained events; benchmark assertion failed before clean rerun. Clean isolated temporary database run then completed successfully; historical database was preserved.",
+    "stage1_stage3b_regression": {
+      "passed": 654,
+      "failed": 0,
+      "skipped": 2
+    }
+  },
+  "historical_test_results": {
+    "batch_A_model": {
+      "passed": 30,
+      "failed": 0,
+      "skipped": 0
+    },
+    "batch_A_store_hash": {
+      "passed": 14,
+      "failed": 0,
+      "skipped": 0
+    },
+    "batch_A_checkpoint": {
+      "passed": 15,
+      "failed": 0,
+      "skipped": 0
+    },
+    "batch_B_adapter": {
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    },
+    "batch_B_historical_focused": {
+      "passed": 236,
+      "failed": 0,
+      "skipped": 0
+    },
+    "combined_new_modules": {
+      "passed": 76,
+      "failed": 0,
+      "skipped": 0
+    },
+    "final_ordered_runs": {
+      "final_01_model": {
+        "passed": 30,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "elapsed_seconds": 1.6235785000001215
+      },
+      "final_02_store": {
+        "passed": 16,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "elapsed_seconds": 4.786400199999889
+      },
+      "final_03_checkpoint": {
+        "passed": 19,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "elapsed_seconds": 4.382079900000008
+      },
+      "final_04_exceptions": {
+        "passed": 5,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "elapsed_seconds": 3.9648515000001225
+      },
+      "final_05_integration": {
+        "passed": 11,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "elapsed_seconds": 6.158734299999878
+      },
+      "final_06_baseline": {
+        "passed": 7,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "elapsed_seconds": 2.0771563000000697
+      },
+      "final_07_stage3ab": {
+        "passed": 116,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "elapsed_seconds": 4.60358569999994
+      },
+      "final_08_history": {
+        "passed": 654,
+        "failed": 0,
+        "skipped": 2,
+        "error": 0,
+        "elapsed_seconds": 12.995461100000057
+      },
+      "final_09_full_default": {
+        "passed": 734,
+        "failed": 0,
+        "skipped": 2,
+        "error": 0,
+        "elapsed_seconds": 20.28985939999984
+      },
+      "final_10_full_offline": {
+        "passed": 736,
+        "failed": 0,
+        "skipped": 0,
+        "error": 0,
+        "elapsed_seconds": 23.052468599999884
+      }
+    }
+  },
+  "test_results_note": "test_results contains current P1-fixed implementation outcomes with actual JUnit/terminal evidence. Previous 742/744 main results are preserved verbatim in test_results_history; incremental_validation and historical_test_results remain historical. Closeout reruns update only current main entries.",
+  "sample_isolation_validation": {
+    "date": "2026-11-25",
+    "status": "implementation_complete_pending_review",
+    "tests": {
+      "01_sample_isolation": {
+        "passed": 18,
+        "failed": 1,
+        "errors": 0,
+        "skipped": 0,
+        "elapsed_seconds": 4.943,
+        "evidence": "01_sample_isolation.xml"
+      },
+      "02_sample_isolation": {
+        "passed": 19,
+        "failed": 1,
+        "errors": 0,
+        "skipped": 0,
+        "elapsed_seconds": 6.939,
+        "evidence": "02_sample_isolation.xml"
+      },
+      "03_sample_isolation": {
+        "passed": 20,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "elapsed_seconds": 5.59,
+        "evidence": "03_sample_isolation.xml"
+      },
+      "04_original_adapter_integration": {
+        "passed": 19,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "elapsed_seconds": 6.23,
+        "evidence": "04_original_adapter_integration.xml"
+      },
+      "05_stage3c_modules": {
+        "passed": 104,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "elapsed_seconds": 14.864,
+        "evidence": "05_stage3c_modules.xml"
+      },
+      "06_stage3c_guards": {
+        "passed": 7,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "elapsed_seconds": 0.496,
+        "evidence": "06_stage3c_guards.xml"
+      },
+      "07_stage3ab_regression": {
+        "passed": 116,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "elapsed_seconds": 3.367,
+        "evidence": "07_stage3ab_regression.xml"
+      },
+      "08_historical_regression": {
+        "passed": 654,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 2,
+        "elapsed_seconds": 10.916,
+        "evidence": "08_historical_regression.xml"
+      },
+      "09_full_default": {
+        "passed": 762,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 2,
+        "elapsed_seconds": 24.599,
+        "evidence": "09_full_default.xml"
+      },
+      "10_full_offline": {
+        "passed": 764,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "elapsed_seconds": 25.055,
+        "evidence": "10_full_offline.xml"
+      },
+      "11_final_frozen_and_registration_guards": {
+        "passed": 38,
+        "failed": 0,
+        "errors": 0,
+        "skipped": 0,
+        "elapsed_seconds": 1.037,
+        "evidence": "11_final_frozen_and_registration_guards.xml"
+      }
+    },
+    "environment": {
+      "python": "3.14.6 | packaged by Anaconda, Inc. | (main, Jul  9 2026, 14:29:05) [MSC v.1942 64 bit (AMD64)]",
+      "sqlite": "3.53.2",
+      "pytest": "9.0.3",
+      "pandas": "3.0.3",
+      "numpy": "2.4.6",
+      "openpyxl": "3.1.5",
+      "xlrd_default": null,
+      "xlwt_default": null,
+      "xlrd_offline": "2.0.2",
+      "xlwt_offline": "1.3.0"
+    },
+    "report": "STAGE3C_P1_SAMPLE_ISOLATION_VERIFICATION_2026-11-25.json",
+    "scope": "Event-local samples only; no schema migration or historical event rewrite",
+    "initial_failed_attempts": "01:18 passed/1 failed (one-ion layout fixture); 02:19 passed/1 failed (wrong expected missing-file exception); 03:20 passed/0 failed. Fixtures corrected without weakening assertions."
+  },
+  "test_results_history": [
+    {
+      "preserved_on": "2026-11-25",
+      "baseline_version_before_closeout": "1.0.2",
+      "source_baseline_sha256": "0346DA920F30AEAA4C7DE5247325EC9B7DC8E5D0241F366F3FD898C1701E8816",
+      "record_kind": "verbatim_previous_main_test_results",
+      "original_results_version": "1.0.1 incremental validation; retained as main results in v1.0.2",
+      "test_results": {
+        "incremental_focused": {
+          "passed": 91,
+          "failed": 0,
+          "skipped": 0,
+          "status": "passed",
+          "scope": "Stage 3C modules plus Stage 3C baseline and unregistered-file guards"
+        },
+        "stage3c_prior_suite": {
+          "passed": 84,
+          "failed": 0,
+          "skipped": 0,
+          "status": "passed",
+          "scope": "all four Stage 3C audit test modules"
+        },
+        "stage1_stage3b_regression": {
+          "passed": 654,
+          "failed": 0,
+          "skipped": 2,
+          "status": "passed",
+          "scope": "full suite excluding four Stage 3C audit test modules and Stage 3C baseline guard"
+        },
+        "full_default": {
+          "passed": 742,
+          "failed": 0,
+          "skipped": 2,
+          "status": "passed",
+          "elapsed_seconds": 20.94
+        },
+        "full_offline": {
+          "passed": 744,
+          "failed": 0,
+          "skipped": 0,
+          "status": "passed",
+          "elapsed_seconds": 21.59
+        }
+      },
+      "test_results_note": "test_results, incremental_validation and historical_test_results retain prior v1.0.1/initial results. Current v1.0.2 results are sample_isolation_validation; all were rerun this round."
+    }
+  ],
+  "acceptance_review": {
+    "status": "implementation_complete_pending_review",
+    "document": "STAGE3C_ACCEPTANCE_REVIEW_2026-11-25.md",
+    "verification_report": "STAGE3C_CLOSEOUT_VERIFICATION_2026-11-25.json",
+    "formal_acceptance_granted": false,
+    "automatic_instrumentation_of_all_business_calls": false,
+    "stage4_orchestration_implemented": false,
+    "scope": [
+      "SQLite audit storage",
+      "transactions and concurrent append",
+      "event hash chain and integrity validation",
+      "checkpoint",
+      "full JSONL export and verification",
+      "project/batch/sample/object associations",
+      "explicit AuditAdapter operation recording",
+      "current-operation sample isolation",
+      "BDL summary/detail batch auditing",
+      "explicit manual confirmation auditing wrappers"
+    ],
+    "semantic_conventions": {
+      "bdl_summary_detail": "Sample queries may return both current-batch BDL summary and matching detail events; each detail links only its own participants.",
+      "pairing_started": "Actual event type data_pairing_started uses only explicitly supplied current-call sample_ids; omitted samples may be empty. Completion records available actual report participants and explicit current-call scope.",
+      "clean_and_confirmation": "clean() does not write DetectionReport; confirmations require explicit adapter wrappers/observation. Direct legacy calls are not guaranteed to be audited."
+    }
+  },
+  "formal_acceptance_record": {
+    "status": "accepted_and_frozen",
+    "accepted_date": "2026-11-25",
+    "approval_source": "用户《Stage 3C 正式验收与冻结指令》明确批准验收通过；本轮仅登记正式验收，不启动后续阶段。",
+    "baseline_version": "1.0.3",
+    "previous_baseline_sha256": "64486E2A28E506B7689E996F44ED9EB71E58088B59A42B3A292D68B541B9984D",
+    "acceptance_document": "STAGE3C_ACCEPTANCE_REVIEW_2026-11-25.md",
+    "acceptance_document_sha256": "19F953BF4E1FB28DFC72060F7715FEB8BE54849F666BE15C31F7D2C37233AB1A",
+    "scope_authority": "验收范围、限制及语义约定严格以对应验收文档为准；以下 scope 为该文档范围摘要。",
+    "scope": [
+      "SQLite 审计存储及追加写入",
+      "事务、并发追加及运行结束约束",
+      "事件哈希链、规范化 payload 与检索索引的一致性及完整性验证",
+      "checkpoint 创建、读取、链尾对比、过期/截断检测及失败报告",
+      "JSONL 完整导出、独立验证及明确标记的筛选摘录",
+      "项目、批次、样品和业务对象关联",
+      "显式 AuditAdapter 操作记录及其失败语义",
+      "当前操作级样品隔离",
+      "BDL summary/detail 分批审计、父子关联及原子事件组写入",
+      "人工确认操作的显式审计包装及真实外部确认结果的显式记录"
+    ],
+    "excluded_scope": [
+      "未经过 AuditAdapter 的直接业务调用自动审计",
+      "未来 UI、脚本及其他业务入口的自动覆盖",
+      "Stage 4 编排层统一接入审计适配器的实现"
+    ],
+    "stage4_orchestration_responsibility": "未来 Stage 4 负责将业务操作统一接入审计适配器并处理审计异常；本次未实现或启动该职责。",
+    "status_field_note": "当前正式验收状态以 formal_acceptance_record.status 为准。原 acceptance_status、acceptance_review 及历史状态和测试记录保留为各轮次实现/复核记录，不覆盖或删除。",
+    "stage3_overall_status": "in_progress",
+    "stage4_status": "not_started",
+    "stage5_status": "not_started",
+    "accepted_test_results_reference": "test_results；实际日志与历史记录保持原样，本次登记不将既有测试结果冒充本轮重跑结果。",
+    "registered_production_and_test_files_modified": false,
+    "upstream_frozen_files_modified": false,
+    "historical_test_records_overwritten": false,
+    "existing_sqlite_history_modified": false
+  }
+}

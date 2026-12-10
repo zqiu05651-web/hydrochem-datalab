@@ -1,0 +1,1 @@
+{"description":"基于 WQChartPy 的期刊级水化学图件导出（Piper / Gibbs / Durov / Schoeller / Stiff），PDF + SVG + 300 dpi PNG。独立 .venv 运行，不进入主程序锁定依赖。","display_name":"学术图件（论文用）","entry":"charts.py","name":"academic_charts","requires":"Python 3.10+；先运行 setup.bat 在本目录内建立独立 .venv 并安装 requirements.txt","version":"1.0.0"}

@@ -1,0 +1,40 @@
+{
+  "baseline_name": "stage2a-frozen-preprocessing",
+  "baseline_version": "1.1.0",
+  "created_date": "2026-11-24",
+  "original_stage2a_zip_sha256": "E22124157E038ED79299B3BCAB3072160839AE4422782BBA96F128018DE70085",
+  "protected_files": [
+    "io_excel.py",
+    "layout_detect.py",
+    "column_mapper.py",
+    "trace.py",
+    "core/consistency.py",
+    "detection_report.py"
+  ],
+  "sha256": {
+    "io_excel.py": "5D8C14502E48769CF978FACF4CC16740305CC397AD7BE0EE3C8E9354834023A3",
+    "layout_detect.py": "4F61DF99CDE5D2B4D9AB2944A870234A7FF3458D99C318DBB231F42FF337EDD9",
+    "column_mapper.py": "1922EE41B1614267AA0F43B2BD6FEB3DC879A7FF88242E486A51AC41099DDA5C",
+    "trace.py": "7C39E41329680BEA353B7784884CC91FA0B68CAB657DD01BAA3F65CDB2561A52",
+    "core/consistency.py": "3DF18F91EDDCE4896FF7C97B7CA41BEDDFE9A460996B632F8EE631DCDCAF38F1",
+    "detection_report.py": "916D4091E2F21B766D983A3038F4866699EA87B25374497A20CE47656D345E97"
+  },
+  "allowed_changes": [
+    {
+      "file": "core/consistency.py",
+      "reason": "阶段2b门禁加固：trace_table / detection_report必填、追溯覆盖校验与重复闭环。",
+      "sha256_before": "5A0A4E31B0BCD766FDE85C33993472A9E1AAA5117C21B845E0D1D46755F80747",
+      "sha256_after": "3DF18F91EDDCE4896FF7C97B7CA41BEDDFE9A460996B632F8EE631DCDCAF38F1"
+    },
+    {
+      "file": "detection_report.py",
+      "sha256_before": "4A5007DA8B7501DB3B5BB7CA4C5CE913C0182114C7F480462C1E00D6E3A7AC76",
+      "sha256_after": "916D4091E2F21B766D983A3038F4866699EA87B25374497A20CE47656D345E97",
+      "reason": "重复事件需按来源区分，引入event_id",
+      "approved_date": "2026-11-24"
+    }
+  ],
+  "stage1_baseline": "BASELINE_STAGE1.json",
+  "policy": "阶段2a保护文件均按 SHA256 冻结。仅 allowed_changes 中明确记录且获批的文件可改；其他哈希不一致必须停止，禁止自动更新基线。",
+  "verified_by": "阶段2b-1专项修复（2026-11-24）：core/consistency.py 为已登记的门禁加固；detection_report.py 按2026-11-24批准的 event_id 来源区分变更登记并纳入保护。其余阶段2a文件哈希与原冻结值一致。"
+}

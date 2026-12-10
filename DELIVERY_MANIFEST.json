@@ -1,0 +1,1039 @@
+{
+ "backend_identity": "01a5c8c536f89babbade4f2f30e7b48ee9e705b3ac5e3aa4cccf6a14df3a546f",
+ "calculation_identity": "aa8a8042c9c8b093af8f80beb1cb08319720d1ed3b09cffa41cc12ef5945f22e",
+ "created_at_local": "2026-12-08",
+ "export_extension_identity": "d032d16eee57c3579c7ce7fa1b84e7aa5483ef4ee27d7ea74340e94cc1797243",
+ "files": {
+  "DELIVERY_ACCEPTANCE.md": {
+   "bytes": 2825,
+   "sha256": "a3ef43accb1356200aff84c9cf04018299eab8218ed30cb885ad0384f1abaa34"
+  },
+  "KNOWN_LIMITS.md": {
+   "bytes": 994,
+   "sha256": "73567b9d378c52b46a46db3308cd1e049cfa0f65103841d7065bc6d8e602700e"
+  },
+  "README.md": {
+   "bytes": 1718,
+   "sha256": "cf07bca3e6e6104ed9f408b831ca6da4ff5208bba727ddb29c7f821c21e7bba6"
+  },
+  "app/BATCH4_README.md": {
+   "bytes": 2899,
+   "sha256": "9283fdd9b9cb5f46f6ec413f6458930c205dedc248f6866fb951595575e98bcc"
+  },
+  "app/BATCH5_EXTENSION_REGISTRY.json": {
+   "bytes": 1624,
+   "sha256": "a79d936239e6876dc957f4e929f2e893f19d7241397c0811d2e3313e06552796"
+  },
+  "app/BATCH5_README.md": {
+   "bytes": 6046,
+   "sha256": "dd6e5f56566a04efb30aa3bff13051915bf7d6e6c4545a9bc2d048b1fd934f5d"
+  },
+  "app/QC_EXTENSION_REGISTRY.json": {
+   "bytes": 2468,
+   "sha256": "823a5a25aa6b1e7b256f9f9b7dbf3a4e4cbf93c7381258b654994722f273b4ce"
+  },
+  "app/hydrochem_datalab/BASELINE_STAGE1.json": {
+   "bytes": 762,
+   "sha256": "93d9981b2136cc95ff8cb5a47697906494845aa9a823a8ea437e80636810cde6"
+  },
+  "app/hydrochem_datalab/BASELINE_STAGE2A.json": {
+   "bytes": 2139,
+   "sha256": "b12ae47fa73f446abcfdfdb6dbb57af1e8302fa93c294480455c418b4b73f9e9"
+  },
+  "app/hydrochem_datalab/BASELINE_STAGE2B1.json": {
+   "bytes": 5323,
+   "sha256": "71b0a33f0f94c178c2a87c4e31d3ee4bd079dacd84e9aca4d88dcc05607f9856"
+  },
+  "app/hydrochem_datalab/BASELINE_STAGE2B2.json": {
+   "bytes": 4299,
+   "sha256": "13cbc8072d085ebe348810c98739a3b164f51bb489550391a7f7f30bb0f0b1da"
+  },
+  "app/hydrochem_datalab/BASELINE_STAGE3A.json": {
+   "bytes": 15271,
+   "sha256": "74b1f690b227d96ef1fa9bebcdb1b67a915e7b7669890f9e4acd98ca005d007b"
+  },
+  "app/hydrochem_datalab/BASELINE_STAGE3B.json": {
+   "bytes": 8988,
+   "sha256": "5b1efee155a0a1721d1b76811ceedc784c93913086487db52e80dc9634635311"
+  },
+  "app/hydrochem_datalab/BASELINE_STAGE3C.json": {
+   "bytes": 44469,
+   "sha256": "fc3ddcee6a99d32dedf8ad7cf15c6ac2132e27d0b0722ac0843d233505b44af2"
+  },
+  "app/hydrochem_datalab/BASELINE_STAGE4.json": {
+   "bytes": 34055,
+   "sha256": "dec00b4c77d080b3c9b3ee974b24854a7ab31f7ead14881fadccc1e4d320d4ce"
+  },
+  "app/hydrochem_datalab/BASELINE_STAGE4_BATCH2.json": {
+   "bytes": 22645,
+   "sha256": "462d8663dfb39bb5d06a11979752283e1ed880b282f274e79c820204ccce4103"
+  },
+  "app/hydrochem_datalab/BASELINE_STAGE4_BATCH3.json": {
+   "bytes": 19829,
+   "sha256": "ef408272bd5870774e40ba4eb0798d3d3204732862b4dc1ea1e889f6bddbbcf3"
+  },
+  "app/hydrochem_datalab/BASELINE_STAGE4_BULK_UI.json": {
+   "bytes": 19948,
+   "sha256": "c18c50ac21a9993b700dcd97b9007695188cb213516d05a6b8e688c239787ff9"
+  },
+  "app/hydrochem_datalab/BASELINE_STAGE4_GUIDED_UI.json": {
+   "bytes": 20423,
+   "sha256": "3b2ae479cfca84209057ea9e0205e9da4ee9273eaa8e2d1c8fbb77cca66d9a74"
+  },
+  "app/hydrochem_datalab/NEW_CHAT_HANDOFF_2026-11-24.md": {
+   "bytes": 15359,
+   "sha256": "159d0a2bfe3a16b9e1f69f0104cd11b79a2775b5c7cafb711741f6b88a436d8f"
+  },
+  "app/hydrochem_datalab/PROJECT_CONTEXT.md": {
+   "bytes": 22737,
+   "sha256": "def6bdd55cfdb1794d1934ae0c8c2d1d12254131ea587c176159cf1d1deb2d22"
+  },
+  "app/hydrochem_datalab/STAGE3A_ACCEPTANCE_2026-11-25.md": {
+   "bytes": 5579,
+   "sha256": "cfb9d6089f9618b67acec2e8646a820fd94029143e691115cf25ec8949f4d24e"
+  },
+  "app/hydrochem_datalab/STAGE3B_ACCEPTANCE_2026-11-25.md": {
+   "bytes": 2981,
+   "sha256": "1ffdc24623c9257ee79051ef95d0a795bdeef680e688f0565391a5caf4638f6d"
+  },
+  "app/hydrochem_datalab/STAGE3B_DESIGN_2026-11-25.md": {
+   "bytes": 6594,
+   "sha256": "3f406ca4877b62663ed9cf38548426cb4cc0457f3d73d9905aa9ca7b7e3cddd4"
+  },
+  "app/hydrochem_datalab/STAGE3B_IMPLEMENTATION_2026-11-25.md": {
+   "bytes": 6368,
+   "sha256": "5859ae946d2fb526b83b71eac1cbd4b54f127382ad74dbacd3a7e9f806235232"
+  },
+  "app/hydrochem_datalab/STAGE3C_ACCEPTANCE_REVIEW_2026-11-25.md": {
+   "bytes": 6782,
+   "sha256": "19f953bf4e1fb28dfc72060f7715feb8be54849f666be15c31f7d2c37233ab1a"
+  },
+  "app/hydrochem_datalab/STAGE3C_CLOSEOUT_VERIFICATION_2026-11-25.json": {
+   "bytes": 40983,
+   "sha256": "4b90e309bbe2a8925c42255f3dbe7b396cfaa77cdeee0aab1607f558eb7b4406"
+  },
+  "app/hydrochem_datalab/STAGE3C_DESIGN_2026-11-25.md": {
+   "bytes": 40336,
+   "sha256": "5a50c60ae4678a285964653573e3503b3f0e9cc11b449c5d654baa252d5628de"
+  },
+  "app/hydrochem_datalab/STAGE3C_IMPLEMENTATION_2026-11-25.md": {
+   "bytes": 15513,
+   "sha256": "7967ffcb67d185a40642dde07a0f059c2d7398d7179c46cc93990bf78de9df56"
+  },
+  "app/hydrochem_datalab/STAGE3C_INCREMENTAL_VERIFICATION_2026-11-25.json": {
+   "bytes": 7733,
+   "sha256": "f8ec212b6cff47441ca9fdedcdc0f1399cc4449ad49fb001fffd593b78a6d75e"
+  },
+  "app/hydrochem_datalab/STAGE3C_P1_SAMPLE_ISOLATION_REPAIR_2026-11-25.md": {
+   "bytes": 9229,
+   "sha256": "7789935907a4f916e455a88ae1704ac60c9f66ea27140630c973bac626771d5e"
+  },
+  "app/hydrochem_datalab/STAGE3C_P1_SAMPLE_ISOLATION_VERIFICATION_2026-11-25.json": {
+   "bytes": 58149,
+   "sha256": "29e2b9a649e89095ac503712735ab496d153b735c9a831f56e962a9dc3411355"
+  },
+  "app/hydrochem_datalab/STAGE3C_VERIFICATION_2026-11-25.json": {
+   "bytes": 34835,
+   "sha256": "838b068245b823ee5adf064f2e8b0d60cb581e8cada312945e513463a0f06286"
+  },
+  "app/hydrochem_datalab/STAGE4_BATCH1_IMPLEMENTATION_REPORT.md": {
+   "bytes": 5758,
+   "sha256": "3734c345badbb71dd480cb218a87c0a853c7a4f0b687d9be5e28d61cf4abf1db"
+  },
+  "app/hydrochem_datalab/STAGE4_BATCH1_OFFLINE_XLS_VERIFICATION.md": {
+   "bytes": 1851,
+   "sha256": "e1e9a3c95087cb545e0e65efc18bb44aeb1d67a8a7796ece7a3784472fab79f2"
+  },
+  "app/hydrochem_datalab/STAGE4_BATCH1_WINDOWS_ACCEPTANCE_CHECKLIST.md": {
+   "bytes": 4358,
+   "sha256": "9918878a2ffc105a054be17707efb4c5d8931dc49f96de07a6dd2f5683bc2ca8"
+  },
+  "app/hydrochem_datalab/STAGE4_DECISIONS.md": {
+   "bytes": 7674,
+   "sha256": "47e00e77ffa19e9d911cbdaa92950d0286f4daf67219eb7a324cc4ecfb068763"
+  },
+  "app/hydrochem_datalab/STAGE4_DESIGN.md": {
+   "bytes": 18975,
+   "sha256": "48f887bd70bb597bd66f63d8c57cd9e4e7a4134a8b47dce68688f2cf3f3d815a"
+  },
+  "app/hydrochem_datalab/STAGE4_IMPLEMENTATION_PLAN.md": {
+   "bytes": 13975,
+   "sha256": "beb37ef50c52d24fef0786344417060cf18a022969ea05c5982a7c9e1ae4043d"
+  },
+  "app/hydrochem_datalab/STAGE4_MODULE_INVENTORY.md": {
+   "bytes": 23737,
+   "sha256": "71cfeeec3a80f574b8481c5929eb9d81e6c63b3ba351c621e348bb9a7e952896"
+  },
+  "app/hydrochem_datalab/STAGE4_REAL_HEADER_REVIEW_2026-11-26.md": {
+   "bytes": 2141,
+   "sha256": "f2b2232c1af610709b70dd9a4331df1e07d8c1efd73d94ec1c3447ef42a19a85"
+  },
+  "app/hydrochem_datalab/STAGE4_TEST_PLAN.md": {
+   "bytes": 14587,
+   "sha256": "d18cd6badf2d81ef2fd348c63e10b1411eac78c0ed66c1321c4b8fc99a8111be"
+  },
+  "app/hydrochem_datalab/STAGE4_WORKFLOW_SPEC.md": {
+   "bytes": 16736,
+   "sha256": "4597ee22c6c1f188ff9bc5cd571b05550732c6f639b79b94e64d6a6b5aa66ac0"
+  },
+  "app/hydrochem_datalab/app.py": {
+   "bytes": 18542,
+   "sha256": "a856b350909b3e2e5d3224bce9b1d1eab0cd6e76c3a2a397586c290348c96acd"
+  },
+  "app/hydrochem_datalab/app_stage4_batch2.py": {
+   "bytes": 810,
+   "sha256": "3b83869299246e7b9f3b4c4ea3ac8ce2a6de10043268438ffa2d979b3d2d475c"
+  },
+  "app/hydrochem_datalab/app_stage4_batch3.py": {
+   "bytes": 724,
+   "sha256": "50c984865fa52f41079028c666624d6f56c7b639a10e4db32e96b734bb7bbc11"
+  },
+  "app/hydrochem_datalab/app_stage4_batch3_bulk.py": {
+   "bytes": 6778,
+   "sha256": "822c7f6babcd944e1e7deea684d42cf9af2694c3b7587f5c2fe75ecb6d4309b4"
+  },
+  "app/hydrochem_datalab/app_stage4_batch3_guided.py": {
+   "bytes": 6714,
+   "sha256": "2f038f2cf14960d67eeeb32664d8116e6a45c5225fae72c45ea076893a540b38"
+  },
+  "app/hydrochem_datalab/application/__init__.py": {
+   "bytes": 227,
+   "sha256": "fd58b5294ac69f951965b8e162da24d5d5fdea56f5c44d2b180c11cab590b6aa"
+  },
+  "app/hydrochem_datalab/application/audit_facade.py": {
+   "bytes": 1659,
+   "sha256": "b5813b46c308bb446b2d72483cb0c65cd13a120b6f52fc31bc27f8b65cc1b1a2"
+  },
+  "app/hydrochem_datalab/application/bulk_preparation.py": {
+   "bytes": 9080,
+   "sha256": "5820057645b69aee8c14d423f470790887e979714985a6096a32987e97d3d356"
+  },
+  "app/hydrochem_datalab/application/calculation_codecs.py": {
+   "bytes": 3309,
+   "sha256": "c7c742ed4e769ec848a35e33993d7e3bc47a2e7b12187d13b5e72e768a253f18"
+  },
+  "app/hydrochem_datalab/application/calculation_inputs.py": {
+   "bytes": 5217,
+   "sha256": "2c0a4cd2dd41f244dffc43cd862d36612012d44b0524b55f855170b2c2990388"
+  },
+  "app/hydrochem_datalab/application/calculation_models.py": {
+   "bytes": 794,
+   "sha256": "1f5c59ecf2eb420a7c012e00a796990748803c000c30354881128e8217723e68"
+  },
+  "app/hydrochem_datalab/application/calculation_reference_view.py": {
+   "bytes": 11552,
+   "sha256": "dafa584871584cdce4e8b38891c304aaf4cb639654608299429a192cf013edc9"
+  },
+  "app/hydrochem_datalab/application/calculation_service.py": {
+   "bytes": 27352,
+   "sha256": "869c7fb3caa1791c67d965e5b17e087cf78023382cba95277944887bd63c292e"
+  },
+  "app/hydrochem_datalab/application/calculation_workflow.py": {
+   "bytes": 6465,
+   "sha256": "a31ceb67ade1ea7c853577186ddfc6f8622eee03c269be8533b58ddf7defd874"
+  },
+  "app/hydrochem_datalab/application/cleaning_policy.py": {
+   "bytes": 11484,
+   "sha256": "cbbb8fa4a3c1528589c5b7be22342bc5922f2c8ae58e37827cd6b3af7a3fd8e7"
+  },
+  "app/hydrochem_datalab/application/confirmation_policy.py": {
+   "bytes": 2761,
+   "sha256": "cf18e96cba684298ef1d6d0cdd3325218ceb16307b1e210df621f565cd1a3ecf"
+  },
+  "app/hydrochem_datalab/application/errors.py": {
+   "bytes": 752,
+   "sha256": "cfd3d127518a9462942e3306695ef3f671e2472769c962582e332125c9f256c9"
+  },
+  "app/hydrochem_datalab/application/importing.py": {
+   "bytes": 16888,
+   "sha256": "3671fe96592e19e509a0937ddbd8c0371296e66863bed72947c9531565c8448d"
+  },
+  "app/hydrochem_datalab/application/locking.py": {
+   "bytes": 1432,
+   "sha256": "3db30be5c79d9198565fbc3069bb4e364e9c23af48485ad4794b49b7a329001f"
+  },
+  "app/hydrochem_datalab/application/models.py": {
+   "bytes": 684,
+   "sha256": "b115a5853b11e653a8533156317aca6c3b6ec5ab7b2a74ab7969f64e984e6545"
+  },
+  "app/hydrochem_datalab/application/preparation_codecs.py": {
+   "bytes": 4656,
+   "sha256": "3a18c80d5af47d2e76b5fee67c2fbb23caf3d6e4da1d910a6f875ace0e2c1269"
+  },
+  "app/hydrochem_datalab/application/preparation_models.py": {
+   "bytes": 1240,
+   "sha256": "10d6f46db313368a54e84ec097bb9cc74e5d26d2f6a1dfd051a06604ce6ca6e4"
+  },
+  "app/hydrochem_datalab/application/preparation_service.py": {
+   "bytes": 55276,
+   "sha256": "661a4db31cc2383a09ffca944352908d4c5ef937ebb9df5e4f8aaff4aeaf7069"
+  },
+  "app/hydrochem_datalab/application/preparation_workflow.py": {
+   "bytes": 7876,
+   "sha256": "fbdc54ae1f8f7596d52e56272fdde7c0c0847d5f00e71367dbac38c75e78363d"
+  },
+  "app/hydrochem_datalab/application/repository.py": {
+   "bytes": 14222,
+   "sha256": "d154669ec4ce3beb7310340b8a378103772bbbe82fd434ccbf4152118776d89c"
+  },
+  "app/hydrochem_datalab/application/repository_batch2.py": {
+   "bytes": 7758,
+   "sha256": "4befd7cfe5a8d69fea18a67b1bdccc5a2be4481bf3914727d744f8b1fd83038c"
+  },
+  "app/hydrochem_datalab/application/repository_calculation.py": {
+   "bytes": 16859,
+   "sha256": "695b8aa28aa33964a7b59e13a214ae58547a68ce061de79467973c40da29624f"
+  },
+  "app/hydrochem_datalab/application/service.py": {
+   "bytes": 16266,
+   "sha256": "dd57a273dbe427efd4f928645d4732a97e416873fa2cf3fdac02b259a6cd5767"
+  },
+  "app/hydrochem_datalab/application/storage.py": {
+   "bytes": 3940,
+   "sha256": "371c9c86b177c09bb7642f91544e6081d3a26618c05319ebcf88bb9d9f65e263"
+  },
+  "app/hydrochem_datalab/audit_trail/__init__.py": {
+   "bytes": 567,
+   "sha256": "e392a707e2b10d02a87ee6f360bde52c5fed29c97994178bf42102be1324f91c"
+  },
+  "app/hydrochem_datalab/audit_trail/adapter.py": {
+   "bytes": 23103,
+   "sha256": "9d3da6a828062bd65a54a6fa4a6b5c2856b3c546e3832efe8add744f65acecb6"
+  },
+  "app/hydrochem_datalab/audit_trail/model.py": {
+   "bytes": 11058,
+   "sha256": "9e4544777454d77c2f0a5d138f55f219166c6b173573256b35c6eb85798719dd"
+  },
+  "app/hydrochem_datalab/audit_trail/store.py": {
+   "bytes": 29893,
+   "sha256": "cc09e2b2bf9fb36604e01a53b278e4f12890ef0bdee452c25c8a53816003c96c"
+  },
+  "app/hydrochem_datalab/column_mapper.py": {
+   "bytes": 20225,
+   "sha256": "1922ee41b1614267aa0f43b2bd6feb3dc879a7ff88242e486a51ac41099dda5c"
+  },
+  "app/hydrochem_datalab/core/__init__.py": {
+   "bytes": 400,
+   "sha256": "59c4a277e45fc756ffaf1374198feed9f9de2fa204cf88bfe8c2df51c1745e33"
+  },
+  "app/hydrochem_datalab/core/cbe.py": {
+   "bytes": 32980,
+   "sha256": "e7e7f68e009b7d0cbebe234fc62cb90d162575fcfd9ec37596c6afb2cd9126ce"
+  },
+  "app/hydrochem_datalab/core/cleaning.py": {
+   "bytes": 22805,
+   "sha256": "5e7a9dde5010c5eebe308c38eeda3a48362f3ccf5249da4b3221df7168304358"
+  },
+  "app/hydrochem_datalab/core/consistency.py": {
+   "bytes": 27794,
+   "sha256": "3df18f91eddce4896ff7c97b7ca41beddfe9a460996b632f8ee631dcdcaf38f1"
+  },
+  "app/hydrochem_datalab/core/constants.py": {
+   "bytes": 19870,
+   "sha256": "f1ce41a96879242e97beec198dc89a70f9a60a2a2b53c5fe69a5ddbc2b262e44"
+  },
+  "app/hydrochem_datalab/core/diagnostics.py": {
+   "bytes": 18474,
+   "sha256": "6aa958569b343f535c3daba52b6efea7e7e8ca26a0adac90a89bdb67b9cf5b05"
+  },
+  "app/hydrochem_datalab/core/duplicate_utils.py": {
+   "bytes": 8571,
+   "sha256": "9e3d08cc01c393f9b523478deeafe221235de5b16541d4326187050b9ddc2270"
+  },
+  "app/hydrochem_datalab/core/quality_control.py": {
+   "bytes": 58370,
+   "sha256": "6d83640670897200130e2af6e6a188c5f90d3156102a02c73debb681b9bea626"
+  },
+  "app/hydrochem_datalab/core/quality_control_rules.py": {
+   "bytes": 7425,
+   "sha256": "9b5db9c1b646b14b72264b86a4eef149af8f18f07b2b640aff6daf83133211a9"
+  },
+  "app/hydrochem_datalab/core/units.py": {
+   "bytes": 16632,
+   "sha256": "db979f1f96696bb379866ecb6915426cd7e0b2293583e553667aeff0be1eea30"
+  },
+  "app/hydrochem_datalab/detection_report.py": {
+   "bytes": 8287,
+   "sha256": "916d4091e2f21b766d983a3038f4866699ea87b25374497a20ce47656d345e97"
+  },
+  "app/hydrochem_datalab/docs/STAGE4_BATCH2_IMPLEMENTATION_REPORT.md": {
+   "bytes": 6540,
+   "sha256": "adaf2203668387765cac8548cad10f7e1cd883636b2f8c6e24775f9cc289e889"
+  },
+  "app/hydrochem_datalab/docs/STAGE4_BATCH2_TASK_SCOPE.md": {
+   "bytes": 2280,
+   "sha256": "699d5711f5358867b9ffbd9d9e1bbb0d6eb88f2fd1fb2048bcadc8826ca39f4e"
+  },
+  "app/hydrochem_datalab/docs/STAGE4_BATCH2_WINDOWS_ACCEPTANCE_CHECKLIST.md": {
+   "bytes": 4371,
+   "sha256": "4be5a5d4fde366065dd4a0fa78ca69bccff83d4498f5d448b685da208b7ff45a"
+  },
+  "app/hydrochem_datalab/docs/STAGE4_BATCH3_DESIGN.md": {
+   "bytes": 5800,
+   "sha256": "bbf6259fe0b5cb5f812064007a23cfe7b0c54ea65970dfcb8b4fe302074971db"
+  },
+  "app/hydrochem_datalab/docs/STAGE4_BATCH3_TASK_SCOPE.md": {
+   "bytes": 1663,
+   "sha256": "d9b20919340c119cbe4fac0edb649760f888c2c06ea95561b30ff199f9433ae8"
+  },
+  "app/hydrochem_datalab/docs/STAGE4_BATCH3_WINDOWS_ACCEPTANCE.md": {
+   "bytes": 3147,
+   "sha256": "fe7b813d697bac000a1b088b846faeb8d9b27e0a2c55010e82ce75d108e50045"
+  },
+  "app/hydrochem_datalab/docs/STAGE4_BULK_PREPARATION.md": {
+   "bytes": 3920,
+   "sha256": "9c143af2472d57fc3a1039a80acb5cf5ff4d543fff55590c19badcc983738c8c"
+  },
+  "app/hydrochem_datalab/docs/STAGE4_GUIDED_UI_ACCEPTANCE.md": {
+   "bytes": 3924,
+   "sha256": "8a73c3b60215a02caa309888cd2f4a7963138768016c4545e28f04321bc6cb82"
+  },
+  "app/hydrochem_datalab/docs/STAGE4_GUIDED_UI_DESIGN.md": {
+   "bytes": 6332,
+   "sha256": "c9cf2459bd557462a039792a9879d1ecd1b7bf61f9e5b24ce8cf1d43fff78e16"
+  },
+  "app/hydrochem_datalab/docs/STAGE4_INPUT_DECLARATION_DESIGN.md": {
+   "bytes": 48660,
+   "sha256": "05dbdf297673ea0736032f4340528f6df8a0e5896c03c60447d24452bc099786"
+  },
+  "app/hydrochem_datalab/docs/STAGE4_NEXT_PART_DESIGN.md": {
+   "bytes": 77058,
+   "sha256": "6fbf1b62c372c16e1cb23fa3f6cdbd55097857078470d53d829c72fb62d23c26"
+  },
+  "app/hydrochem_datalab/docs/STAGE4_NEXT_PART_REVIEW_HANDOFF.md": {
+   "bytes": 12856,
+   "sha256": "e5eb49a9b999f81af9eaacacdc05b4ea614ef5dd93548c415f72eba08bc062cc"
+  },
+  "app/hydrochem_datalab/docs/STAGE4_NEXT_PART_REVISION_2026-11-26.md": {
+   "bytes": 9133,
+   "sha256": "117c3688c3e2dbd6abb4747cc4a6f9b5e999c89ac168184780399338722051e8"
+  },
+  "app/hydrochem_datalab/formula_pairing.py": {
+   "bytes": 30392,
+   "sha256": "dd652b0fa9ee14c13e1a8412d11080b86e35319fc0fc58b2966103bebb6d350a"
+  },
+  "app/hydrochem_datalab/io_excel.py": {
+   "bytes": 19078,
+   "sha256": "5d8c14502e48769cf978facf4cc16740305cc397ad7be0ee3c8e9354834023a3"
+  },
+  "app/hydrochem_datalab/layout_detect.py": {
+   "bytes": 31594,
+   "sha256": "4f61df99cde5d2b4d9ab2944a870234a7ff3458d99c318dbb231f42ff337edd9"
+  },
+  "app/hydrochem_datalab/pages/2_清洗与确认.py": {
+   "bytes": 24624,
+   "sha256": "5e2828578c5dcd78d6d929841e7177d962a1c6bb5f9841ca9c8c3983efc8b8a5"
+  },
+  "app/hydrochem_datalab/pages/3_配对与CBE.py": {
+   "bytes": 17773,
+   "sha256": "7be783440a468551652a60520672ab4c46cb2d7ad5d7398dbf6aab96f1cfb360"
+  },
+  "app/hydrochem_datalab/pages/4_分步输入准备.py": {
+   "bytes": 30297,
+   "sha256": "0b34d3488deddccee0b98c8728ac50dc3ee65960dff01c0e27c2d3dfdaed7fe9"
+  },
+  "app/hydrochem_datalab/pages/5_配对与CBE_分步衔接.py": {
+   "bytes": 9983,
+   "sha256": "14f267b74987729dcb1ddd1c7297900756e54d68b00fcf5f0208101c91568d64"
+  },
+  "app/hydrochem_datalab/pages/6_批量输入准备.py": {
+   "bytes": 14666,
+   "sha256": "68b01e20e0ce443613a68d4aebb4dc23cbee36800dae9972669f6ada7a47cca2"
+  },
+  "app/hydrochem_datalab/pytest.ini": {
+   "bytes": 71,
+   "sha256": "bb280bc6c021c330f86b8f8ee37a15af125462311637739c456cb4ace929edc5"
+  },
+  "app/hydrochem_datalab/requirements-stage4-batch1.lock.txt": {
+   "bytes": 1092,
+   "sha256": "18bd580de6c1dcfebff7f3914a1588411bcd7a0b1798cb8c81f00c8eb127ffed"
+  },
+  "app/hydrochem_datalab/requirements-stage4-batch2.lock.txt": {
+   "bytes": 1092,
+   "sha256": "18bd580de6c1dcfebff7f3914a1588411bcd7a0b1798cb8c81f00c8eb127ffed"
+  },
+  "app/hydrochem_datalab/requirements-stage4-batch3.lock.txt": {
+   "bytes": 1092,
+   "sha256": "18bd580de6c1dcfebff7f3914a1588411bcd7a0b1798cb8c81f00c8eb127ffed"
+  },
+  "app/hydrochem_datalab/requirements.txt": {
+   "bytes": 597,
+   "sha256": "282a8e9f842815f6c713db3ba227c5bc996bae99bb96d6bb01c1f6ec01bb00b6"
+  },
+  "app/hydrochem_datalab/run_stage4_batch1.bat": {
+   "bytes": 509,
+   "sha256": "781164e9b03ba1ec5cad906f0cc84a318eaf994f4023fddda9a1fca38b2973c2"
+  },
+  "app/hydrochem_datalab/run_stage4_batch2.bat": {
+   "bytes": 489,
+   "sha256": "06dc9483db1a552855c392b97fc80112f5227c2853307fb52aa128f65403bd18"
+  },
+  "app/hydrochem_datalab/run_stage4_batch3.bat": {
+   "bytes": 497,
+   "sha256": "2060b429c19c32243784fc3048c46a3077ca8cf0d3ccf556e783bb69ac443ac8"
+  },
+  "app/hydrochem_datalab/run_stage4_batch3_bulk.bat": {
+   "bytes": 551,
+   "sha256": "fb3b404a3fb9c24200145cebf4172ab8180977ac8c78fae994559dc9da5ed460"
+  },
+  "app/hydrochem_datalab/run_stage4_batch3_guided.bat": {
+   "bytes": 504,
+   "sha256": "dafb50e44a98f3c8d3869c6483c9a7ed0eba06f6dccdc1ab9a1bf845072e44ae"
+  },
+  "app/hydrochem_datalab/scripts/check_phase1.py": {
+   "bytes": 4153,
+   "sha256": "450b604b74312a2de9e1dfa52a6d95b3438a2b2522c31e04fff7a832cb4df704"
+  },
+  "app/hydrochem_datalab/scripts/make_sample_xlsx.py": {
+   "bytes": 8688,
+   "sha256": "356575c5f2353047f5d8743c3478367331dcf01b98a00277b71904c6606bb5c2"
+  },
+  "app/hydrochem_datalab/tests/_excel_fixtures.py": {
+   "bytes": 5709,
+   "sha256": "4482d4bd6b132f4332dc47d3f95aef989406d6e101ddabfdbfda2ab034591909"
+  },
+  "app/hydrochem_datalab/tests/_trace_fixtures.py": {
+   "bytes": 2793,
+   "sha256": "68253f8bd535733825fc9e117e4d2ac7b251ef3d4f9e0fd7cc046c0b45d6c975"
+  },
+  "app/hydrochem_datalab/tests/conftest.py": {
+   "bytes": 845,
+   "sha256": "0f37c626def8e0ddbae2be74c39c4690752f4b129bb3af06a4f32d1e3925f3a2"
+  },
+  "app/hydrochem_datalab/tests/fixtures/sample_hydrochem.xlsx": {
+   "bytes": 11695,
+   "sha256": "f5241b28d338d7f765694097d761903cc5acb24662f213116df0f382a5d8e30e"
+  },
+  "app/hydrochem_datalab/tests/test_audit_incremental.py": {
+   "bytes": 9423,
+   "sha256": "6e79717f05a85a384db830ff8adce9920f87b1da7dae9cf2024f7d6f87f3af5f"
+  },
+  "app/hydrochem_datalab/tests/test_audit_integration.py": {
+   "bytes": 11563,
+   "sha256": "6d28790fd975ccca617cdcd06d3a0e520cffa871a7388c59a2e130ac51631c63"
+  },
+  "app/hydrochem_datalab/tests/test_audit_model.py": {
+   "bytes": 2526,
+   "sha256": "3c16133e6bc185ba2a2011731d67241bf0402c5f401d61e69108c23b1d623af0"
+  },
+  "app/hydrochem_datalab/tests/test_audit_sample_isolation.py": {
+   "bytes": 16176,
+   "sha256": "b676946cde669dd6954fd4738ca4bd9b904622e63514f127881258fd6312ae30"
+  },
+  "app/hydrochem_datalab/tests/test_audit_store.py": {
+   "bytes": 16457,
+   "sha256": "a46846f23dd1d7025547fbd6400a7d2a9e9c921eb6f835d373a16d29c06c660e"
+  },
+  "app/hydrochem_datalab/tests/test_baseline_frozen.py": {
+   "bytes": 2008,
+   "sha256": "0bdf5e9a7cf6e0e782e0b4cd3bd2a9096aaab533b3113e1e2887b94a4352a1e2"
+  },
+  "app/hydrochem_datalab/tests/test_baseline_stage2a_frozen.py": {
+   "bytes": 3611,
+   "sha256": "f156df1c39ac9996c3b1cde80368c49b2757794fca7005e7c2dd4138f6ed902c"
+  },
+  "app/hydrochem_datalab/tests/test_baseline_stage2b1.py": {
+   "bytes": 4298,
+   "sha256": "63c4bf61768928b63b455d76b0ac59d64f021726b74247c1aa77b0561f8d3cdb"
+  },
+  "app/hydrochem_datalab/tests/test_baseline_stage2b2.py": {
+   "bytes": 2166,
+   "sha256": "bd1020c1e7ba5787d6369abf92eda99a9f5023fba278bd3e9db857025f04d7bd"
+  },
+  "app/hydrochem_datalab/tests/test_baseline_stage3a.py": {
+   "bytes": 6086,
+   "sha256": "3b0a293cb14ed8af94d75d67ac74d385e1974414f3d6e9c1a06c2f6a5b7b3f83"
+  },
+  "app/hydrochem_datalab/tests/test_baseline_stage3b.py": {
+   "bytes": 3082,
+   "sha256": "28c5c7e21d7c19955a09ad21721de78d60c611da263491eb14b716b151987fc2"
+  },
+  "app/hydrochem_datalab/tests/test_baseline_stage3c.py": {
+   "bytes": 3596,
+   "sha256": "96b980fef6518e765f91c92154fe82421c98126cee40c183826528616b744fcb"
+  },
+  "app/hydrochem_datalab/tests/test_baseline_stage4.py": {
+   "bytes": 5938,
+   "sha256": "75b2d53f4bd27fa18797097903b0afe5d43befa5a04b1cc3e2cbb0ac8822698b"
+  },
+  "app/hydrochem_datalab/tests/test_baseline_stage4_batch2.py": {
+   "bytes": 1743,
+   "sha256": "1a7733bce67d4d90b8ace97f195406b2a34c5cb7e6fc894e3fd9a02bd568e223"
+  },
+  "app/hydrochem_datalab/tests/test_cbe.py": {
+   "bytes": 25980,
+   "sha256": "5a46bcf68314705a580d490a540d3e9509de2763edc5302602c70d0ef01a576e"
+  },
+  "app/hydrochem_datalab/tests/test_cleaning.py": {
+   "bytes": 17139,
+   "sha256": "7abb0e33343e5de3e1b81325002ba92707339eec58a27e237397fd01d47b5fdc"
+  },
+  "app/hydrochem_datalab/tests/test_column_mapper.py": {
+   "bytes": 7694,
+   "sha256": "cd7a1b2374198f4a7df3a9e376563f15da5ba58fe6b271d2bca0873ac4a45b78"
+  },
+  "app/hydrochem_datalab/tests/test_consistency.py": {
+   "bytes": 10869,
+   "sha256": "53dca732efcb9d44612d9cc31d3a7c2343ab90f0b5f720372603bce729a2197b"
+  },
+  "app/hydrochem_datalab/tests/test_constants.py": {
+   "bytes": 9140,
+   "sha256": "569cbefa1408ab3636d5456e859ff09a3d1eb96e4a85048b18889f812377e6cf"
+  },
+  "app/hydrochem_datalab/tests/test_core_isolation.py": {
+   "bytes": 1378,
+   "sha256": "3abbf380161ffbaa53d5eb9b8a3d045b24193a6785ccf644815a358a1216b878"
+  },
+  "app/hydrochem_datalab/tests/test_detection_report_contracts.py": {
+   "bytes": 1627,
+   "sha256": "b49504d705f4098074a1e23d2b72e96202285729c714a52692a034c98784d74e"
+  },
+  "app/hydrochem_datalab/tests/test_diagnostics.py": {
+   "bytes": 19132,
+   "sha256": "4227df22a86c367ab27bd37e94b5281a4d164564911f2b1cf9a103160db231d5"
+  },
+  "app/hydrochem_datalab/tests/test_duplicate_event_resolution.py": {
+   "bytes": 8268,
+   "sha256": "9d0ace98e681c9bc4234f3ddbd0b1696f07d3cdb5bd66a89e3f5091d69de2843"
+  },
+  "app/hydrochem_datalab/tests/test_duplicate_trace.py": {
+   "bytes": 14941,
+   "sha256": "7abc0b0e9c258fb62c93cb42bcdc34a7f6a83f4799183b6598cca09961ada545"
+  },
+  "app/hydrochem_datalab/tests/test_formula_pairing.py": {
+   "bytes": 9689,
+   "sha256": "4f18e4e6dab0efafef8f20d44093448b9a8cb4351f3577d98d410a33bb5f5b3d"
+  },
+  "app/hydrochem_datalab/tests/test_gate_context.py": {
+   "bytes": 6195,
+   "sha256": "11bb3fbf8a257b04359637a5da6c6af3316fe0e3e9b2f674ecc70637f1844850"
+  },
+  "app/hydrochem_datalab/tests/test_io_excel.py": {
+   "bytes": 8751,
+   "sha256": "5762766fa4181d16df1d3a6712a8c6efb570efbcfbe6746c2865b2375e748107"
+  },
+  "app/hydrochem_datalab/tests/test_layout_detect.py": {
+   "bytes": 8765,
+   "sha256": "be4ca82c5c4bd14f683424aeb1604f75eec6a13a59526a85632ef46ea8daac3d"
+  },
+  "app/hydrochem_datalab/tests/test_quality_control.py": {
+   "bytes": 18845,
+   "sha256": "4a5c93555e6f07b7b301ff3f6d6ad648d620881eedaaf67f214b922bc3aa2590"
+  },
+  "app/hydrochem_datalab/tests/test_quality_control_b_rules.py": {
+   "bytes": 20565,
+   "sha256": "f49a048d667b42fc5615a9666c2fda99ea181b51fd5172635f2acdb83dea824d"
+  },
+  "app/hydrochem_datalab/tests/test_stage2b2_integration.py": {
+   "bytes": 14474,
+   "sha256": "ea5bec99a18f1f0bd2838f13fa74bddcc99e2127e186bf8a28f0f3f32d609b9e"
+  },
+  "app/hydrochem_datalab/tests/test_stage3a_gate_isolation.py": {
+   "bytes": 5983,
+   "sha256": "0b45fc1f60fe38c41ba55c95e12ab09c85a74e574323886d6df478c2ed376de8"
+  },
+  "app/hydrochem_datalab/tests/test_stage4_bulk_guards.py": {
+   "bytes": 2243,
+   "sha256": "b678d6fffff11d047aab80dd0583e8bc22491cff92562f9a50b28903176bf513"
+  },
+  "app/hydrochem_datalab/tests/test_stage4_bulk_preparation.py": {
+   "bytes": 12433,
+   "sha256": "553402f546d3ffde4128e220c31eead58ea5819986b7934f0b9b0e852edb7b28"
+  },
+  "app/hydrochem_datalab/tests/test_stage4_bulk_ui.py": {
+   "bytes": 5281,
+   "sha256": "5c22904cef67f0aa5490389d363326f746571bba67d233d6236009b9f0208d82"
+  },
+  "app/hydrochem_datalab/tests/test_stage4_calculation_guards.py": {
+   "bytes": 2208,
+   "sha256": "dcc07960f4cca97e20a87e4c727e0c928f87604578ee1cbfc94934c441323b56"
+  },
+  "app/hydrochem_datalab/tests/test_stage4_calculation_inputs.py": {
+   "bytes": 6988,
+   "sha256": "7c0d6b1fee3997b5cf0ed4f4d1eadc01d022063ec13963d228c85b4d735715b4"
+  },
+  "app/hydrochem_datalab/tests/test_stage4_calculation_integration.py": {
+   "bytes": 7375,
+   "sha256": "c66c5dc3a96835fb65772f148dbb2f2410f1687179ef73560ee5a32b2dce2126"
+  },
+  "app/hydrochem_datalab/tests/test_stage4_calculation_pairing.py": {
+   "bytes": 10256,
+   "sha256": "ab046f9a0728b94d8ec33fd82e584bbce23802041ca8ee6f5e7b8933e2ad752a"
+  },
+  "app/hydrochem_datalab/tests/test_stage4_calculation_recovery.py": {
+   "bytes": 3912,
+   "sha256": "f2b9818162c2bf6f9f98a841b41f754871d621c27a1077b0742234259f81bb19"
+  },
+  "app/hydrochem_datalab/tests/test_stage4_calculation_ui.py": {
+   "bytes": 2256,
+   "sha256": "c05706d59f2272b6c5efe884a7df11643fb2241fc65bbb176c70b4c8bf8c03e8"
+  },
+  "app/hydrochem_datalab/tests/test_stage4_foundations.py": {
+   "bytes": 18035,
+   "sha256": "a264b82b66bc73f2e92f116868f8a1f0e6a17e428bdc3ac563e829477acc74a9"
+  },
+  "app/hydrochem_datalab/tests/test_stage4_guided_guards.py": {
+   "bytes": 6304,
+   "sha256": "910d6bf024e95b9b3d8a6d64bdb978089b8ae426622de2b7223464e7221d80e2"
+  },
+  "app/hydrochem_datalab/tests/test_stage4_guided_ui.py": {
+   "bytes": 13993,
+   "sha256": "8c6ae0c778eaa409977be60addeb9de224e7c22008546c8cdbeb53997e61c2ba"
+  },
+  "app/hydrochem_datalab/tests/test_stage4_import.py": {
+   "bytes": 17146,
+   "sha256": "6d07de4ab4e51fd64c1a389b2a102e64f3d009e231ab7650185a28b395eeb9ae"
+  },
+  "app/hydrochem_datalab/tests/test_stage4_non_ion_integration.py": {
+   "bytes": 6952,
+   "sha256": "dc38e04eb9a819cd924578cfcb33e33c731e11b5f64211e7fccdfbe237b6ec4f"
+  },
+  "app/hydrochem_datalab/tests/test_stage4_non_ion_references.py": {
+   "bytes": 12085,
+   "sha256": "28968295207aa1f6db50210a967b0161c4f6875e254d554e9f965563c571f4c9"
+  },
+  "app/hydrochem_datalab/tests/test_stage4_non_ion_ui.py": {
+   "bytes": 4526,
+   "sha256": "c899b00fdcf57186729dc045da6fdb5f32e7ba652f490f66cf8d7f766ef0e758"
+  },
+  "app/hydrochem_datalab/tests/test_stage4_preparation_codecs.py": {
+   "bytes": 1890,
+   "sha256": "7cfd946e37330b883a0b40f0a8d3cb96f10fc2a8b5537248ec07acff1a38310e"
+  },
+  "app/hydrochem_datalab/tests/test_stage4_preparation_integration.py": {
+   "bytes": 14352,
+   "sha256": "45238ca2488bae9231c979d4f21d8506aeadfb49b07907d1137d5b68ce39d1d7"
+  },
+  "app/hydrochem_datalab/tests/test_stage4_preparation_policy.py": {
+   "bytes": 5259,
+   "sha256": "a7d4cae172ff2f076308196f5c10ca4ff84da0dfceb64c1df0dc0038f63866f9"
+  },
+  "app/hydrochem_datalab/tests/test_stage4_preparation_recovery.py": {
+   "bytes": 6512,
+   "sha256": "00441da57c506b610698094af2e5eefd97e515aa58cb5cd9f6bf1ce03f9fb675"
+  },
+  "app/hydrochem_datalab/tests/test_stage4_preparation_ui.py": {
+   "bytes": 3617,
+   "sha256": "9251b0700dfe42f96a4612fb5f0132c524194f21b5bfc1b9480f7544635cdc44"
+  },
+  "app/hydrochem_datalab/tests/test_stage4_ui.py": {
+   "bytes": 6539,
+   "sha256": "be399d65e1464a204fcd2cc75808e782f1df4f85422ab58280105027380383ad"
+  },
+  "app/hydrochem_datalab/tests/test_trace.py": {
+   "bytes": 7755,
+   "sha256": "daa665b8f919943bc2e2783bbd8a283ec8539143db7ca0197f1490dcebd90603"
+  },
+  "app/hydrochem_datalab/tests/test_trace_coverage.py": {
+   "bytes": 4572,
+   "sha256": "1ceb1e93c416660a56738ecbc40845c81a8449b526756191fb18701fdf168886"
+  },
+  "app/hydrochem_datalab/tests/test_units.py": {
+   "bytes": 11553,
+   "sha256": "1470e1006c5c1d740fe99e2fdc963e4b003160201e6d4bccc68b4faf44047393"
+  },
+  "app/hydrochem_datalab/tests/test_unregistered_files.py": {
+   "bytes": 1679,
+   "sha256": "0e8b17dc842ad4dad912a35bbbf56ddc384d62fff84570af371414199c6605b7"
+  },
+  "app/hydrochem_datalab/tests/test_unsafe_guard.py": {
+   "bytes": 2461,
+   "sha256": "dbf8815f898167afecd4125a353a34d027ba71288d24dd86e92f8920baf27183"
+  },
+  "app/hydrochem_datalab/trace.py": {
+   "bytes": 19955,
+   "sha256": "7c39e41329680bea353b7784884cc91fa0b68cab657dd01baa3f65cdb2561a52"
+  },
+  "app/hydrochem_datalab/交接说明_给ChatGPT.md": {
+   "bytes": 3584,
+   "sha256": "e3b1c953b7f2585f8c542af2905b0388d1dbf3f56fed9cb135e396952463f06c"
+  },
+  "app/hydrochem_datalab/阶段2b-1修复说明.md": {
+   "bytes": 4392,
+   "sha256": "599feb21bb295645af5e31ad890557fb08c2a9227173d98de06b5dfa9258a475"
+  },
+  "app/interface/app_stage4_batch3_r3.py": {
+   "bytes": 9999,
+   "sha256": "34738f58e27f9eec07b45249ce2c115f15bef5cfdb7a332f02e4b6722fe545d8"
+  },
+  "app/interface/app_stage4_batch4.py": {
+   "bytes": 10100,
+   "sha256": "08d78cd173a7b2fe4b1289ca0f40cbcd892bdcce33ec9fc11d21f5dac428a2b4"
+  },
+  "app/interface/app_stage4_batch5.py": {
+   "bytes": 10261,
+   "sha256": "c5763d4965f1e2534b5a2e55d2873a77dfbac1d09b6f737f56ff4a90aad0cbfe"
+  },
+  "app/interface/app_workspace.py": {
+   "bytes": 2885,
+   "sha256": "6e6af8669bda7df81dc396496cdf4e6e4680f6145d409397aee5f17f7072ae4d"
+  },
+  "app/interface/assets/hydrochem_logo.png": {
+   "bytes": 72146,
+   "sha256": "52b574a4a0f28af1de3b1889e25fbae40b785681754bc94b81831bb5178dcf40"
+  },
+  "app/interface/batch5/__init__.py": {
+   "bytes": 83,
+   "sha256": "b2ea4520dcd511a06e0a8dc6fcf57b7d94f586e4a370e49ed7c731af947785fc"
+  },
+  "app/interface/batch5/audit_views.py": {
+   "bytes": 4247,
+   "sha256": "389aacca81102212b494ed4ff832fd450960c78c1099441f061db5cbae3eca80"
+  },
+  "app/interface/batch5/export_codecs.py": {
+   "bytes": 9072,
+   "sha256": "d37c2acd0de1f27154944aa1cc996f3783b57cf035ebdd71f9d9bac0200d35a8"
+  },
+  "app/interface/batch5/export_dependencies.py": {
+   "bytes": 2379,
+   "sha256": "708ad4cd3fdeb6264c3cbe98ff7e9872b2b26047f84e743265f5148d5bb2150f"
+  },
+  "app/interface/batch5/export_models.py": {
+   "bytes": 8980,
+   "sha256": "204b2560eee14aa086aee78830f2a78d5ec31d323d50a18b9953e85da86d69bd"
+  },
+  "app/interface/batch5/export_package.py": {
+   "bytes": 9958,
+   "sha256": "8ff9d75f8f771ecf1b26d1ae9bacbfb462f8d98cf39ea543b3b28d41829e5748"
+  },
+  "app/interface/batch5/export_repository.py": {
+   "bytes": 14227,
+   "sha256": "0d32f0d8777ae7d7987077c4b21184e16d2b0e55b1355abef43be8bdf0880954"
+  },
+  "app/interface/batch5/export_service.py": {
+   "bytes": 14221,
+   "sha256": "4a50607ecb8bcca2cbe7f3031a5cef15e8a0c2702c7a1d98c38fa552c230ce77"
+  },
+  "app/interface/batch5/verify_bundle.py": {
+   "bytes": 12565,
+   "sha256": "c4b975616d205f5df7ab1dab6b62f46dcee4e91fe6d3c2cdc64dbe8d44a64dbf"
+  },
+  "app/interface/deepseek_service.py": {
+   "bytes": 34769,
+   "sha256": "c6d090af399922356d5a3de78b5a8519e24cede89e467df0c3678316cb88105e"
+  },
+  "app/interface/hydrochem_insights.py": {
+   "bytes": 40552,
+   "sha256": "7efc5f520b746808eda5b7687b2582de4ed0fee2f339746e877b6a9e4936287c"
+  },
+  "app/interface/pages/4_分步输入准备.py": {
+   "bytes": 37769,
+   "sha256": "26578eaaa977631b1872d5f03b1dc8c46c83ace88407661277a487891b463754"
+  },
+  "app/interface/pages/5_配对与CBE_分步衔接.py": {
+   "bytes": 12859,
+   "sha256": "d53ddd34fcb58c492ce74a681db0cccbf8ee32d9080e7a8a14ca12b11b17956e"
+  },
+  "app/interface/pages/6_R3_输入准备.py": {
+   "bytes": 30199,
+   "sha256": "15d9c8524fdffc7df8b3b8bfbf61b6d80c2d996d6258c32b1b69004b408a0a1a"
+  },
+  "app/interface/pages/7_QC与诊断.py": {
+   "bytes": 8416,
+   "sha256": "c14992e6080882c8d1cc97b5c85f110e7906e01fc5f61e762e391c4a4e817492"
+  },
+  "app/interface/pages/8_审计与最小导出.py": {
+   "bytes": 10407,
+   "sha256": "3d7b07d91ac01a6becac86cd14249d948bdd3c6222b849ab9bec6aea9a059eb8"
+  },
+  "app/interface/pages/99_人工修正与撤销.py": {
+   "bytes": 11483,
+   "sha256": "424f280acb2a7a4ba4f81292efda4ca5ba4f5bc11a25ea2c210df6255fd5449f"
+  },
+  "app/interface/pages/9_DeepSeek_AI助手.py": {
+   "bytes": 13670,
+   "sha256": "79c894c97598b53780bf5f968fd91041f88f5a25737e5a899a8d6773bd5fa85c"
+  },
+  "app/interface/quality_codecs.py": {
+   "bytes": 2035,
+   "sha256": "43dc492a3efe557c8571c446f988331e4ed987ee0026418e190523b89a5d3a2b"
+  },
+  "app/interface/quality_context.py": {
+   "bytes": 11096,
+   "sha256": "d9443bbd2c29edd8873dd1188ca330110b80a624f8a6fe8c3df42dfb4dfeb91b"
+  },
+  "app/interface/quality_dependencies.py": {
+   "bytes": 3833,
+   "sha256": "53af28b48b9458927ea3dc974f7c0fdf162751cbc97fb6ea88cc0af1daec2fe9"
+  },
+  "app/interface/quality_models.py": {
+   "bytes": 1424,
+   "sha256": "7834da8f9c4661506e797ce0eb7f2d4089b004ef3aaa016a381feadcb3f87614"
+  },
+  "app/interface/quality_service.py": {
+   "bytes": 43793,
+   "sha256": "4f6e0ecc609a732b10f7067c89d4c5e57680746dd9cd0bd9b69c05440c8e9f9e"
+  },
+  "app/interface/report_generator.py": {
+   "bytes": 17353,
+   "sha256": "0bbf7fe6e69422702a3eba60efb911140d1ea190ffeea4b44d7f9adaf308107d"
+  },
+  "app/interface/repository_quality.py": {
+   "bytes": 9869,
+   "sha256": "ede47d4cd0ef9be7fceb1d6daac8ae9f511badf16ef277d28740aedccf4e6a8a"
+  },
+  "app/interface/subpage_layout.py": {
+   "bytes": 3188,
+   "sha256": "df3ec8a687e32b2f2a141e4f3c03a3c01720d86034276b97b2220ea31ec96feb"
+  },
+  "app/interface/test_approved_calculation.py": {
+   "bytes": 10932,
+   "sha256": "49d7386fd0df888dafa600e191b986cc39d1c496cf584ddf0b21cac390adc709"
+  },
+  "app/interface/test_external_inputs.py": {
+   "bytes": 13419,
+   "sha256": "ce16c778f6876f346461ffbd8efe9bf78a3c33c5680ec9dab3b0df9b37949913"
+  },
+  "app/interface/test_r3_integration.py": {
+   "bytes": 10803,
+   "sha256": "592a718d059754120ff623e38aa3d426bc3b5e4aee375e7953c1fd30370d605f"
+  },
+  "app/interface/tests/test_batch5_audit_views.py": {
+   "bytes": 7894,
+   "sha256": "d58d6191d80290d4834ac4488019878b1b18fbb03c54d4c61d287f8a11ed349f"
+  },
+  "app/interface/tests/test_batch5_cross_batch.py": {
+   "bytes": 18925,
+   "sha256": "779575ae25faadc6c0e04e3749f6ac2a74f199f8f44ee0109caf0d837180c4b2"
+  },
+  "app/interface/tests/test_batch5_export_contracts.py": {
+   "bytes": 9013,
+   "sha256": "7e8eb748024e23261c4e3788b06e385bb14cb01a6bd6bf5b09432bc9294a6b2e"
+  },
+  "app/interface/tests/test_batch5_export_recovery.py": {
+   "bytes": 6719,
+   "sha256": "3051872cd74f5c13b96ac4d5db29869259dccd1544997298c6042a469a66893e"
+  },
+  "app/interface/tests/test_batch5_identity_ui.py": {
+   "bytes": 10753,
+   "sha256": "5577447cbc1884db446c2608d8dcb78fa7e602c9b6cceaab61a7e9017ffdb426"
+  },
+  "app/interface/tests/test_quality_context.py": {
+   "bytes": 6590,
+   "sha256": "91b11cc2a4c70710fca0f605f99ac7fd170da68403f3f550c665b87311c0d459"
+  },
+  "app/interface/tests/test_quality_integration.py": {
+   "bytes": 28521,
+   "sha256": "a2fa698e0a4ee46cd564da26ec94ed318feb8b87aa20bc214226616acdb8cdf0"
+  },
+  "app/interface/tests/test_quality_recovery.py": {
+   "bytes": 9373,
+   "sha256": "ef9f5024e06b6723e38bc987c0be4dab8012ebea421e0cd15ed0df1d265d1c2f"
+  },
+  "app/interface/tests/test_quality_service.py": {
+   "bytes": 16469,
+   "sha256": "51f169567be9bf3b885749540ed63fff083d8581008adf86e1c83708baaaf4a3"
+  },
+  "app/interface/tests/test_quality_ui.py": {
+   "bytes": 2031,
+   "sha256": "a14990fa1695b2308638baa104505dbd50d971add91dfe215e7d5531986dbde2"
+  },
+  "app/interface/tests/test_subpage_layout_v2.py": {
+   "bytes": 1847,
+   "sha256": "66173924c564b4dcd3d3dea3a5312c5c62665d226ebaeed1450874c9606cbb2a"
+  },
+  "app/interface/tests/test_water_rules_and_badges.py": {
+   "bytes": 6933,
+   "sha256": "87d679952aabeea7ca54a705af7ade8b26c7fc24d5cb3bf0e7c43f8c51ef642e"
+  },
+  "app/interface/ui_approved_calculation.py": {
+   "bytes": 19295,
+   "sha256": "9c26a37aaf80cbbfa52d8ecaea945220ce18a38e0b37df2597f242de098ba8bb"
+  },
+  "app/interface/ui_external_inputs.py": {
+   "bytes": 9468,
+   "sha256": "654213348803cf11fce9173c0cfb6b6d8dbf375e5f89c69dc9cd6a48dc8b2ae6"
+  },
+  "app/interface/ui_r3_components.py": {
+   "bytes": 6928,
+   "sha256": "37d15a8737411b603be60504534e1d6fedc47b3599061a53f9a7cba3d9d65526"
+  },
+  "app/interface/ui_theme_stage4_r3.py": {
+   "bytes": 26254,
+   "sha256": "6bfad4c7fb62c24b6f757b4d9a972e21d2f4a1d48088afa2f12f042656efadf9"
+  },
+  "app/interface/water_rules.py": {
+   "bytes": 4941,
+   "sha256": "727f797bf96cda3b6f7b56688b675c4e355d3b18f96a764775dbe52e85da2217"
+  },
+  "app/interface/workspace_runtime.py": {
+   "bytes": 12956,
+   "sha256": "e54f7982bd29993eb19f0a78489d0bf1a37f039e188c6f5182a441cc278c1f1e"
+  },
+  "app/interface/workspace_theme.py": {
+   "bytes": 10541,
+   "sha256": "4571bfcb49817cc166fc1d920ed820075afb3c6336061d356824679bbb988817"
+  },
+  "app/interface/workspace_ui.py": {
+   "bytes": 96450,
+   "sha256": "5c73938a8d15ce8486f91d349ff1db3e429620a3c0253c50ae2e9400dbdde4e5"
+  },
+  "app/launch.py": {
+   "bytes": 4907,
+   "sha256": "3df64f95937cc2a98742780706e5dfab96b992f5f142678907ecf93723269d7f"
+  },
+  "app/requirements-stage4-bulk.lock.txt": {
+   "bytes": 883,
+   "sha256": "09b76fa42c5976f61aca748e58c1e2dc0a78852d0f26f992fca4e256f95d2255"
+  },
+  "app/requirements.txt": {
+   "bytes": 96,
+   "sha256": "54ba50a0a0c0be3edc44698a52782557e9408453136e8125885574b1c3b99011"
+  },
+  "app/run_stage4_batch4.bat": {
+   "bytes": 390,
+   "sha256": "d7ef258476e9c72962141a70eb5975161c41d50d91c441a85ebe621c87e646eb"
+  },
+  "app/run_stage4_batch5.bat": {
+   "bytes": 210,
+   "sha256": "8bdd64bb1cda595e5bcb6663f066ecf4d05ebabbcc86819d4673bbd24c7f4987"
+  },
+  "app/启动.bat": {
+   "bytes": 437,
+   "sha256": "3bff3a7bdbb4571c70d2657281e78f73f8ecc32612c6934eb71a90e8c0529b71"
+  },
+  "app/安装依赖.bat": {
+   "bytes": 610,
+   "sha256": "1e4e072d99aea93b96877e2af038635a28e002b229e35c0805c538396b819f98"
+  },
+  "tests/browser_driver.py": {
+   "bytes": 4795,
+   "sha256": "2c4a621ab7ad0ebf3644d85c3f5da18aa1d678946d9ec3dfd3b2bc758c163854"
+  },
+  "tests/test_batch6_corrections.py": {
+   "bytes": 19093,
+   "sha256": "4dd2bb13ed6e2b7fd0d04f241a806fd090580293b469276a338e2e1b19f4888b"
+  },
+  "tests/test_data_root_v43.py": {
+   "bytes": 3828,
+   "sha256": "e57aee9dc4d80e4730a68e50d0d1609138f5a927639beca376055bd6510fc8ed"
+  },
+  "tests/test_deepseek_service.py": {
+   "bytes": 9109,
+   "sha256": "2fbf5bdc7c24390e31743b7ea42a7dcaab49711dcbb44102e395fd589dde3430"
+  },
+  "tests/test_delivery_release.py": {
+   "bytes": 2044,
+   "sha256": "962379a4b22086b8af0e45630d281b87855d4bb149a6afafceeda993b7932b9e"
+  },
+  "tests/test_delivery_workflow.py": {
+   "bytes": 22048,
+   "sha256": "92b8181f5d0b5b781d920d583ade64efdf1ef7dd9592c458511fe5b7fb005f00"
+  },
+  "tests/test_dual_verify_v41.py": {
+   "bytes": 6448,
+   "sha256": "f65609541e9a2c56c6549de39d295a09f91867a4678fcb2745c8259fbe6556f2"
+  },
+  "tests/test_dual_verify_v43.py": {
+   "bytes": 4500,
+   "sha256": "8abad06b02208b861073e1397a920d7872273dac55d94874e871fd9b3826203b"
+  },
+  "tests/test_hydrochem_insights_and_report.py": {
+   "bytes": 5386,
+   "sha256": "b42bce00a5134a14784083dc71c557ab18cbf7f0bb088409b0944ed88866a8c4"
+  }
+ },
+ "qc_extension_identity": "fac2709e6b93b3f6295eda18057b596851ae25e7532759537ca25f99c70d6dc9",
+ "release_status": "candidate_for_human_acceptance_not_formal_release",
+ "schema": 1
+}

@@ -1,0 +1,72 @@
+{
+  "algorithm_id": "qc-semantic-sha256-v1",
+  "identity_schema_version": 1,
+  "backend_identity": "a72ed6937491bdc981bbef32cc61d69a2911d33e2b4097bda08af7ba138ea411",
+  "files": [
+    {
+      "path": "hydrochem_datalab/core/diagnostics.py",
+      "bytes": 18474,
+      "sha256": "6aa958569b343f535c3daba52b6efea7e7e8ca26a0adac90a89bdb67b9cf5b05"
+    },
+    {
+      "path": "hydrochem_datalab/core/quality_control.py",
+      "bytes": 58370,
+      "sha256": "6d83640670897200130e2af6e6a188c5f90d3156102a02c73debb681b9bea626"
+    },
+    {
+      "path": "hydrochem_datalab/core/quality_control_rules.py",
+      "bytes": 7425,
+      "sha256": "9b5db9c1b646b14b72264b86a4eef149af8f18f07b2b640aff6daf83133211a9"
+    },
+    {
+      "path": "interface/quality_codecs.py",
+      "bytes": 2035,
+      "sha256": "43dc492a3efe557c8571c446f988331e4ed987ee0026418e190523b89a5d3a2b"
+    },
+    {
+      "path": "interface/quality_context.py",
+      "bytes": 11096,
+      "sha256": "d9443bbd2c29edd8873dd1188ca330110b80a624f8a6fe8c3df42dfb4dfeb91b"
+    },
+    {
+      "path": "interface/quality_dependencies.py",
+      "bytes": 3833,
+      "sha256": "53af28b48b9458927ea3dc974f7c0fdf162751cbc97fb6ea88cc0af1daec2fe9"
+    },
+    {
+      "path": "interface/quality_models.py",
+      "bytes": 1424,
+      "sha256": "7834da8f9c4661506e797ce0eb7f2d4089b004ef3aaa016a381feadcb3f87614"
+    },
+    {
+      "path": "interface/quality_service.py",
+      "bytes": 43793,
+      "sha256": "4f6e0ecc609a732b10f7067c89d4c5e57680746dd9cd0bd9b69c05440c8e9f9e"
+    },
+    {
+      "path": "interface/repository_quality.py",
+      "bytes": 9869,
+      "sha256": "ede47d4cd0ef9be7fceb1d6daac8ae9f511badf16ef277d28740aedccf4e6a8a"
+    },
+    {
+      "path": "interface/ui_approved_calculation.py",
+      "bytes": 19295,
+      "sha256": "9c26a37aaf80cbbfa52d8ecaea945220ce18a38e0b37df2597f242de098ba8bb"
+    },
+    {
+      "path": "interface/ui_external_inputs.py",
+      "bytes": 9468,
+      "sha256": "654213348803cf11fce9173c0cfb6b6d8dbf375e5f89c69dc9cd6a48dc8b2ae6"
+    }
+  ],
+  "verification_policy_fingerprint_inputs": [
+    "interface/quality_service.py",
+    "interface/quality_models.py",
+    "interface/quality_codecs.py",
+    "interface/quality_context.py",
+    "interface/quality_dependencies.py",
+    "interface/repository_quality.py",
+    "interface/ui_external_inputs.py",
+    "interface/ui_approved_calculation.py"
+  ]
+}

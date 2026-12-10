@@ -1,0 +1,97 @@
+{
+  "baseline_name": "stage2b2-integration-and-gate",
+  "stage": "2b-2b",
+  "baseline_version": "1.0.0",
+  "created_date": "2026-11-24",
+  "acceptance_status": "complete",
+  "production_files": [
+    "formula_pairing.py",
+    "scripts/make_sample_xlsx.py"
+  ],
+  "fixture_files": [
+    "tests/fixtures/sample_hydrochem.xlsx"
+  ],
+  "test_files": [
+    "tests/test_baseline_stage2b2.py",
+    "tests/test_formula_pairing.py",
+    "tests/test_stage2b2_integration.py",
+    "tests/test_unregistered_files.py"
+  ],
+  "files": {
+    "formula_pairing.py": "DD652B0FA9EE14C13E1A8412D11080B86E35319FC0FC58B2966103BEBB6D350A",
+    "scripts/make_sample_xlsx.py": "356575C5F2353047F5D8743C3478367331DCF01B98A00277B71904C6606BB5C2",
+    "tests/fixtures/sample_hydrochem.xlsx": "F5241B28D338D7F765694097D761903CC5ACB24662F213116DF0F382A5D8E30E",
+    "tests/test_baseline_stage2b2.py": "BD1020C1E7BA5787D6369ABF92EDA99A9F5023FBA278BD3E9DB857025F04D7BD",
+    "tests/test_formula_pairing.py": "4F18E4E6DAB0EFAFEF8F20D44093448B9A8CB4351F3577D98D410A33BB5F5B3D",
+    "tests/test_stage2b2_integration.py": "EA5BEC99A18F1F0BD2838F13FA74BDDCC99E2127E186BF8A28F0F3F32D609B9E",
+    "tests/test_unregistered_files.py": "0E8B17DC842AD4DAD912A35BBBF56DDC384D62FFF84570AF371414199C6605B7"
+  },
+  "previous_baselines": [
+    "BASELINE_STAGE1.json",
+    "BASELINE_STAGE2A.json",
+    "BASELINE_STAGE2B1.json"
+  ],
+  "cross_stage_sha256": {
+    "core/cleaning.py": "5E7A9DDE5010C5EEBE308C38EEDA3A48362F3CCF5249DA4B3221DF7168304358",
+    "tests/test_cleaning.py": "7ABB0E33343E5DE3E1B81325002BA92707339EEC58A27E237397FD01D47B5FDC",
+    "tests/test_stage2b2_integration.py": "EA5BEC99A18F1F0BD2838F13FA74BDDCC99E2127E186BF8A28F0F3F32D609B9E"
+  },
+  "authorized_upstream_change": "unknown-limit-bdl-no-auto-replacement",
+  "unfrozen_allowlist": [
+    "core/__init__.py",
+    "scripts/check_phase1.py"
+  ],
+  "workbook": {
+    "path": "tests/fixtures/sample_hydrochem.xlsx",
+    "sheets": ["地下水", "修正后地下水", "地表水", "修正后地表水"],
+    "generated_deterministically": true,
+    "formula_caches_written_to_xlsx_xml": true,
+    "formula_cache_absence_preserved": true
+  },
+  "test_environment": {
+    "python": "3.14.6",
+    "pytest": "9.0.3",
+    "pandas": "3.0.3",
+    "numpy": "2.4.6",
+    "openpyxl": "3.1.5",
+    "xlrd": null,
+    "tested_without_xlrd": true
+  },
+  "test_command": "D:\\Anaconda3\\python.exe -m pytest -p no:cacheprovider -o addopts= -q -ra",
+  "test_summary": {
+    "total": 535,
+    "passed": 535,
+    "failed": 0,
+    "skipped": 2,
+    "skipped_reason": "xlrd is not installed; the two .xls tests follow the existing dependency skip behavior",
+    "duration_seconds": 8.44
+  },
+  "known_limitations": [],
+  "policy": "This manifest freezes Stage 2b-2 implementation artifacts and tests after the approved unknown-limit BDL repair. Earlier baselines remain historically identifiable through authorized change records; Stage 3 is not started.",
+  "revision_history": [
+    {
+      "revision": "2026-11-25-workbook-metadata-determinism",
+      "approved_date": "2026-11-25",
+      "authorization": "User-approved targeted repair for docProps/core.xml dcterms:modified timestamp nondeterminism.",
+      "file": "scripts/make_sample_xlsx.py",
+      "sha256_before": "3C310F03AF62D41930671135453E275B8D071B574FD62F80E2D0D28C7A0001A4",
+      "sha256_after": "356575C5F2353047F5D8743C3478367331DCF01B98A00277B71904C6606BB5C2",
+      "reason": "Set only dcterms:modified in docProps/core.xml to a fixed timestamp so equivalent generator inputs produce stable workbook metadata and ZIP bytes.",
+      "preserved_baseline_version": "1.0.0",
+      "verification": {
+        "repeatability_test_runs": 20,
+        "repeatability_test_passed": 20,
+        "archive_member_content_differences": 0,
+        "modified_timestamp": "2026-01-01T00:00:00Z",
+        "workbook_content_snapshot_equal": true,
+        "stage2b2_test_command": "D:\\Anaconda3\\python.exe -m pytest -p no:cacheprovider -o addopts= -q -ra tests/test_baseline_stage2b2.py tests/test_formula_pairing.py tests/test_stage2b2_integration.py tests/test_unregistered_files.py",
+        "stage2b2_test_result": {
+          "total": 42,
+          "passed": 42,
+          "failed": 0,
+          "skipped": 0
+        }
+      }
+    }
+  ]
+}
