@@ -19,9 +19,28 @@ from application.preparation_codecs import pack_report
 from application.preparation_workflow import effective_axis, axis_target
 from application.calculation_reference_view import ReferenceCalculationService
 from ui_external_inputs import ExternalInputService, scope_for
+from core.reporting_basis import allowed_bases, basis_options_text, resolve_declaration_basis
 
 KIND='external_input_calculation_authorization_v1'
 NOTICE='基于用户明确批准的外部处理结果计算；上游修正依据未独立核实。'
+
+
+SYNTHETIC_CLASSIFICATIONS=('synthetic','simulated')
+
+
+def grant_is_synthetic(grant_or_meta):
+    """R11：模拟判定只认结构化 source_classification。
+
+    provider/note 是自由文本说明（可含「非模拟」「not synthetic」等
+    否定或混合语言），不得改变已声明来源；无结构化分类的历史授权
+    按外部处理（仍未独立核实），不靠备注翻转为模拟。
+    """
+    if not isinstance(grant_or_meta,dict):
+        return False
+    meta=grant_or_meta.get('metadata')
+    if not isinstance(meta,dict):
+        meta=grant_or_meta
+    return meta.get('source_classification') in SYNTHETIC_CLASSIFICATIONS
 
 
 def authorization_metadata(evidence):
@@ -34,7 +53,7 @@ def current_authorizations(prep, project_id, batch_id):
     if any('effective' not in d for d in prep['input_declarations']):
         prep=copy.deepcopy(prep)
         for d in prep['input_declarations']:
-            d['effective']={a:effective_axis(d,a,prep['review_records']) for a in ('metric','unit','source_nature')}
+            d['effective']={a:effective_axis(d,a,prep['review_records']) for a in ('metric','unit','source_nature','reporting_basis')}
     by_column={d['column_index']:d for d in prep['input_declarations'] if d['column_role']=='input'}
     reviews={r['review_id']:r for r in prep['review_records']}
     result=[]
@@ -96,7 +115,13 @@ class ApprovedCalculationService(ExternalInputService):
         return super().run_cleaning(batch_id,policy,command_id=command_id,expected_revision=expected_revision)
 
     def approve_external_inputs(self,batch_id,*,columns,units,provider,note,acknowledged,
-                                command_id,expected_revision):
+                                command_id,expected_revision,bases=None,
+                                basis_override_reasons=None,
+                                source_classification='externally_processed'):
+        # R11：来源分类结构化登记（externally_processed/synthetic），
+        # provider/note 仅说明，不参与来源判定。
+        if source_classification not in ('externally_processed','synthetic'):
+            raise ValidationError('来源分类必须是 externally_processed 或 synthetic')
         if acknowledged is not True:
             raise ValidationError('请明确勾选采用当前外部结果用于计算')
         if not isinstance(provider,str) or not provider.strip() or not isinstance(note,str) or len(note.strip())<5:
@@ -108,6 +133,15 @@ class ApprovedCalculationService(ExternalInputService):
         scope_for(prep,columns,view.project_id,batch_id)
         if not isinstance(units,dict) or set(units)-set(columns):
             raise ValidationError('单位声明必须定位所选输入列')
+        if bases is None:
+            bases={}
+        if not isinstance(bases,dict) or set(bases)-set(columns):
+            raise ValidationError('报告基准声明必须定位所选输入列')
+        if basis_override_reasons is None:
+            basis_override_reasons={}
+        if (not isinstance(basis_override_reasons,dict)
+                or set(basis_override_reasons)-set(columns)):
+            raise ValidationError('报告基准冲突理由必须定位所选输入列')
         selected={d['column_index']:d for d in prep['input_declarations'] if d['column_index'] in columns}
         projected=copy.deepcopy(prep)
         for d in projected['input_declarations']:
@@ -117,9 +151,25 @@ class ApprovedCalculationService(ExternalInputService):
             if unit not in self.get_reference_unit_options(d['metric_selection']):
                 raise ValidationError(d['column_letter']+'列请明确最终输入单位，不能默认mg/L')
             d['effective']['unit']=unit
+            basis=bases.get(d['column_index']) or d['effective'].get('reporting_basis')
+            if basis is not None and basis not in allowed_bases(d['metric_selection']):
+                raise ValidationError(
+                    d['column_letter']+'列 '+str(d['metric_selection'])
+                    +' 报告基准不适用；可选 '+basis_options_text(d['metric_selection']))
+            d['effective']['reporting_basis']=basis
+            if d['column_index'] in basis_override_reasons:
+                reason=basis_override_reasons[d['column_index']]
+                d['reporting_basis_override_reason']=(
+                    str(reason).strip() or None) if reason is not None else None
+            resolved=resolve_declaration_basis(d,prep['review_records'],basis)
+            if resolved['blocking']:
+                raise ValidationError(
+                    d['column_letter']+'列 '+str(d['metric_selection'])
+                    +' 报告基准未解析，已阻断：'+resolved['evidence']
+                    +'；请声明基准，可选 '+basis_options_text(d['metric_selection']))
         scope=scope_for(projected,columns,view.project_id,batch_id)
         meta={'kind':KIND,'schema_version':1,'calculation_use':'user_approved',
-            'source_classification':'externally_processed','correction_verification':'not_independently_verified',
+            'source_classification':source_classification,'correction_verification':'not_independently_verified',
             'provider':provider.strip(),'provider_information_basis':'user_statement',
             'note':note.strip(),'declared_by':self.repository.actor,'scope':scope,
             'numeric_policy':'use_imported_final_values_without_reapplying_upstream_corrections'}
@@ -154,6 +204,22 @@ class ApprovedCalculationService(ExternalInputService):
             if d['effective']['unit']!=unit:
                 body['declarations'][str(col)]['unit_selection']=unit
                 body['reviews'].append({'target':{'axis':'unit','column':col},**copy.deepcopy(control)})
+            basis=next(t['reporting_basis'] for t in scope['targets'] if t['column']==col)
+            basis_changed=(basis is not None
+                           and d['effective'].get('reporting_basis')!=basis)
+            if basis_changed:
+                body['declarations'][str(col)]['reporting_basis_selection']=basis
+            if col in basis_override_reasons:
+                reason=basis_override_reasons[col]
+                reason=(str(reason).strip() or None) if reason is not None else None
+                # 批 B：同 bulk——显式理由必须重发，改基准清旧理由时
+                # 同文理由不得被静默丢弃。
+                body['declarations'][str(col)][
+                    'reporting_basis_override_reason']=reason
+                if d.get('reporting_basis_override_reason')!=reason:
+                    basis_changed=True
+            if basis_changed:
+                body['reviews'].append({'target':{'axis':'reporting_basis','column':col},**copy.deepcopy(control)})
         # The dedicated, acknowledged use-approval command calls the existing
         # frozen declaration validator. Generic evidence confirmation stays strict.
         return ReferenceCalculationService.save_mapping_review(self,batch_id,body,
@@ -220,6 +286,14 @@ class ApprovedCalculationService(ExternalInputService):
         inputs=[d for d in prep['input_declarations'] if d['column_role']=='input']
         if not inputs or any(d['effective'].get(a) is None for d in inputs for a in ('metric','unit','source_nature')):
             raise ValidationError('请保存输入单位，并明确批准待核实外部列用于计算；不会把缺少声明自动填成实测')
+        for d in inputs:
+            resolved=resolve_declaration_basis(
+                d,prep['review_records'],d['effective'].get('reporting_basis'))
+            if resolved['blocking']:
+                raise ValidationError(
+                    d['column_letter']+'列 '+str(d['metric_selection'])
+                    +' 报告基准未解析，已阻断正式计算：'+resolved['evidence']
+                    +'；请声明基准，可选 '+basis_options_text(d['metric_selection']))
         self._validate_authorization_scope(view,batch_id)
         revision=expected_revision
         if prep['artifacts'].get('traces',{}).get('status')!='completed':
@@ -270,10 +344,21 @@ class ApprovedCalculationService(ExternalInputService):
         for p in result.provenance:
             t=traces[p['trace_id']]
             grant=by_col.get(t.excel_column)
-            tags.append({**p,**({'source_classification':'externally_processed',
-                'calculation_authorization_id':grant['evidence']['evidence_id'],
-                'correction_verification':'not_independently_verified',
-                'input_notice':NOTICE} if grant else {})})
+            if grant:
+                _synthetic=grant_is_synthetic(grant)
+                tags.append({**p,'source_classification':'synthetic' if _synthetic else 'externally_processed',
+                    'calculation_authorization_id':grant['evidence']['evidence_id'],
+                    'correction_verification':'not_independently_verified',
+                    'input_notice':NOTICE,
+                    # 批 06：授权不等于核实；模拟/外部标签覆盖声明标签，
+                    # 独立性降为非独立/未知，绝不标实测。
+                    'authorization':'approved_for_calculation',
+                    'source_verification_state':'not_independently_verified',
+                    'synthetic':_synthetic,
+                    'source_label':'模拟' if _synthetic else '外部处理·公式派生·未独立核实',
+                    'independence':'nonindependent_derived'})
+            else:
+                tags.append({**p})
         return replace(result,provenance=tuple(tags))
 
     def _analysis_command(self,view,bid,operation,payload,builder,**kwargs):

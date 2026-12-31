@@ -42,7 +42,7 @@ class ProjectRepository:
         # Do not start a write that may hit legacy Windows MAX_PATH mid-publication.
         longest = self.root / "revisions" / ("0" * 36) / "raw" / (("0" * 64) + ".xlsm")
         if os.name == "nt" and len(str(longest).encode("utf-16-le")) // 2 >= 260:
-            raise ValidationError("项目路径过长，请选择较短的本机目录，例如 C:\\HydroProjects\\皇甫川")
+            raise ValidationError("项目路径过长，请选择较短的本机目录")
         if not isinstance(actor, str) or not actor.strip():
             raise ValidationError("请填写实际操作者")
         self.actor = actor.strip()

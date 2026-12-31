@@ -32,9 +32,20 @@ class QualityRepository(CalculationRepository):
                     raise ValidationError('非法quality集合')
             if q['profile_id'] is not None and q['profile_id'] not in q['profiles']:
                 raise ValidationError('quality profile指针不存在')
+            previous_profiles = {}
+            if previous is not None:
+                previous_profiles = previous['batches'].get(bid, {}).get(
+                    'quality', {}).get('profiles', {})
             for pid, profile in q['profiles'].items():
                 from quality_service import validate_profile
-                validate_profile(profile['value'], batch)
+                # 批 07：新存/改动的配置严格核对参考格行绑定；历史已存
+                # 配置（批 07 前可能含跨样品引用）只读加载不砖化项目，
+                # 其错配由只读审计定位、运行 QC 时拒绝采用。
+                is_new = previous is not None and (
+                    pid not in previous_profiles
+                    or previous_profiles[pid].get('value') != profile['value'])
+                validate_profile(profile['value'], batch, project_id=project_id,
+                                 batch_id=bid, strict_binding=is_new)
                 exact(profile, ('profile_id', 'value', 'sha256'), 'profile版本')
                 from application.confirmation_policy import fingerprint
                 if pid != profile['profile_id'] or profile['sha256'] != fingerprint(profile['value']):
@@ -44,7 +55,24 @@ class QualityRepository(CalculationRepository):
                           'identity', 'value', 'context', 'request', 'read_revision_id', 'invalidation_reason'}
                 if a.get('kind') == 'diagnostics':
                     common |= {'source_quality_object_id', 'source_quality_run_id', 'source_quality_payload_sha'}
+                if 'binding' in a:  # 批 07 新增；历史对象无此字段仍可读
+                    common.add('binding')
                 exact(a, common, 'quality对象')
+                binding = a.get('binding')
+                if binding is not None:
+                    if (not isinstance(binding, dict)
+                            or binding.get('project_id') != project_id
+                            or binding.get('batch_id') != bid
+                            or binding.get('branch') != a['request'].get('branch')
+                            or binding.get('dependencies') != a['dependencies']):
+                        raise ValidationError('quality对象绑定与项目/批次/分支/依赖不一致')
+                    if a['kind'] == 'quality' and binding.get('quality_object_id') != oid:
+                        raise ValidationError('QC对象绑定编号不一致')
+                    if a['kind'] == 'diagnostics' and (
+                            binding.get('source_quality_object_id') != a['source_quality_object_id']
+                            or binding.get('source_quality_run_id') != a['source_quality_run_id']
+                            or binding.get('source_quality_payload_sha') != a['source_quality_payload_sha']):
+                        raise ValidationError('诊断对象绑定源QC不一致')
                 if (a['object_id'] != oid or a['project_id'] != project_id or a['batch_id'] != bid or
                         a['status'] not in ('completed', 'invalidated') or len(a['dependencies']) != 64):
                     raise ValidationError('quality对象身份/状态不符')

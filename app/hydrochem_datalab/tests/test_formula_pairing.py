@@ -154,13 +154,13 @@ def test_identify_formulas_reads_xml_cached_value(tmp_path):
 
 def _pairing_book(tmp_path, corrected_na, *, formula="='地下水'!B3*1.4", raw_rows=None, use_formula=True):
     raw_rows = raw_rows or [
-        ["皇甫川 地下水 原始检测", None, None],
+        ["示例区 地下水 原始检测", None, None],
         ["样品编号", "Na (mg/L)", "Cl (mg/L)", "SO4 (mg/L)"],
         ["D01", 100, 50, 10],
         ["D02", 200, 60, 20],
     ]
     corrected_rows = [
-        ["皇甫川 修正后地下水", None, None],
+        ["示例区 修正后地下水", None, None],
         ["样品编号", "Na (mg/L)", "Cl (mg/L)", "SO4 (mg/L)"],
         ["D01", formula if use_formula else corrected_na, 70, 10],
         ["D03", 300, 80, 30],
@@ -232,7 +232,7 @@ def test_pairing_confirmation_is_explicit_serializable_and_clears_only_one_issue
 
 def test_unpaired_formula_still_creates_unresolved_formula_issue(tmp_path):
     raw_rows = [
-        ["皇甫川 地下水 原始检测", None, None],
+        ["示例区 地下水 原始检测", None, None],
         ["样品编号", "Na (mg/L)", "Cl (mg/L)", "SO4 (mg/L)"],
         ["D02", 200, 60, 20],
     ]

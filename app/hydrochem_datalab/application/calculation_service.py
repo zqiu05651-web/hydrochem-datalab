@@ -5,7 +5,7 @@ from dataclasses import asdict
 from pathlib import Path
 from uuid import uuid4
 from io_excel import read_workbook
-from core.constants import IONS
+from core.constants import DEFAULT_CATIONS, IONS
 from layout_detect import detect_layout
 from formula_pairing import pair_workbook_sheets
 from core.consistency import compute_cbe_verified, ConsistencyError
@@ -112,7 +112,11 @@ class CalculationService(PreparationService):
             return {'ready': not inputs.detection_report.blocking_reasons,
                 'reasons': list(inputs.detection_report.blocking_reasons),
                 'source': pack_frame(inputs.source_df), 'meq': pack_frame(inputs.df_meq),
-                'units': inputs.units_map, 'provenance': list(inputs.provenance)}
+                'units': inputs.units_map, 'provenance': list(inputs.provenance),
+                # B2: 规范化身份与每列报告基准随预览一并给出，警告不静默。
+                'normalized_source': pack_frame(inputs.normalized_df),
+                'reporting_bases': dict(inputs.basis_map),
+                'basis_warnings': list(inputs.basis_warnings)}
         except CalculationBlocked as exc:
             return {'ready': False, 'reasons': [str(exc)], 'provenance': []}
 
@@ -173,12 +177,26 @@ class CalculationService(PreparationService):
                     'outcome': 'blocked', 'status': 'blocked'}
                 try:
                     inputs = self._inputs(view, batch_id, branch, oid)
-                    result = compute_cbe_verified(inputs.source_df, inputs.units_map, inputs.df_meq,
-                        thresholds, trace_table=inputs.trace_table, detection_report=inputs.detection_report)
+                    # B2: 一致性验证与 CBE 吃规范化离子 mg/L 身份（基准换算已在
+                    # 单位阶段完成并审计）；原始报告值/单位/基准保留在 provenance
+                    # 与 source 信封中。NH4 已声明输入时进 CBE（初始约定：
+                    # 进 CBE 与分类、不进 TDS 估算），NO2 仍为可选默认不参与。
+                    cations = tuple(DEFAULT_CATIONS) + (
+                        ('NH4',) if 'NH4' in inputs.df_meq.columns else ())
+                    result = compute_cbe_verified(
+                        inputs.normalized_df,
+                        {ion: 'mg/L' for ion in inputs.units_map}, inputs.df_meq,
+                        thresholds, trace_table=inputs.trace_table,
+                        detection_report=inputs.detection_report, cations=cations)
                     artifact.update(value=pack_verified(result), outcome='completed', status='completed',
                         provenance=list(inputs.provenance), source=envelope('calculation_source', {
                             'source': pack_frame(inputs.source_df), 'meq': pack_frame(inputs.df_meq),
-                            'units': inputs.units_map}), report=pack_report(inputs.detection_report))
+                            'units': inputs.units_map,
+                            'normalized_source': pack_frame(inputs.normalized_df),
+                            'normalized_units': {ion: 'mg/L' for ion in inputs.units_map},
+                            'reporting_bases': dict(inputs.basis_map),
+                            'basis_warnings': list(inputs.basis_warnings)}),
+                        report=pack_report(inputs.detection_report))
                 except (CalculationBlocked, ConsistencyError) as exc:
                     artifact['reasons'] = [str(exc)]
                     artifact['error_type'] = type(exc).__name__
@@ -404,4 +422,31 @@ class CalculationService(PreparationService):
             raise ValidationError('样品不属于当前结果')
         explanation = result.explain_with_trace(sample_id, self._traces(batch['preparation']))
         explanation['input_provenance'] = [p for p in artifact['provenance'] if p['sample_id'] == sample_id]
+        # B2: 逐离子解释带报告基准审计（原始值取 provenance，不用规范化值冒充原始值）
+        audit_by_ion = {p['ion']: p for p in explanation['input_provenance']}
+        for item in explanation.get('ions', []):
+            audit = audit_by_ion.get(item.get('ion'))
+            if audit:
+                item.update({
+                    'raw_value': audit.get('analysis_value'),
+                    'raw_unit': audit.get('source_unit'),
+                    'reporting_basis': audit.get('reporting_basis'),
+                    'basis_verification_state': audit.get('basis_verification_state'),
+                    'normalized_mg_per_l': audit.get('normalized_mg_per_l'),
+                    'normalized_meq_per_l': audit.get('normalized_meq_per_l'),
+                    'basis_factor_to_ion_mg': audit.get('basis_factor_to_ion_mg'),
+                    'basis_conversion_rationale': audit.get('basis_conversion_rationale'),
+                    'derived': audit.get('derived', False),
+                    'identity': audit.get('identity'),
+                    # 批 06 五轴 + 采用值回溯原文（raw_value 为采用值）。
+                    'declared_source_nature': audit.get('declared_source_nature'),
+                    'source_verification_state': audit.get('source_verification_state'),
+                    'authorization': audit.get('authorization'),
+                    'independence': audit.get('independence'),
+                    'source_label': audit.get('source_label'),
+                    'original_raw_text': audit.get('original_raw_text'),
+                    'original_value': audit.get('original_value'),
+                    'adopted_value': audit.get('adopted_value'),
+                    'correction': audit.get('correction'),
+                })
         return explanation

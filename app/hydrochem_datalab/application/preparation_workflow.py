@@ -6,6 +6,7 @@ from . import importing
 from .errors import ValidationError
 from .confirmation_policy import fingerprint, formal
 from .preparation_models import SCHEMA, FUTURE
+from core.reporting_basis import detect_basis_suggestion
 
 def empty():
     return {'schema':SCHEMA,'mapping_valid':False,'mapping':None,'input_declarations':[],
@@ -74,6 +75,14 @@ def declaration_defaults(snapshot,mapping,parse_fingerprint,previous):
             'column_role':'sample' if index==mapping['settings']['sample_column'] else 'input' if metric else 'reference',
             'metric_suggestion':col['frozen_match'],'metric_selection':metric,
             'unit_selection':None,'source_nature_selection':'unverified','raw_unit_evidence':evidence,
+            # B2: 报告基准选择与表头证据（建议不代替正式声明；旧声明无此字段时按表头回退解析）
+            'reporting_basis_selection':None,
+            # R02: 表头明示基准与声明冲突时的显式覆盖理由（逐列留痕）。
+            'reporting_basis_override_reason':None,
+            'reporting_basis_suggestion':detect_basis_suggestion(col['header'],metric)[0],
+            'raw_basis_evidence':([{'text':detect_basis_suggestion(col['header'],metric)[1],
+                'source':'header','row':mapping['settings']['header_row']}]
+                if detect_basis_suggestion(col['header'],metric)[1] else []),
             'axis_reviews':{},'source_observations':{'formula_rows':[r for r,c in zip(mapping['included_rows'],cells) if c['is_formula'] is True],
                 'constant_rows':[r for r,c in zip(mapping['included_rows'],cells) if c['is_formula'] is False and c['raw_text'].strip()],
                 'unknown_rows':[r for r,c in zip(mapping['included_rows'],cells) if c['is_formula'] is None]},
@@ -81,23 +90,33 @@ def declaration_defaults(snapshot,mapping,parse_fingerprint,previous):
         if index in old:
             d['unit_selection']=old[index]['unit_selection']
             d['source_nature_selection']=old[index]['source_nature_selection']
+            d['reporting_basis_selection']=old[index].get('reporting_basis_selection')
+            d['reporting_basis_override_reason']=old[index].get(
+                'reporting_basis_override_reason')
             d['axis_reviews']=copy.deepcopy(old[index]['axis_reviews'])
             d['supersedes_declaration_id']=old[index]['declaration_id']
             if metric!=old[index]['metric_selection']:
                 d['axis_reviews'].pop('metric',None)
                 d['axis_reviews'].pop('unit',None)
+                d['axis_reviews'].pop('reporting_basis',None)
+                d['reporting_basis_selection']=None
+                # 改指标后旧冲突理由失效，不得沿用到新指标。
+                d['reporting_basis_override_reason']=None
         result.append(d)
     return result
 
 def axis_target(declaration,axis):
     result={k:declaration[k] for k in ('source_file_sha256','sheet','column_index','row_scope','parse_fingerprint')}
     result['axis']=axis
-    if axis=='unit':
+    if axis in ('unit','reporting_basis'):
         result['metric_selection']=declaration['metric_selection']
     return result
 
 def axis_value(d,axis):
-    return d[{'metric':'metric_selection','unit':'unit_selection','source_nature':'source_nature_selection'}[axis]]
+    # .get: 旧项目声明缺少新轴字段时返回 None（未解析），不假装已声明。
+    return d.get({'metric':'metric_selection','unit':'unit_selection',
+        'source_nature':'source_nature_selection',
+        'reporting_basis':'reporting_basis_selection'}[axis])
 
 def effective_axis(d,axis,reviews):
     record=next((r for r in reviews if r['review_id']==d['axis_reviews'].get(axis)),None)

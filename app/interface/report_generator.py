@@ -1,18 +1,28 @@
 """水化学分析与质控 HTML 报告生成器（自包含、可打印/另存为 PDF）。"""
 from __future__ import annotations
 
+import copy
 from datetime import datetime
 import html
+import re
 from typing import Any
 
+from anonymization import anon_map, scrub_obj
+from ph_origin import ph_label, ph_summary
 from hydrochem_insights import (assess_data_quality, render_cbe_balance_svg,
                                render_gibbs_svg, render_piper_svg)
 
 
 def _fmt(val: float | None, fmt: str = ".2f") -> str:
-    if val is None:
+    if val is None or isinstance(val, bool):
         return "—"
-    return format(val, fmt)
+    try:
+        num = float(val)
+    except (TypeError, ValueError):
+        return "—"
+    if num != num or num in (float("inf"), float("-inf")):
+        return "—"
+    return format(num, fmt)
 
 
 def _badge(status: str) -> str:
@@ -42,15 +52,63 @@ def build_html_report(
     object_id: str = "",
     revision_id: str = "",
     notice_lines: list[str] | None = None,
+    show_piper_labels: bool = True,
+    anonymous_charts: bool = False,
+    anonymous_report: bool = False,
 ) -> str:
-    """生成高颜值、自包含的 HTML 水化学分析报告，浏览器打开即可打印或另存为 PDF。"""
+    """生成高颜值、自包含的 HTML 水化学分析报告，浏览器打开即可打印或另存为 PDF。
+
+    R10：anonymous_report=True 时整份报告匿名——正文样品表、QC、
+    AI 解读、双重验证、SI 表中的原样品编号统一替换为样品N（与图件
+    同序），项目/批次/操作者/对象与修订标识不进分享件；治理声明
+    （未核实/模拟等标签）保留不弱化。下载前由调用方以
+    share_precheck_text 复检，命中残留即阻断下载。
+    """
+    if anonymous_report:
+        anonymous_charts = True
+        # R10（Grok 三审）：短编号字段级/指代式匿名，程序生成内容
+        # （gb14848/分类/数值/计数）不参与短编号替换；项目/批次/
+        # 操作人/地区/对象/修订即使很短亦按长标识全文替换。
+        _id_map = anon_map([p.get("sample_id", "") for p in profiles])
+        _long_map = {}
+        for _ident, _repl in ((project_name, "匿名项目"),
+                              (batch_name, "匿名批次"),
+                              (actor, "—"), (region, "（地区已脱敏）"),
+                              (object_id, "（标识已脱敏）"),
+                              (revision_id, "（标识已脱敏）")):
+            if _ident:
+                _long_map[str(_ident)] = _repl
+        from hydrochem_insights import cbe_pass_stats
+        anonymous_profiles = scrub_obj(copy.deepcopy(profiles), _id_map, _long_map,
+                                       key="profiles")
+        if cbe_pass_stats(profiles) != cbe_pass_stats(anonymous_profiles) or any(
+                any(before.get(field) != after.get(field) for field in
+                    ("cbe_thresholds", "cbe_pct", "status"))
+                for before, after in zip(profiles, anonymous_profiles, strict=True)):
+            raise ValueError("匿名处理改变 CBE 判级依据，已阻断报告生成")
+        profiles = anonymous_profiles
+        qc_findings = scrub_obj(copy.deepcopy(qc_findings), _id_map, _long_map)
+        ai_diagnosis = scrub_obj(ai_diagnosis, _id_map, _long_map)
+        dual_verify = scrub_obj(copy.deepcopy(dual_verify), _id_map, _long_map)
+        dual_verify_batch = scrub_obj(copy.deepcopy(dual_verify_batch),
+                                      _id_map, _long_map)
+        phreeqc_si = scrub_obj(copy.deepcopy(phreeqc_si), _id_map, _long_map)
+        notice_lines = scrub_obj(copy.deepcopy(notice_lines),
+                                 _id_map, _long_map)
+        project_name = "匿名项目"
+        batch_name = "匿名批次"
+        actor = "—"
+        region = ""
+        object_id = ""
+        revision_id = ""
+
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     total = len(profiles)
-    passed = sum(1 for p in profiles if p.get("status") == "合格")
-    warned = sum(1 for p in profiles if p.get("status") == "警告")
-    failed = sum(1 for p in profiles if p.get("status") == "不合格")
-    pass_rate = (passed / total * 100.0) if total else 0.0
     dq = assess_data_quality(profiles, qc_findings)
+    # 批 B（R07）：KPI 与评估共用双分母口径（cbe_pass_stats 数值判级），
+    # 不再单独按 status 文本算单分母合格率。
+    passed = dq["cbe_passed"]
+    pass_rate = dq["cbe_pass_rate"]
 
     # 统计主要水化学类型
     type_counts: dict[str, int] = {}
@@ -59,9 +117,12 @@ def build_html_report(
         type_counts[wt] = type_counts.get(wt, 0) + 1
     top_type = max(type_counts.items(), key=lambda x: x[1])[0] if type_counts else "—"
 
-    piper_svg = render_piper_svg(profiles)
-    gibbs_svg = render_gibbs_svg(profiles)
-    cbe_svg = render_cbe_balance_svg(profiles)
+    # R10：匿名图件与整份匿名报告分治；仅 anonymous_charts 时正文
+    # 仍为本地完整件，anonymous_report 时正文一并匿名（见上）。
+    piper_svg = render_piper_svg(profiles, show_labels=show_piper_labels,
+                                 anonymous=anonymous_charts)
+    gibbs_svg = render_gibbs_svg(profiles, anonymous=anonymous_charts)
+    cbe_svg = render_cbe_balance_svg(profiles, anonymous=anonymous_charts)
 
     def _src_badge(source: str | None) -> str:
         if source == "实测":
@@ -77,18 +138,25 @@ def build_html_report(
         gb_color = "#166534" if gb.get("ok") is True else ("#b91c1c" if gb.get("ok") is False else "#64748b")
         tds_source = p.get("tds_source") or ("估算" if p.get("tds_estimated") else ("实测" if p.get("tds") is not None else None))
         ec_source = p.get("ec_source") or ("实测" if p.get("EC") is not None else None)
+        ec_orig = ""
+        if p.get("ec_original_value") is not None and p.get("ec_original_unit") not in (None, "µS/cm"):
+            ec_orig = (f'<div style="font-size:11px;color:#64748b;">原报 '
+                       f'{_fmt(p.get("ec_original_value"), ".4g")} {html.escape(str(p["ec_original_unit"]))}'
+                       f'，已换算</div>')
+        prov_labels = "；".join(p.get("provenance_labels") or []) or "—"
         rows_html.append(
             f"<tr>"
-            f"<td><strong>{html.escape(p['sample_id'])}</strong></td>"
+            f'<td><strong class="hc-sample-id">{html.escape(p["sample_id"])}</strong></td>'
             f"<td>{html.escape(p.get('water_body') or water_body)}</td>"
             f"<td>{_badge(p.get('status', ''))}</td>"
-            f"<td>{_fmt(p.get('cbe_pct'), '+.2f')}%</td>"
+            f"<td>{(_fmt(p.get('cbe_pct'), '+.2f') + '%') if _fmt(p.get('cbe_pct'), '+.2f') != '—' else '—'}</td>"
             f"<td>{_fmt(p.get('sum_cation'))}</td>"
             f"<td>{_fmt(p.get('sum_anion'))}</td>"
             f"<td><span style='font-weight:600;color:#0f172a;'>{html.escape(p.get('water_type', '—'))}</span></td>"
             f"<td>{_fmt(p.get('tds'), '.1f')} {_src_badge(tds_source)}</td>"
-            f"<td>{_fmt(p.get('EC'), '.1f')} {_src_badge(ec_source)}</td>"
+            f"<td>{_fmt(p.get('EC'), '.1f')} {_src_badge(ec_source)}{ec_orig}</td>"
             f"<td>{_fmt(p.get('pH'), '.2f')}</td>"
+            f"<td style='font-size:12px;'>{html.escape(prov_labels)}</td>"
             f"<td style='color:{gb_color};font-size:12px;'>{gb_text}</td>"
             f"</tr>"
         )
@@ -100,9 +168,9 @@ def build_html_report(
         shown_qc = (non_pass or qc_list)[:30]
         qc_rows = "".join(
             f"<tr><td>{html.escape(str(f.get('rule_id', '')))}</td>"
-            f"<td>{html.escape(str(f.get('sample_id', '')))}</td>"
+            f'<td class="hc-sample-id">{html.escape(str(f.get("sample_id", "")))}</td>'
             f"<td>{html.escape(str(f.get('status', '')))}</td>"
-            f"<td>{html.escape(str(f.get('message', '')))}</td></tr>"
+            f'<td class="hc-free-text">{html.escape(str(f.get("message", "")))}</td></tr>'
             for f in shown_qc
         )
         qc_section = f"""
@@ -119,7 +187,7 @@ def build_html_report(
     ai_block = ""
     if ai_diagnosis.strip():
         paragraphs = "".join(
-            f"<p>{html.escape(line)}</p>" if line.strip() else ""
+            f'<p class="hc-free-text">{html.escape(line)}</p>' if line.strip() else ""
             for line in ai_diagnosis.strip().splitlines()
         )
         ai_block = f"""
@@ -135,8 +203,8 @@ def build_html_report(
         dv = dual_verify
         dual_block = f"""
         <section class="card" style="border-color:#c7d2fe;background:#eef2ff;">
-          <h2>四、AI 独立演算与软件内核双重验证（样品：{html.escape(str(dv.get('sample_id', '')))}）</h2>
-          <p class="muted">由 DeepSeek 仅根据原始离子浓度独立换算 meq/L 并计算 CBE，与软件确定性内核结果交叉比对。</p>
+          <h2>四、AI 独立演算与软件内核双重验证（样品：<span class="hc-sample-id">{html.escape(str(dv.get('sample_id', '')))}</span>）</h2>
+          <p class="muted">由 DeepSeek 仅根据原始离子浓度独立换算 meq/L 并计算 CBE，与软件确定性内核结果交叉比对。复核状态：{html.escape({'reconciled': '已机械对账（逐离子/总量/CBE 与程序参考值一致）', 'mismatch': '对账不符，未采用'}.get(dv.get('verification_status'), '未完成复核（缺逐离子清单或旧格式，不算已核对）'))}；计划/实际请求 {html.escape(str(dv.get('planned_runs', '—')))}/{html.escape(str(dv.get('actual_requests', '—')))}。AI 仅作核对，无正式写入权。</p>
           <table>
             <thead><tr><th>指标</th><th>软件内核精确值</th><th>AI 独立演算值</th><th>绝对差值</th></tr></thead>
             <tbody>
@@ -151,10 +219,15 @@ def build_html_report(
 
     if dual_verify_batch:
         _cols = ['样品编号', '软件 ΣC', 'AI ΣC', 'ΔΣC', '软件 ΣA', 'AI ΣA', 'ΔΣA',
-                 '软件 CBE%', 'AI CBE%', 'ΔCBE', '分级', 'CBE极差', '一致率%', '采用', '异常值排除', '结论']
+                 '软件 CBE%', 'AI CBE%', 'ΔCBE', '分级', 'CBE极差', '一致率%', '复核状态', '计划/实际请求', '采用', '异常值排除', '结论']
         _rows = "".join(
             "<tr>" + "".join(
-                f"<td>{html.escape(str(r.get(c))) if r.get(c) is not None else '—'}</td>" for c in _cols
+                (f'<td class="hc-sample-id">{html.escape(str(r.get(c)))}</td>'
+                 if c == '样品编号' else
+                 f'<td class="hc-free-text">{html.escape(str(r.get(c)))}</td>'
+                 if c in ('结论', '异常值排除') and r.get(c) is not None else
+                 f"<td>{html.escape(str(r.get(c))) if r.get(c) is not None else '—'}</td>")
+                for c in _cols
             ) + "</tr>"
             for r in dual_verify_batch)
         _batch_n = dual_verify_batch_runs if isinstance(dual_verify_batch_runs, int) \
@@ -181,12 +254,12 @@ def build_html_report(
         if _prob:
             _prows = "".join(
                 "<tr>"
-                f"<td>{html.escape(str(r.get('样品编号', '—')))}</td>"
+                f'<td class="hc-sample-id">{html.escape(str(r.get("样品编号", "—")))}</td>'
                 f"<td>{_fmt(r.get('AI CBE%'), '+.2f')}</td>"
                 f"<td>{_fmt(r.get('软件 CBE%'), '+.2f')}</td>"
                 f"<td>{_fmt(r.get('ΔCBE'))}</td>"
                 f"<td>{_fmt(r.get('CBE极差'))}</td>"
-                f"<td>{html.escape(str(r.get('未采用原因', '') or '—'))}</td>"
+                f'<td class="hc-free-text">{html.escape(str(r.get("未采用原因", "") or "—"))}</td>'
                 "</tr>"
                 for r in _prob)
             dual_block += f"""
@@ -205,28 +278,32 @@ def build_html_report(
         prov = phreeqc_si.get("provenance") or {}
         si_rows = "".join(
             "<tr>"
-            f"<td>{html.escape(str(r.get('样品编号', '')))}</td>"
+            f'<td class="hc-sample-id">{html.escape(str(r.get("样品编号", "")))}</td>'
             f"<td>{_fmt(r.get('Calcite'), '.4f')}</td>"
             f"<td>{_fmt(r.get('Dolomite'), '.4f')}</td>"
             f"<td>{_fmt(r.get('Gypsum'), '.4f')}</td>"
             f"<td>{_fmt(r.get('Halite'), '.4f')}</td>"
+            f"<td>{html.escape(ph_label(r.get('pH_source')))}</td>"
             f"<td>{html.escape(str(r.get('标记') or ''))}</td>"
             "</tr>"
             for r in phreeqc_si["rows"])
+        _ph_text = html.escape(ph_summary(phreeqc_si["rows"]))
+        _partial_text = ("本表为部分结果（部分样品失败，见软件内清单）；"
+                         if phreeqc_si.get("status") == "partial" else "")
         si_block = f'''
         <section class="card">
           <h2>饱和指数（PHREEQC 扩展计算，参考结果）</h2>
-          <p class="muted">由 PHREEQC {html.escape(str(prov.get('version', '')))}（数据库 {html.escape(str(prov.get('database', 'phreeqc.dat')))}）对本批已核验数据计算，温度 {html.escape(str(prov.get('temperature_c', '')))} °C、pH 实测、pe = 4。SI 为参考结果，不进入审计链；异常标记阈值：方解石 |SI|&gt;1.5、白云石 |SI|&gt;2、石膏/岩盐 SI&gt;0。</p>
+          <p class="muted">由 PHREEQC {html.escape(str(prov.get('version', '')))}（数据库 {html.escape(str(prov.get('database', 'phreeqc.dat')))}）对本批已核验数据计算，温度 {html.escape(str(prov.get('temperature_c', '')))} °C、{_ph_text}、pe = 4。{_partial_text}SI 为参考结果，不进入审计链；异常标记阈值：方解石 |SI|&gt;1.5、白云石 |SI|&gt;2、石膏/岩盐 SI&gt;0。</p>
           <table>
-            <thead><tr><th>样品编号</th><th>方解石 SI</th><th>白云石 SI</th><th>石膏 SI</th><th>岩盐 SI</th><th>异常标记</th></tr></thead>
+            <thead><tr><th>样品编号</th><th>方解石 SI</th><th>白云石 SI</th><th>石膏 SI</th><th>岩盐 SI</th><th>pH 来源</th><th>异常标记</th></tr></thead>
             <tbody>{si_rows}</tbody>
           </table>
         </section>
         '''
 
-    dq_notes = "".join(f"<li>{html.escape(n)}</li>" for n in dq["notes"])
+    dq_notes = "".join(f'<li class="hc-free-text">{html.escape(n)}</li>' for n in dq["notes"])
     dq_remed = "".join(
-        f"<li>【{html.escape(str(r.get('level', '')))}】{html.escape(str(r.get('text', '')))}</li>"
+        f'<li class="hc-free-text">【{html.escape(str(r.get("level", "")))}】{html.escape(str(r.get("text", "")))}</li>' 
         for r in (dq.get("remediation") or []))
     dq_remed_block = (f'<p style="margin:10px 0 0;font-size:13px;"><strong>分级整改建议：</strong></p>'
                       f'<ul style="margin:6px 0 0 18px;font-size:13px;color:#334155;">{dq_remed}</ul>') if dq_remed else ""
@@ -234,9 +311,9 @@ def build_html_report(
     <section class="card">
       <h2>数据可用性与准确性评估</h2>
       <p><strong>综合评级：</strong><span style="color:#0369a1;font-weight:700;">{html.escape(dq['grade'])}</span>
-      &nbsp;|&nbsp; <strong>准确性评分：</strong>{dq['accuracy_score']}/100
+      &nbsp;|&nbsp; <strong>准确性评分（按可算覆盖折算，可算 {dq['cbe_computable']}/{dq['cbe_total']}）：</strong>{dq['accuracy_score']}/100
       &nbsp;|&nbsp; <strong>可用性评分：</strong>{dq['usability_score']}/100</p>
-      <p class="muted">CBE 合格率：{dq['cbe_pass_rate']}% &nbsp;|&nbsp; 平均 |CBE|：{dq['mean_abs_cbe']}% &nbsp;|&nbsp; 最大 |CBE|：{dq['max_abs_cbe']}% &nbsp;|&nbsp; 主要八大离子覆盖率：{dq['ion_coverage_pct']}% &nbsp;|&nbsp; 实测 TDS 覆盖率：{dq['measured_tds_pct']}% &nbsp;|&nbsp; 实测 EC 覆盖率：{dq.get('measured_ec_pct', 0.0)}% &nbsp;|&nbsp; 系统偏差：{html.escape(dq['bias_direction'])} &nbsp;|&nbsp; QC 摘要：{html.escape(dq['qc_summary'])}</p>
+      <p class="muted">CBE 合格率（合格 |CBE|≤{dq.get('cbe_pass_limit', 5):g}%、警告 ≤{dq.get('cbe_warn_limit', 10):g}%）：{html.escape(dq.get('cbe_pass_rate_label') or (str(dq['cbe_pass_rate']) + '%'))} &nbsp;|&nbsp; 平均 |CBE|：{(_fmt(dq['mean_abs_cbe']) + '%') if dq['mean_abs_cbe'] is not None else '—（无可算样品）'} &nbsp;|&nbsp; 最大 |CBE|：{(_fmt(dq['max_abs_cbe']) + '%') if dq['max_abs_cbe'] is not None else '—'} &nbsp;|&nbsp; 主要八大离子覆盖率：{dq['ion_coverage_pct']}% &nbsp;|&nbsp; 实测 TDS 覆盖率：{dq['measured_tds_pct']}% &nbsp;|&nbsp; 实测 EC 覆盖率：{dq.get('measured_ec_pct', 0.0)}% &nbsp;|&nbsp; 系统偏差：{html.escape(dq['bias_direction'])} &nbsp;|&nbsp; QC 摘要：{html.escape(dq['qc_summary'])}</p>
       <ul style="margin:6px 0 0 18px;font-size:13px;color:#334155;">{dq_notes}</ul>
       {dq_remed_block}
     </section>
@@ -244,7 +321,7 @@ def build_html_report(
 
     notice_html = ""
     if notice_lines:
-        items = "".join(f"<li>{html.escape(line)}</li>" for line in notice_lines if line)
+        items = "".join(f'<li class="hc-free-text">{html.escape(line)}</li>' for line in notice_lines if line)
         notice_html = f'<div class="notice"><strong>声明与边界提示：</strong><ul>{items}</ul></div>'
 
     return f"""<!DOCTYPE html>
@@ -304,7 +381,7 @@ def build_html_report(
 
   <section class="kpi-grid">
     <div class="kpi"><div class="label">分析样品总数</div><div class="value">{total}</div></div>
-    <div class="kpi"><div class="label">CBE 合格率</div><div class="value" style="color:#059669;">{pass_rate:.1f}% <span style="font-size:13px;color:#64748b;">({passed}/{total})</span></div></div>
+    <div class="kpi"><div class="label">CBE 合格率（双分母；合格 |CBE|≤{dq.get('cbe_pass_limit', 5):g}%、警告 ≤{dq.get('cbe_warn_limit', 10):g}%）</div><div class="value" style="color:#059669;font-size:16px;">{html.escape(dq.get('cbe_pass_rate_label') or '—')}</div></div>
     <div class="kpi"><div class="label">准确性 / 可用性</div><div class="value" style="font-size:18px;color:#0284c7;">{dq['accuracy_score']} / {dq['usability_score']}</div></div>
     <div class="kpi"><div class="label">主导水化学类型</div><div class="value" style="font-size:17px;">{html.escape(top_type)}</div></div>
   </section>
@@ -323,11 +400,11 @@ def build_html_report(
 
   <section class="card">
     <h2>二、样品水化学指标与标准参考明细</h2>
-    <p class="muted">舒卡列夫分类按主要阴阳离子毫克当量 ≥25% 规则确定；国标参考按每个样品的水体类型匹配（地下水 GB/T 14848-2017 III类、地表水 GB 3838-2002 III类、饮用水 GB 5749-2022），仅作快速筛查参考，不替代正式评价。TDS/EC 徽章区分实测（来自导入表）与估算（缺实测时按离子总和近似，仅 TDS）。</p>
+    <p class="muted">舒卡列夫分类按主要阴阳离子毫克当量 ≥25% 规则确定；国标参考按每个样品的水体类型匹配（地下水 GB/T 14848-2017 III类、地表水 GB 3838-2002 III类、饮用水 GB 5749-2022），仅作快速筛查参考，不替代正式评价。TDS/EC 徽章按声明来源性质+核实状态+使用授权区分：实测（声明且正式核对）、公式派生、模拟、外部处理·未独立核实、声明为实测·未核实、估算（缺值时按离子总和近似，仅 TDS）；EC 已按声明单位换算为 µS/cm（原报 mS/cm 时在格内注明原值）。公式派生/模拟/外部不计入实测覆盖率。</p>
     <div style="overflow-x:auto;">
       <table>
         <thead>
-          <tr><th>样品编号</th><th>水体类型</th><th>CBE 判定</th><th>CBE (%)</th><th>ΣC (meq/L)</th><th>ΣA (meq/L)</th><th>舒卡列夫类型</th><th>TDS (mg/L)</th><th>EC (µS/cm)</th><th>pH</th><th>国标参考（按水体类型）</th></tr>
+          <tr><th>样品编号</th><th>水体类型</th><th>CBE 判定</th><th>CBE (%)</th><th>ΣC (meq/L)</th><th>ΣA (meq/L)</th><th>舒卡列夫类型</th><th>TDS (mg/L)</th><th>EC (µS/cm)</th><th>pH</th><th>来源状态标签</th><th>国标参考（按水体类型）</th></tr>
         </thead>
         <tbody>{''.join(rows_html)}</tbody>
       </table>

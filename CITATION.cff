@@ -1,24 +1,14 @@
 cff-version: 1.2.0
-message: "If you use this software, please cite it as below."
-title: "HydroChem DataLab: A provenance-first workbench for hydrochemical water-sample analysis"
+message: "If you use HydroChem, please cite the software and record the exact revision."
+title: "HydroChem"
 type: software
+version: "1.5.0"
 authors:
   - family-names: "Qiu"
     given-names: "Zhi"
-version: "1.0.0"
-date-released: "2026-12-10"
 license: MIT
+abstract: "Python tools for traceable water chemistry workflows, including concentration basis checks and charge balance calculations."
 keywords:
-  - hydrogeochemistry
+  - hydrochemistry
   - groundwater
-  - water quality
-  - charge balance error
-  - data provenance
-abstract: >-
-  HydroChem DataLab is a Streamlit-based workbench for the routine analysis
-  of water samples: import, source-nature declaration with anti-fabrication
-  rules, charge-balance error computation, quality-control rule checks,
-  hydrochemical diagrams, optional AI dual-verification, and pluggable
-  extensions for publication figures (WQChartPy) and saturation indices
-  (PHREEQC), all recorded in a hashed revision chain with an append-only
-  audit trail.
+  - reproducibility

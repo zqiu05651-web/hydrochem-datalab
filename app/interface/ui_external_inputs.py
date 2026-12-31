@@ -37,8 +37,11 @@ def scope_for(prep, columns, project_id, batch_id):
             'source_sha256': first['source_file_sha256'], 'sheet': first['sheet'],
             'parse_fingerprint': first['parse_fingerprint'],
             'columns': sorted(columns), 'rows': list(prep['mapping']['included_rows']),
+            # B2: 授权范围绑定报告基准，基准变更使旧授权失效、不沿用。
             'targets': [{'column': d['column_index'], 'metric': d['metric_selection'],
-                         'unit': d['effective']['unit'], 'row_scope': d['row_scope']} for d in selected]}
+                         'unit': d['effective']['unit'],
+                         'reporting_basis': d['effective'].get('reporting_basis'),
+                         'row_scope': d['row_scope']} for d in selected]}
 
 
 def current_registrations(prep, project_id, batch_id):

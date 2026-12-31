@@ -1,0 +1,49 @@
+name: HydroChem public checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  workbench:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PYTHONUTF8: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONNOUSERSITE: '1'
+      STREAMLIT_BROWSER_GATHER_USAGE_STATS: 'false'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Create isolated environment
+        run: |
+          $venv = Join-Path $env:RUNNER_TEMP 'hc'
+          python -m venv $venv
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $py = Join-Path $venv $(if ($IsWindows) { 'Scripts/python.exe' } else { 'bin/python' })
+          "HC_PY=$py" >> $env:GITHUB_ENV
+          & $py -m pip install -r app/requirements-stage4-bulk.lock.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $py -m pip check
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          & $py -B app/launch.py --check
+      - name: Public unit suite
+        run: '& $env:HC_PY -B ci/units.py general'
+      - name: Native file symlink protection (31)
+        if: ${{ !cancelled() && env.HC_PY != '' }}
+        run: '& $env:HC_PY -B ci/units.py symlink'
+      - name: Synthetic workbench without optional extensions
+        if: ${{ !cancelled() && env.HC_PY != '' }}
+        run: '& $env:HC_PY -B ci/smoke.py'

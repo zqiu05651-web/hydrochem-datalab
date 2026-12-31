@@ -131,7 +131,7 @@ _SYMBOL_TRANSLATE = str.maketrans(
     }
 )
 
-_BASIS_MARKER = re.compile(r"(以n计|以氮计|no3-?n|nh4-?n|no2-?n|-n$)", re.IGNORECASE)
+_BASIS_MARKER = re.compile(r"(以n计|以氮计|no3-?n|nh4-?n|no2-?n|-n$|硝酸盐氮|亚硝酸盐氮|氨氮)", re.IGNORECASE)
 _KNA_PATTERN = re.compile(r"(na\s*\+?\s*k|k\s*\+?\s*na|钠\s*钾|钾\s*钠)", re.IGNORECASE)
 
 
@@ -212,6 +212,10 @@ _RAW_SYNONYMS: dict[str, tuple[str, str, str]] = {
     "sulphate": ("SO4", "high", "ion"),
     "硝酸根": ("NO3", "high", "ion"),
     "硝酸盐": ("NO3", "high", "ion"),
+    # 批 B：硝酸盐氮=以 N 计（基准标记另行要求人工确认）；以硝酸盐计=离子计
+    "硝酸盐氮": ("NO3", "high", "ion"),
+    "以硝酸盐计": ("NO3", "high", "ion"),
+    "以硝酸根计": ("NO3", "high", "ion"),
     "nitrate": ("NO3", "high", "ion"),
     "氟离子": ("F", "high", "ion"),
     "氟化物": ("F", "high", "ion"),
@@ -220,9 +224,12 @@ _RAW_SYNONYMS: dict[str, tuple[str, str, str]] = {
     "铵离子": ("NH4", "high", "ion"),
     "铵": ("NH4", "medium", "ion"),
     "铵根": ("NH4", "high", "ion"),
+    "氨氮": ("NH4", "high", "ion"),
     "ammonium": ("NH4", "high", "ion"),
     "亚硝酸根": ("NO2", "high", "ion"),
     "亚硝酸盐": ("NO2", "high", "ion"),
+    "亚硝酸盐氮": ("NO2", "high", "ion"),
+    "以亚硝酸盐计": ("NO2", "high", "ion"),
     "nitrite": ("NO2", "high", "ion"),
 }
 

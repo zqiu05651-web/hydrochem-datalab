@@ -44,23 +44,15 @@ def _extension_status_captions():
             deepseek_service.effective_secrets(_secrets_obj),
             overrides=st.session_state.get('ds_overrides'))
         _verified = bool(_cfg['configured'] and
-                         st.session_state.get('ds_verified_key') == _cfg['api_key'])
+                         st.session_state.get('ds_verified_key') == _cfg['api_key'] and
+                         st.session_state.get('ds_verified_endpoint') == _cfg['base_url'])
         writing = writing_rules.writing_status_label(_cfg['configured'], _verified)
     except Exception:
         writing = '⚪ 未就绪'
     return charts, si, writing
 
-# Keep delivery data separate from any prior workbench preferences/projects.
-if os.environ.get('HYDROCHEM_DATA_HOME'):
-    data_home = Path(os.environ['HYDROCHEM_DATA_HOME']).resolve()
-    workspace_ui.APP_HOME = data_home
-    workspace_ui.PREFERENCES = data_home / 'local_preferences.json'
-    workspace_ui.PROJECTS = data_home / 'projects'
-    workspace_ui.EXPORTS = data_home / 'exports'
-    # v4.3：数据保存位置的「默认位置」同步为数据主目录，保证恢复默认时
-    # 回到这里，而不是 workspace_ui 模块内的写死路径。
-    workspace_ui.DEFAULT_PROJECTS = workspace_ui.PROJECTS
-    workspace_ui.DEFAULT_EXPORTS = workspace_ui.EXPORTS
+# The workspace resolves its data paths at module initialization. Streamlit
+# reruns must not reset preferences or mutate a shared module's program root.
 
 
 try:

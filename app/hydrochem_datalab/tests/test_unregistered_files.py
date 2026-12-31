@@ -5,10 +5,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
-UNFROZEN_ALLOWLIST = {
-    "core/__init__.py": "Existing package exports; absent from the frozen stage1/2a/2b1 manifests.",
-    "scripts/check_phase1.py": "Existing manual stage1 diagnostic script, not a production calculation entry.",
-}
+UNFROZEN_ALLOWLIST = {}
 
 
 def _registered_files(root):

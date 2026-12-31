@@ -160,8 +160,55 @@ def canonical_target(state, batch_id, purpose, target):
     raise ValidationError('不支持的依据目标')
 
 
-def validate_profile(profile, batch):
-    exact(profile, ('water_types', 'references', 'review_state', 'reason', 'actor', 'recorded_at'), 'QC配置')
+def _reference_candidates(batch):
+    """批 07：本批全部候选参考格 {(sample, metric): [binding-ready rows]}。
+
+    行身份由纳入行 + 样品列原值确定；同一 (样品, 指标) 可有多行候选
+    （重复样品行选源），但跨样品/跨指标的原格永不属于该键。
+    """
+    prep = batch.get('preparation', {})
+    mapping = prep.get('mapping', {})
+    snapshot = batch.get('import_parse', {}).get('snapshot', {})
+    source = batch.get('source', {}).get('sha256')
+    reviews = prep.get('review_records', [])
+    from application.preparation_workflow import effective_axis
+    candidates = {}
+    if not snapshot.get('cells') or not mapping.get('settings'):
+        return candidates
+    for d in prep.get('input_declarations', []):
+        metric = effective_axis(d, 'metric', reviews) or d.get('metric_selection')
+        if metric not in ('TDS', 'pH', 'EC'):
+            continue
+        for row in mapping.get('included_rows', []):
+            cell = snapshot['cells'][row-1][d['column_index']-1]
+            sample = snapshot['cells'][row-1][mapping['settings']['sample_column']-1]['raw_text'].strip()
+            payload = {'source_sha256': source, 'sheet': snapshot['sheet'], 'cell': cell['address']}
+            candidates.setdefault((sample, metric), []).append({
+                'reference_id': hashlib.sha256(app_storage.canonical_bytes(payload)).hexdigest(),
+                'sample_id': sample, 'metric': metric, 'physical_row': row,
+                'cell': cell['address'], 'column': d['column_index'],
+                'source_sha256': source, 'sheet': snapshot['sheet']})
+    return candidates
+
+
+def validate_profile(profile, batch, *, project_id=None, batch_id=None, strict_binding=True):
+    fields = {'water_types', 'references', 'review_state', 'reason', 'actor', 'recorded_at'}
+    if 'inherited_from' in profile:
+        fields.add('inherited_from')
+    exact(profile, fields, 'QC配置')
+    inherited = profile.get('inherited_from')
+    if inherited is not None:
+        if (not isinstance(inherited, dict)
+                or set(inherited) - {'profile_id', 'batch_id', 'reference_keys', 'water_type_samples'}
+                or not isinstance(inherited.get('profile_id'), str) or not inherited['profile_id']
+                or not isinstance(inherited.get('batch_id'), str) or not inherited['batch_id']
+                or not isinstance(inherited.get('reference_keys', []), list)
+                or not isinstance(inherited.get('water_type_samples', []), list)
+                or any(not isinstance(k, str) for k in inherited.get('reference_keys', []))
+                or any(not isinstance(k, str) for k in inherited.get('water_type_samples', []))):
+            raise ValidationError('QC配置继承记录结构非法')
+        if inherited.get('reference_keys') and batch_id is not None and inherited['batch_id'] != batch_id:
+            raise ValidationError('参考格绑定本批采样行，不可跨批继承；跨批只能显式继承水体分组')
     samples = batch.get('preparation', {}).get('mapping', {}).get('sample_ids', [])
     if profile['review_state'] not in ('user_confirmed', 'provisional') or len(profile['reason'].strip()) < 5:
         raise ValidationError('QC配置需明确状态与至少5字原因')
@@ -170,28 +217,49 @@ def validate_profile(profile, batch):
         raise ValidationError('水体类型范围非法')
     if not isinstance(profile['references'], dict):
         raise ValidationError('参考配置必须为字典')
+    candidates = _reference_candidates(batch)
     for key, value in profile['references'].items():
         if key not in {s + '|' + m for s in samples for m in ('TDS', 'pH', 'EC')}:
-            raise ValidationError('参考配置范围非法；TEMP仅作参考')
-        if (not isinstance(value, dict) or set(value) - {'reference_id', 'role', 'participates', 'reason', 'evidence_refs'} or
-                value.get('role', 'unknown') not in ROLES or type(value.get('participates', True)) is not bool or
-                len(value.get('reason', '').strip()) < 5):
-            raise ValidationError('参考选源/角色/参与状态及原因非法')
+            raise ValidationError(f'参考配置范围非法：{key}；TEMP仅作参考')
+        sample, metric = key.rsplit('|', 1)
+        if (not isinstance(value, dict)
+                or set(value) - {'reference_id', 'role', 'participates', 'reason', 'evidence_refs', 'binding'}
+                or value.get('role', 'unknown') not in ROLES or type(value.get('participates', True)) is not bool
+                or not isinstance(value.get('reason', ''), str) or len(value.get('reason', '').strip()) < 5
+                or not isinstance(value.get('evidence_refs', []), list)):
+            raise ValidationError(f'参考选源/角色/参与状态及原因非法：{sample}·{metric}，逐格须明确参与状态与至少5字理由')
         if value.get('role') == 'nonindependent_derived' and value.get('participates', True):
             raise ValidationError('已确认为非独立派生的参考值不能恢复为独立比较；须先更正角色并留记录')
-        snapshot = batch.get('import_parse', {}).get('snapshot', {})
-        source = batch.get('source', {}).get('sha256')
-        metric = key.split('|', 1)[1]
-        declarations = [d for d in batch.get('preparation', {}).get('input_declarations', [])
-                        if d.get('metric_selection') == metric]
-        valid_refs = set()
-        for d in declarations:
-            for row in batch.get('preparation', {}).get('mapping', {}).get('included_rows', []):
-                cell = snapshot['cells'][row-1][d['column_index']-1]
-                payload = {'source_sha256': source, 'sheet': snapshot['sheet'], 'cell': cell['address']}
-                valid_refs.add(hashlib.sha256(app_storage.canonical_bytes(payload)).hexdigest())
-        if value.get('reference_id') not in valid_refs:
-            raise ValidationError('配置引用的非离子原格不属于当前来源/范围')
+        own = candidates.get((sample, metric), [])
+        match = [c for c in own if c['reference_id'] == value.get('reference_id')]
+        if not match:
+            if not strict_binding:
+                continue
+            elsewhere = [c for rows in candidates.values() for c in rows
+                         if c['reference_id'] == value.get('reference_id')]
+            where = ('；该原格实际属于 ' + '、'.join(
+                f"{c['sample_id']}·{c['metric']}·{c['cell']}（第{c['physical_row']}行）"
+                for c in elsewhere)) if elsewhere else '；该原格不在本批候选参考格中'
+            raise ValidationError(
+                f'QC配置参考格绑定不符：{sample}·{metric} 引用的原格不属于'
+                f'本样品该指标的采样行{where}，提交前已拒绝，请在本样品行内重新选源')
+        binding = value.get('binding')
+        if binding is None and strict_binding:
+            raise ValidationError(f'QC配置参考格缺少完整绑定：{sample}·{metric}，须经保存路径逐格绑定后提交')
+        if binding is not None:
+            if not isinstance(binding, dict):
+                raise ValidationError(f'参考格绑定结构非法：{sample}·{metric}')
+            expected = {**match[0],
+                        'sampling_event_id': f"{batch_id}:row:{match[0]['physical_row']}" if batch_id else binding.get('sampling_event_id')}
+            if project_id is not None:
+                expected['project_id'] = project_id
+            if batch_id is not None:
+                expected['batch_id'] = batch_id
+            mismatched = [k for k, v in expected.items() if k in binding and binding[k] != v]
+            if mismatched or (strict_binding and set(binding) != set(expected)):
+                raise ValidationError(
+                    f"QC配置参考格绑定不符：{sample}·{metric}·{match[0]['cell']}"
+                    f"（第{match[0]['physical_row']}行）绑定字段不一致：{'、'.join(mismatched) or '字段集合'}")
 
 
 def validate_evidence_state(state, project_id, batch_id, quality, *, previous=None):
@@ -469,11 +537,53 @@ class QualityService(ApprovedCalculationService):
                 end='manual_confirmation_recorded', object_type='evidence_verification')
 
     def save_quality_profile(self, batch_id, profile, *, command_id, expected_revision):
-        exact(profile, ('water_types', 'references', 'review_state', 'reason'), 'QC配置提交')
+        fields = {'water_types', 'references', 'review_state', 'reason'}
+        if isinstance(profile, dict) and 'inherited_from' in profile:
+            fields.add('inherited_from')
+        exact(profile, fields, 'QC配置提交')
         with self.repository.lock():
             view, batch = self._quality_batch(batch_id, expected_revision, writable=True)
             value = {**copy.deepcopy(profile), 'actor': self.repository.actor, 'recorded_at': now()}
-            validate_profile(value, batch)
+            value.setdefault('inherited_from', None)
+            inherited = value['inherited_from']
+            if inherited is not None:
+                # 显式继承必须可查：来源配置须真实存在于本项目指定批次，
+                # 继承项须与来源逐项一致；参考格跨批继承直接拒绝。
+                if not isinstance(inherited, dict):
+                    raise ValidationError('QC配置继承记录结构非法')
+                source_batch = view.state['batches'].get(inherited.get('batch_id'))
+                source_profile = (source_batch or {}).get('quality', {}).get(
+                    'profiles', {}).get(inherited.get('profile_id'))
+                if not source_profile:
+                    raise ValidationError('QC配置继承来源不存在：请指明本项目内真实的来源批次与配置编号')
+                source_value = source_profile['value']
+                for key in inherited.get('reference_keys', []):
+                    if inherited['batch_id'] != batch_id:
+                        raise ValidationError('参考格绑定本批采样行，不可跨批继承；跨批只能显式继承水体分组')
+                    if key not in source_value.get('references', {}):
+                        raise ValidationError(f'继承的参考格设置不在来源配置中：{key}')
+                    mine = value['references'].get(key, {})
+                    theirs = source_value['references'][key]
+                    if any(mine.get(k) != theirs.get(k) for k in ('reference_id', 'role', 'participates')):
+                        raise ValidationError(f'继承的参考格设置与来源配置不一致：{key}，已改动项请勿标为继承')
+                for sample in inherited.get('water_type_samples', []):
+                    if value['water_types'].get(sample) != source_value.get('water_types', {}).get(sample) \
+                            or sample not in source_value.get('water_types', {}):
+                        raise ValidationError(f'继承的水体分组与来源配置不一致：{sample}')
+            # 服务端逐格填充完整绑定（项目/批次/采样事件/行/样品/指标/原格），
+            # 客户端自带绑定则在 validate_profile 中逐字段核对。
+            candidates = _reference_candidates(batch)
+            for key, setting in value['references'].items():
+                if not isinstance(setting, dict) or 'binding' in setting:
+                    continue
+                sample, metric = key.rsplit('|', 1) if '|' in key else (key, '')
+                match = [c for c in candidates.get((sample, metric), [])
+                         if c['reference_id'] == setting.get('reference_id')]
+                if len(match) == 1:
+                    setting['binding'] = {**match[0], 'project_id': view.project_id,
+                        'batch_id': batch_id,
+                        'sampling_event_id': f"{batch_id}:row:{match[0]['physical_row']}"}
+            validate_profile(value, batch, project_id=view.project_id, batch_id=batch_id)
             def build(state, q, oid):
                 q['profiles'][oid] = {'profile_id': oid, 'value': value, 'sha256': fingerprint(value)}
                 q['profile_id'] = oid
@@ -488,19 +598,34 @@ class QualityService(ApprovedCalculationService):
         batch = view.state['batches'][batch_id]
         self._validate_authorization_scope(view, batch_id)
         q = batch.get('quality', empty_quality())
-        p = q['profiles'].get(q['profile_id'], {}).get('value', {})
+        profile_obj = q['profiles'].get(q['profile_id'], {})
+        p = profile_obj.get('value', {})
+        effective_id = q['profile_id'] if p.get('review_state') == 'user_confirmed' else None
         if p.get('review_state') != 'user_confirmed':
             p = {}
-        context = assemble_context(view, batch_id, request, p, semantic_identity())
+        context = assemble_context(view, batch_id, request, p, semantic_identity(),
+            profile_id=effective_id,
+            profile_sha256=profile_obj.get('sha256') if effective_id else None)
+        context.metadata['configured_profile_id'] = q['profile_id']
         return context, config
 
-    def get_quality_preflight(self, batch_id, *, expected_revision):
+    def get_quality_preflight(self, batch_id, *, expected_revision, branch='raw'):
+        """预检与运行/报告同分支：调用方必须明确选择 raw/corrected。
+
+        branch 默认 raw 仅为旧调用兼容，结果中显式回显所用分支与配置编号，
+        界面须按用户所选分支调用，不得以 raw 预检冒充 corrected 就绪。
+        """
+        if branch not in ('raw', 'corrected'):
+            raise ValidationError('QC预检必须明确分支 raw 或 corrected')
         view, _ = self._quality_batch(batch_id, expected_revision)
         try:
-            ctx, _ = self._context(view, batch_id, {'branch': 'raw'})
+            ctx, _ = self._context(view, batch_id, {'branch': branch})
         except (ValidationError, ValueError) as exc:
-            return {'input_ready': False, 'reasons': [str(exc)], 'revision_id': view.revision_id}
-        return {'input_ready': True, 'context': ctx.metadata, 'reasons': [], 'revision_id': view.revision_id}
+            return {'input_ready': False, 'branch': branch, 'reasons': [str(exc)],
+                    'revision_id': view.revision_id}
+        return {'input_ready': True, 'branch': branch, 'context': ctx.metadata,
+                'profile_id': ctx.metadata.get('profile_id'),
+                'reasons': [], 'revision_id': view.revision_id}
 
     def run_quality_checks(self, batch_id, request, *, command_id, expected_revision):
         with self.repository.lock():
@@ -510,11 +635,18 @@ class QualityService(ApprovedCalculationService):
             deps = input_dependencies(view.state, batch_id)
             payload = {'request': request, 'dependencies': deps, 'identity': identity}
             q = view.state['batches'][batch_id].get('quality', empty_quality())
-            for a in q['artifacts'].values():
-                if a['kind'] == 'quality' and a['request'] == request and artifact_current(view.state, batch_id, a, identity):
-                    if command_id in q['commands']:
-                        break
+            if command_id not in q['commands']:
+                # 只读复用仅当匹配对象正是当前指针；否则显式重跑生成新
+                # 当前对象，不返回与当前指针不一致的旧对象冒充当前。
+                current_id = q['current'].get('quality')
+                a = q['artifacts'].get(current_id) if current_id else None
+                if (a and a['kind'] == 'quality' and a['request'] == request
+                        and artifact_current(view.state, batch_id, a, identity)):
                     return CommandResult(view.revision_id, command_id, a['object_id'], (), reused=True)
+            binding = {'project_id': view.project_id, 'batch_id': batch_id,
+                       'branch': request['branch'], 'profile_id': ctx.metadata.get('profile_id'),
+                       'profile_sha256': ctx.metadata.get('profile_sha256'),
+                       'dependencies': deps, 'source_sha256': ctx.metadata['source_sha256']}
             def build(state, quality, oid):
                 report = frozen_quality(ctx.data, input_file_sha256=ctx.metadata['source_sha256'],
                     units_map=ctx.units, water_types=ctx.metadata['water_types'], cbe_result=ctx.cbe,
@@ -523,8 +655,16 @@ class QualityService(ApprovedCalculationService):
                 quality['artifacts'][oid] = {'object_id': oid, 'kind': 'quality', 'project_id': view.project_id,
                     'batch_id': batch_id, 'status': 'completed', 'dependencies': deps, 'identity': identity,
                     'value': pack_quality(report), 'context': envelope('qc_input_context', ctx.metadata),
-                    'request': copy.deepcopy(request), 'read_revision_id': view.revision_id, 'invalidation_reason': None}
+                    'request': copy.deepcopy(request), 'read_revision_id': view.revision_id,
+                    'invalidation_reason': None, 'binding': {**binding, 'quality_object_id': oid,
+                    'quality_run_id': report.run_id}}
                 quality['current']['quality'] = oid
+                # 新 QC 成为当前后，源于旧 QC 的诊断不再是当前诊断：
+                # 清除正式指针（历史对象保留），防 Q2 与 D1 错配并列。
+                diag_id = quality['current'].get('diagnostics')
+                diag = quality['artifacts'].get(diag_id) if diag_id else None
+                if diag is not None and diag.get('source_quality_object_id') != oid:
+                    del quality['current']['diagnostics']
             return self._quality_command(view, batch_id, 'quality', payload, build,
                 command_id=command_id, expected_revision=expected_revision,
                 start='quality_control_started', end='quality_control_completed', object_type='quality_report')
@@ -533,25 +673,60 @@ class QualityService(ApprovedCalculationService):
         with self.repository.lock():
             view, batch = self._quality_batch(batch_id, expected_revision, writable=True)
             q = batch.get('quality', empty_quality())
-            source = q['artifacts'].get(quality_object_id)
-            if not source or source['kind'] != 'quality' or not artifact_current(view.state, batch_id, source):
-                raise ValidationError('请选择当前有效的本项目QC对象')
+            source = require_diagnostic_source(view.state, batch_id, q, quality_object_id, view.project_id)
+            source_binding = source.get('binding') or {}
             def build(state, quality, oid):
                 report = frozen_diagnostics(load_quality(source['value']))
                 quality['artifacts'][oid] = {**copy.deepcopy(source), 'object_id': oid, 'kind': 'diagnostics',
                     'value': pack_diagnostics(report), 'source_quality_object_id': quality_object_id,
                     'source_quality_run_id': report.source_quality_run_id,
-                    'source_quality_payload_sha': source['value']['sha256'], 'read_revision_id': view.revision_id}
+                    'source_quality_payload_sha': source['value']['sha256'], 'read_revision_id': view.revision_id,
+                    'binding': {'project_id': view.project_id, 'batch_id': batch_id,
+                        'branch': source['request'].get('branch'),
+                        'profile_id': source_binding.get('profile_id'),
+                        'profile_sha256': source_binding.get('profile_sha256'),
+                        'dependencies': source['dependencies'],
+                        'source_sha256': source_binding.get('source_sha256'),
+                        'source_quality_object_id': quality_object_id,
+                        'source_quality_run_id': report.source_quality_run_id,
+                        'source_quality_payload_sha': source['value']['sha256']}}
                 quality['current']['diagnostics'] = oid
             return self._quality_command(view, batch_id, 'diagnostics', {'quality_object_id': quality_object_id,
                 'quality_sha': source['value']['sha256']}, build, command_id=command_id, expected_revision=expected_revision,
                 start='diagnostics_started', end='diagnostics_completed', object_type='diagnostic_report')
 
     def get_quality_view(self, batch_id, *, expected_revision):
+        """只读查看：重复调用不移动任何正式指针（配置/QC/诊断）。"""
         view, batch = self._quality_batch(batch_id, expected_revision)
         q = copy.deepcopy(batch.get('quality', empty_quality()))
+        current_q = q['artifacts'].get(q['current'].get('quality'))
+        current_d = q['artifacts'].get(q['current'].get('diagnostics'))
+        pair_matches = bool(current_q and current_d
+                            and current_d.get('source_quality_object_id') == current_q['object_id']
+                            and current_q['status'] == 'completed'
+                            and current_d['status'] == 'completed')
+        # 历史配置若含跨样品参考格（批 07 前存入），只读审计定位报告，
+        # 不砖化项目、不静默采用；运行 QC 时由上下文定位拒绝。
+        issues = []
+        profile = q['profiles'].get(q['profile_id'], {}).get('value', {})
+        candidates = _reference_candidates(batch)
+        for key, setting in profile.get('references', {}).items():
+            sample, metric = key.rsplit('|', 1) if '|' in key else (key, '')
+            if not any(c['reference_id'] == setting.get('reference_id')
+                       for c in candidates.get((sample, metric), [])):
+                elsewhere = [c for rows in candidates.values() for c in rows
+                             if c['reference_id'] == setting.get('reference_id')]
+                issues.append({'key': key, 'sample_id': sample, 'metric': metric,
+                    'message': f'{sample}·{metric} 引用的原格不属于本样品该指标的采样行'
+                    + ('；实际属于 ' + '、'.join(
+                        f"{c['sample_id']}·{c['metric']}·{c['cell']}（第{c['physical_row']}行）"
+                        for c in elsewhere) if elsewhere else '')})
         return {'project_id': view.project_id, 'batch_id': batch_id, 'revision_id': view.revision_id,
-                'quality': q, 'mad_notice': MAD_NOTICE, 'diagnostic_notice': DIAGNOSTIC_NOTICE}
+                'quality': q, 'mad_notice': MAD_NOTICE, 'diagnostic_notice': DIAGNOSTIC_NOTICE,
+                'profile_id': q['profile_id'],
+                'current_branch': (current_q or {}).get('request', {}).get('branch'),
+                'current_pair_matches': pair_matches,
+                'reference_binding_issues': issues}
 
     def get_quality_finding_details(self, batch_id, object_id, finding_id, *, expected_revision):
         view = self.get_quality_view(batch_id, expected_revision=expected_revision)
@@ -566,7 +741,9 @@ class QualityService(ApprovedCalculationService):
         context = unpack(a['context'], 'qc_input_context')
         sources = [r for r in context['ions'] if r.get('selected_trace_id') in f.trace_ids]
         references = [r for r in context['references'] if r['sample_id'] == f.sample_id and (r['metric'] == f.field or f.field in ('EC', 'TDS', '电导率', '溶解性总固体'))]
-        return {'object_id': object_id, 'run_id': report.run_id, 'status': a['status'], 'finding': f.to_dict(),
+        return {'object_id': object_id, 'run_id': report.run_id, 'status': a['status'],
+                'branch': a['request'].get('branch'), 'binding': a.get('binding'),
+                'finding': f.to_dict(),
                 'ion_sources': sources, 'references': references, 'context_limitations': context,
                 'audit_events': [e for e in self.query_audit(batch_id=batch_id) if e.get('object_id') == object_id]}
 
@@ -580,6 +757,7 @@ class QualityService(ApprovedCalculationService):
         if len(matches) != 1:
             raise ValidationError('诊断缺失或不唯一')
         return {'diagnostic': matches[0].to_dict(), 'notice': DIAGNOSTIC_NOTICE,
+                'status': a['status'], 'branch': a['request'].get('branch'), 'binding': a.get('binding'),
                 'source_quality_object_id': a['source_quality_object_id'], 'source_quality_run_id': a['source_quality_run_id'],
                 'sources': [self.get_quality_finding_details(batch_id, a['source_quality_object_id'], fid,
                     expected_revision=expected_revision) for fid in matches[0].source_finding_ids]}
@@ -620,3 +798,21 @@ class QualityService(ApprovedCalculationService):
             self._require_verified_evidence(view, batch_id, 'detection_limit',
                 {'kind':'detection_limit','trace_id':tid,'decision':decision}, limit.get('evidence_refs', []))
         return super().run_cleaning(batch_id, policy, command_id=command_id, expected_revision=expected_revision)
+
+
+def require_diagnostic_source(state, batch_id, quality, quality_object_id, project_id):
+    source = quality['artifacts'].get(quality_object_id)
+    if (not source or source.get('kind') != 'quality'
+            or source.get('object_id') != quality_object_id
+            or source.get('batch_id') != batch_id
+            or source.get('project_id') != project_id):
+        raise ValidationError('请选择当前有效的本项目QC对象')
+    eligible = artifact_current(state, batch_id, source)
+    if quality['current'].get('quality') != quality_object_id:
+        detail = '' if eligible else '；该对象同时未通过当前有效性检查'
+        raise ValidationError(
+            '诊断只能源于当前QC对象：所选QC不是当前指针，'
+            '生成后会与当前QC错配并列，已拒绝；请先显式重跑该分支QC' + detail)
+    if not eligible:
+        raise ValidationError('请选择当前有效的本项目QC对象')
+    return source

@@ -32,7 +32,7 @@ def check_environment():
         except (ImportError, importlib.metadata.PackageNotFoundError) as exc:
             problems.append(f'{name}: {type(exc).__name__}')
     if problems:
-        raise RuntimeError('依赖未就绪：\n' + '\n'.join(problems) + '\n请先运行 安装依赖.bat。')
+        raise RuntimeError('依赖未就绪：\n' + '\n'.join(problems) + '\n请先运行 python -m pip install -r app/requirements-stage4-bulk.lock.txt。')
 
 
 def select_port(requested):
@@ -45,6 +45,15 @@ def select_port(requested):
             except OSError:
                 continue
     raise RuntimeError('启动端口已占用；请关闭旧窗口后再启动。')
+
+
+def streamlit_command(port):
+    """Launch on loopback with a consistent light theme."""
+    return [sys.executable, '-X', 'utf8', '-B', '-m', 'streamlit', 'run',
+            str(APP / 'interface/app_workspace.py'),
+            '--server.address=127.0.0.1', f'--server.port={port}',
+            '--server.headless=true', '--browser.gatherUsageStats=false',
+            '--theme.base=light']
 
 
 def main():
@@ -60,15 +69,13 @@ def main():
     port = select_port(args.port)
     data_home = Path(os.environ.get('HYDROCHEM_DATA_HOME') or
                      Path(os.environ.get('LOCALAPPDATA', str(Path.home()))) /
-                     'HydroChem' / 'stage_delivery_20261203').resolve()
+                     'HydroChem' / 'public_1_5_0').resolve()
     logs = data_home / 'logs'
     logs.mkdir(parents=True, exist_ok=True)
     logfile = logs / (time.strftime('%Y%m%d_%H%M%S') + '_' + uuid.uuid4().hex[:6] + '.log')
     env = {**os.environ, 'PYTHONUTF8': '1', 'PYTHONDONTWRITEBYTECODE': '1',
            'PYTHONUNBUFFERED': '1', 'HYDROCHEM_DATA_HOME': str(data_home)}
-    cmd = [sys.executable, '-X', 'utf8', '-B', '-m', 'streamlit', 'run',
-           str(APP / 'interface/app_workspace.py'), '--server.address=127.0.0.1',
-           f'--server.port={port}', '--server.headless=true', '--browser.gatherUsageStats=false']
+    cmd = streamlit_command(port)
     url = f'http://127.0.0.1:{port}'
     print('正在启动。请保留此窗口；按 Ctrl+C 可停止。', flush=True)
     print('数据保存位置：' + str(data_home), flush=True)

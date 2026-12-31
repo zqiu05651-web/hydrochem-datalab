@@ -5,6 +5,8 @@ from dataclasses import asdict, replace
 from pathlib import Path
 from uuid import uuid4
 from core.constants import IONS
+from core.reporting_basis import (REPORTING_BASES, allowed_bases,
+                                  basis_options_text, resolve_declaration_basis)
 from core.duplicate_utils import DuplicateEventResolution, duplicate_event_id, resolve_duplicate_events
 from detection_report import DetectionReport, ConfirmationItem
 from io_excel import read_workbook
@@ -77,6 +79,9 @@ class PreparationService(ProjectService):
     def get_preparation_options():
         return {'basis_types':BASES,'units':('mg/L','mmol/L','meq/L'),
                 'source_natures':('measured','formula_derived','unverified'),
+                # B2: reporting_bases 是报告基准（以离子/元素N/CaCO3/滴定碱度计），
+                # 与 basis_types（核实依据类型）是两回事，不得混用。
+                'reporting_bases':REPORTING_BASES,
                 'fields':tuple(IONS)+('TDS','pH','EC','TEMP'),'version':VERSION}
 
     def preview_preparation(self,batch_id,body):
@@ -189,12 +194,25 @@ class PreparationService(ProjectService):
                 raise ValidationError('声明列不存在')
             for d in declarations:
                 edit=edits.get(str(d['column_index']),{})
-                if not isinstance(edit,dict) or set(edit)-{'unit_selection','source_nature_selection'}:
-                    raise ValidationError('本版仅列级单位；指标请在逐列映射中指定')
+                if not isinstance(edit,dict) or set(edit)-{'unit_selection','source_nature_selection','reporting_basis_selection','reporting_basis_override_reason'}:
+                    raise ValidationError('本版仅列级单位/来源/报告基准；指标请在逐列映射中指定')
                 for key,value in edit.items():
-                    axis='unit' if key=='unit_selection' else 'source_nature'
+                    if key=='reporting_basis_override_reason':
+                        # R02 冲突理由逐列入口：理由变更使基准轴须重新正式核对。
+                        if value is not None and not isinstance(value,str):
+                            raise ValidationError('报告基准冲突覆盖理由必须是文本')
+                        value=(value or '').strip() or None
+                        if d.get(key)!=value:
+                            d['axis_reviews'].pop('reporting_basis',None)
+                        d[key]=value
+                        continue
+                    axis={'unit_selection':'unit','source_nature_selection':'source_nature',
+                          'reporting_basis_selection':'reporting_basis'}[key]
                     if d[key]!=value:
                         d['axis_reviews'].pop(axis,None)
+                        if key=='reporting_basis_selection':
+                            # 改基准后旧冲突理由失效，须按新声明重新填写。
+                            d['reporting_basis_override_reason']=None
                     d[key]=value
                 metric=d['metric_selection']
                 allowed_units=('mg/L',) if metric=='TDS' else ('µS/cm','mS/cm') if metric=='EC' else ('°C',) if metric=='TEMP' else ('无量纲',) if metric=='pH' else ('mg/L','mmol/L','meq/L')
@@ -202,6 +220,28 @@ class PreparationService(ProjectService):
                     raise ValidationError('列单位不适用当前指标；混单位请整理新副本并重导入')
                 if d['source_nature_selection'] not in ('measured','formula_derived','unverified'):
                     raise ValidationError('未知来源性质')
+                basis_selection=d.get('reporting_basis_selection')
+                if basis_selection is not None:
+                    if metric not in IONS:
+                        raise ValidationError('非离子指标不声明报告基准')
+                    if basis_selection not in allowed_bases(metric):
+                        raise ValidationError(
+                            f"{d['column_letter']}列 {metric} 报告基准 {basis_selection!r} "
+                            f"与该离子冲突；可选 {basis_options_text(metric)}")
+                override_reason=d.get('reporting_basis_override_reason')
+                if override_reason:
+                    if basis_selection is None:
+                        raise ValidationError(
+                            f"{d['column_letter']}列未声明报告基准，冲突覆盖理由无所指；"
+                            '请先声明基准')
+                    probe=dict(d)
+                    probe['reporting_basis_override_reason']=None
+                    resolved=resolve_declaration_basis(
+                        probe,[],effective_basis=basis_selection)
+                    if not resolved['basis_conflict']:
+                        raise ValidationError(
+                            f"{d['column_letter']}列表头证据与声明基准无冲突，"
+                            '不得登记冲突覆盖理由')
             prep['evidence_records']=self._evidence(batch,prep,review.get('evidence_records',[]))
             submitted=review.get('reviews',[])
             if not isinstance(submitted,list) or not submitted:
@@ -607,6 +647,25 @@ class PreparationService(ProjectService):
                 return details.get('command_id')
         return None
 
+    def _reused_revocation(self,view,prep,command_id,match):
+        """批08幂等：失败重试按原命令核对，返回原回执不重复提交。
+
+        同 command_id 且载荷一致（match 逐字段核对已登记撤销记录）时
+        返回 reused 回执；同 command_id 载荷不同则明确拒绝。无登记
+        记录时返回 None，走正常路径（新命令重复撤销仍被拒绝）。
+        """
+        entry=next((r for r in prep.get('revocations',[])
+                    if r.get('command_id')==command_id),None)
+        if entry is None:
+            return None
+        if any(entry.get(k)!=v for k,v in match.items()):
+            raise ValidationError('同一command_id不得用于不同输入')
+        intent_path=self.repository.root/'intents'/(command_id+'.json')
+        intent=storage.read_json(intent_path) if intent_path.exists() else {}
+        return CommandResult(intent.get('revision_id',view.revision_id),command_id,
+                             intent.get('object_id'),(intent.get('terminal_event_id'),),
+                             reused=True)
+
     def revoke_confirmation(self,batch_id,revocation,*,command_id,expected_revision):
         """Revoke one currently-effective formal confirmation (Batch6).
 
@@ -625,6 +684,10 @@ class PreparationService(ProjectService):
         with self.repository.lock():
             view,batch=self._batch(batch_id,writable=True)
             prep=copy.deepcopy(batch.get('preparation',workflow.empty()))
+            reused=self._reused_revocation(view,prep,command_id,
+                                           {'review_id':review_id,'reason':reason})
+            if reused is not None:
+                return reused
             revocations=prep.setdefault('revocations',[])
             if any(r['review_id']==review_id for r in revocations):
                 raise ValidationError('该确认已被撤销，不能重复撤销')
@@ -698,6 +761,10 @@ class PreparationService(ProjectService):
         with self.repository.lock():
             view,batch=self._batch(batch_id,writable=True)
             prep=copy.deepcopy(batch.get('preparation',workflow.empty()))
+            reused=self._reused_revocation(view,prep,command_id,
+                                           {'duplicate_event_id':event_id,'reason':reason})
+            if reused is not None:
+                return reused
             revocations=prep.setdefault('revocations',[])
             if any(r.get('duplicate_event_id')==event_id for r in revocations):
                 raise ValidationError('该重复确认已被撤销，不能重复撤销')

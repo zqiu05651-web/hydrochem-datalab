@@ -25,13 +25,13 @@
     },
     {
       "path": "interface/quality_context.py",
-      "bytes": 11096,
-      "sha256": "d9443bbd2c29edd8873dd1188ca330110b80a624f8a6fe8c3df42dfb4dfeb91b"
+      "bytes": 21257,
+      "sha256": "4f7f93b1cadbbf77b1a541a24f3d397e352cac50eff1978b5d57b25a6fbb4fcf"
     },
     {
       "path": "interface/quality_dependencies.py",
-      "bytes": 3833,
-      "sha256": "53af28b48b9458927ea3dc974f7c0fdf162751cbc97fb6ea88cc0af1daec2fe9"
+      "bytes": 8638,
+      "sha256": "da52e7edc475d13b7129b4826b07d1d282ed6ff84166ad1f27a8214fb5e68325"
     },
     {
       "path": "interface/quality_models.py",
@@ -40,23 +40,23 @@
     },
     {
       "path": "interface/quality_service.py",
-      "bytes": 43793,
-      "sha256": "4f6e0ecc609a732b10f7067c89d4c5e57680746dd9cd0bd9b69c05440c8e9f9e"
+      "bytes": 57133,
+      "sha256": "9d3b8476bad354441b67c8834f34c0deac199c95d18d13a295aac2fb7aa4c751"
     },
     {
       "path": "interface/repository_quality.py",
-      "bytes": 9869,
-      "sha256": "ede47d4cd0ef9be7fceb1d6daac8ae9f511badf16ef277d28740aedccf4e6a8a"
+      "bytes": 11904,
+      "sha256": "c1b5bfda78ba56a99894f9b6f695e025fd7a13cd65a502e8ed3c7d75d2406343"
     },
     {
       "path": "interface/ui_approved_calculation.py",
-      "bytes": 19295,
-      "sha256": "9c26a37aaf80cbbfa52d8ecaea945220ce18a38e0b37df2597f242de098ba8bb"
+      "bytes": 24316,
+      "sha256": "ef941503f7e4512d36416eba92639702dec1505938c66ea6d5761de274142e97"
     },
     {
       "path": "interface/ui_external_inputs.py",
-      "bytes": 9468,
-      "sha256": "654213348803cf11fce9173c0cfb6b6d8dbf375e5f89c69dc9cd6a48dc8b2ae6"
+      "bytes": 9673,
+      "sha256": "bb728ffda59c66ffe33091be2c2533b24ec976eabbe667f56fd5cb1338212c21"
     }
   ],
   "verification_policy_fingerprint_inputs": [
@@ -68,5 +68,25 @@
     "interface/repository_quality.py",
     "interface/ui_external_inputs.py",
     "interface/ui_approved_calculation.py"
-  ]
+  ],
+  "compatibility": {
+    "registered_backend_baseline": "a72ed6937491bdc981bbef32cc61d69a2911d33e2b4097bda08af7ba138ea411",
+    "accepted_combinations": [
+      {
+        "running_software_identity": "b86b25e1802b08cf28cdb513724761d6c8fb2af326a128b5f90f5f4e6220236a",
+        "extension_identity": "1e9b54a62edda9c041f71bc12971e54b6cd325706c7f55067ef19da0c0e76af6",
+        "basis": "Owner confirmation for the exact HydroChem 1.5 public runtime and extension identities. No approval of scientific data or historical project migration.",
+        "scope": "HydroChem 1.5 public Windows / QC and diagnostics",
+        "approval_record": {
+          "status": "approved",
+          "approver": "HydroChem project owner",
+          "approval_basis": "Owner confirmation for the exact HydroChem 1.5 public runtime and extension identities. No approval of scientific data or historical project migration.",
+          "decision_id": "public-1.5-b86b25e1802b"
+        },
+        "policy_fingerprint": "730531aa9d107e3266a3ba3cafe3606ca7822f96f19db77f9bb0dc3d6cba9448"
+      }
+    ],
+    "pending_combinations": [],
+    "superseded_registrations": []
+  }
 }

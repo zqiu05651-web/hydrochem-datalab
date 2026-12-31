@@ -1,4 +1,7 @@
-"""v4.1 双重验证契约测试：等效权重表 prompt、temperature 策略、单位拦截、
+"""批 17 注：假回复三元组已改为算术自洽（ΣA 由 ΣC 与 CBE 反解），
+原夹具 ΣC/ΣA/CBE 互不一致正是批 17 内部自洽层要拦截的情形；
+各场景的 CBE 极差/中位数/稳定性意图不变。
+v4.1 双重验证契约测试：等效权重表 prompt、temperature 策略、单位拦截、
 一致分级、5 次中位数 + 分层稳定性闸 + 采用闸。全部离线假 session。"""
 from __future__ import annotations
 
@@ -88,9 +91,9 @@ def test_dual_grade_boundaries():
 
 
 def test_multi_median_spread_and_temp03():
-    sess = ScriptedSession([_json(8.0, 9.2, -6.9), _json(8.1, 9.3, -6.5),
-                            _json(8.1, 9.2, -6.6), _json(8.2, 9.3, -6.4),
-                            _json(8.1, 9.25, -6.55)])
+    sess = ScriptedSession([_json(8.0, 9.1858, -6.9), _json(8.1, 9.2262, -6.5),
+                            _json(8.1, 9.2448, -6.6), _json(8.2, 9.3214, -6.4),
+                            _json(8.1, 9.2355, -6.55)])
     res = ds.dual_verify_cbe_multi("GW-01", IONS, config=CFG, session=sess, software_cbe=-6.57)
     assert res["ok"] is True and res["n_runs"] == 5
     assert res["median"]["cbe_pct"] == -6.55
@@ -101,9 +104,9 @@ def test_multi_median_spread_and_temp03():
 
 def test_multi_unstable_by_relative_spread():
     # ΣC 五次值相对极差 > 3%（绝对极差 0.9 / 中位数 8.1 ≈ 11%）
-    sess = ScriptedSession([_json(7.6, 9.2, -9.5), _json(8.5, 9.2, -3.9),
-                            _json(8.1, 9.2, -6.6), _json(8.1, 9.2, -6.6),
-                            _json(8.1, 9.2, -6.6)])
+    sess = ScriptedSession([_json(7.6, 9.2, -9.5), _json(8.5, 9.1899, -3.9),
+                            _json(8.1, 9.2448, -6.6), _json(8.1, 9.2448, -6.6),
+                            _json(8.1, 9.2448, -6.6)])
     res = ds.dual_verify_cbe_multi("S1", IONS, config=CFG, session=sess, software_cbe=-6.6)
     assert res["adopted"] is False and res["adopt_reason"] == "spread_too_large"
     assert res["stability"] == "unstable"
@@ -112,15 +115,15 @@ def test_multi_unstable_by_relative_spread():
 
 def test_multi_cbe_gate_tiered_by_mineralization():
     # 稀样品：(ΣC+ΣA) 中位数 ≈ 3.0 < 4，CBE 极差 0.8 ≤ 放宽阈值 1.0 → 稳定
-    sess = ScriptedSession([_json(1.48, 1.58, -6.9), _json(1.5, 1.6, -6.1),
-                            _json(1.5, 1.6, -6.5), _json(1.49, 1.59, -6.3),
-                            _json(1.5, 1.6, -6.4)])
+    sess = ScriptedSession([_json(1.48, 1.6994, -6.9), _json(1.5, 1.6949, -6.1),
+                            _json(1.5, 1.7086, -6.5), _json(1.49, 1.6904, -6.3),
+                            _json(1.5, 1.7051, -6.4)])
     res = ds.dual_verify_cbe_multi("DIL", IONS, config=CFG, session=sess, software_cbe=-6.4)
     assert res["cbe_spread_gate"] == 1.0
     assert res["stability"] == "stable" and res["adopted"] is True
     # 高矿化度：同样的 CBE 极差 0.8 > 阈值 0.5 → 不稳定
-    sess2 = ScriptedSession([_json(8.0, 9.2, -6.9), _json(8.1, 9.3, -6.1),
-                             _json(8.1, 9.2, -6.5), _json(8.05, 9.25, -6.3),
+    sess2 = ScriptedSession([_json(8.0, 9.1858, -6.9), _json(8.1, 9.1524, -6.1),
+                             _json(8.1, 9.2262, -6.5), _json(8.05, 9.1325, -6.3),
                              _json(8.1, 9.2, -6.4)])
     res2 = ds.dual_verify_cbe_multi("CONC", IONS, config=CFG, session=sess2, software_cbe=-6.4)
     assert res2["cbe_spread_gate"] == 0.5
@@ -135,7 +138,7 @@ def test_multi_cbe_gate_tiered_by_mineralization():
 
 def test_multi_delta_gate_marks_not_adopted():
     # 五次高度一致（稳定），但中位数与软件差 2.0 > 1.0 → 差异闸不采用
-    sess = ScriptedSession([_json(8.6, 9.0, -4.55)] * 5)
+    sess = ScriptedSession([_json(8.6, 9.4199, -4.55)] * 5)
     res = ds.dual_verify_cbe_multi("S1", IONS, config=CFG, session=sess, software_cbe=-6.57)
     assert res["stability"] == "stable"
     assert res["adopted"] is False and res["adopt_reason"] == "delta_too_large"

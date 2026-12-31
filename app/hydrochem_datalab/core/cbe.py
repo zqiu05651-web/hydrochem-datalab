@@ -93,6 +93,7 @@ from core.constants import (
     STATUS_PASS,
     STATUS_WARNING,
     CBE_BOUNDARY_TOL_PCT,
+    CBE_NEAR_THRESHOLD_PP,
     CBEThresholds,
     get_ion,
     ion_label,
@@ -116,6 +117,7 @@ __all__ = [
     "CBE_ATTR_THRESHOLDS",
     "CBEInputError",
     "classify_cbe",
+    "near_threshold_info",
     "compute_cbe",
     "explain_cbe",
     "cbe_notes",
@@ -218,6 +220,33 @@ def classify_cbe(cbe_pct, thresholds=None, *, pass_limit=None, warn_limit=None):
     if arr.ndim == 0:
         return str(out.item())
     return out
+
+
+def near_threshold_info(cbe_pct, thresholds=None, *, pass_limit=None,
+                        warn_limit=None) -> dict:
+    """近阈值临界标记（修复批 05）：|CBE| 距任一阈值 ≤0.01pp 时标记。
+
+    只呈现、不改变判级：返回 {near_threshold, band_pp,
+    nearest_limit_pct, distance_pp}；不可计算（NaN/inf）不标记。
+    目的是让常数约定差（如 N 14.0067/14.007 的 21ppm）对临界样
+    判级的影响可见，配合未舍入 CBE 与 constants_version 解释。
+    """
+    thr = _resolve_thresholds(thresholds, pass_limit, warn_limit)
+    try:
+        value = float(cbe_pct)
+    except (TypeError, ValueError):
+        value = float("nan")
+    if not np.isfinite(value):
+        return {"near_threshold": False, "band_pp": CBE_NEAR_THRESHOLD_PP,
+                "nearest_limit_pct": None, "distance_pp": None}
+    magnitude = abs(value)
+    nearest = min((thr.pass_limit_pct, thr.warn_limit_pct),
+                  key=lambda limit: abs(magnitude - limit))
+    distance = abs(magnitude - nearest)
+    return {"near_threshold": bool(distance <= CBE_NEAR_THRESHOLD_PP),
+            "band_pp": CBE_NEAR_THRESHOLD_PP,
+            "nearest_limit_pct": float(nearest),
+            "distance_pp": float(distance)}
 
 
 # =====================================================================
@@ -563,7 +592,16 @@ def compute_cbe(
         if nan_ions:
             types.append("缺值")
 
+        near = near_threshold_info(cbe_value, thr)
+        if near["near_threshold"]:
+            parts.append(
+                f"临界：未舍入 CBE={cbe_value:.6f}% 距阈值 "
+                f"{near['nearest_limit_pct']:g}% 仅 {near['distance_pp']:.6f}pp"
+                f"（≤{CBE_NEAR_THRESHOLD_PP:g}pp 临界带，常数版本 "
+                f"{CONSTANTS_VERSION}）；判级规则不变，约定差可影响临界判级")
         trace = {
+            "near_threshold": near["near_threshold"],
+            "near_threshold_detail": near,
             "used": list(usable),
             "excluded": {
                 ion: {"code": code, "text": EXCLUSION_REASON_TEXT.get(code, code)}
@@ -765,6 +803,14 @@ def explain_cbe(result_row: pd.Series) -> dict:
         "ions": ions,
         "excluded": excluded_items,
         "formula": formula,
+        "near_threshold": bool(
+            (trace or {}).get(
+                "near_threshold",
+                near_threshold_info(
+                    cbe_value,
+                    CBEThresholds(**thresholds) if thresholds else None,
+                )["near_threshold"])),
+        "near_threshold_detail": (trace or {}).get("near_threshold_detail"),
         "notes": notes,
         "missing_metadata": missing_metadata,
         "trace_available": trace is not None,

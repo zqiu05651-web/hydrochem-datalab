@@ -60,7 +60,7 @@ def _rows(title: str, corrected: bool):
         records.append(["D07", 180, 13, 76, 28, 360, 0, 106, 96, 18, 1.8, "", "修正表缺少该样品"])
     # Actual blank cell, not a textual or numeric zero.
     records[5][5] = None
-    rows = [[title], ["皇甫川流域水化学检测模拟数据"], ["仅作流程验收，不代表实测结果"], headers, units]
+    rows = [[title], ["示例区流域水化学检测模拟数据"], ["仅作流程验收，不代表实测结果"], headers, units]
     rows.extend(records)
     rows.append(["平均值", None, None, None, None, None, None, None, None, None, None, None, "汇总行"])
     if corrected:

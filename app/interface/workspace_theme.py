@@ -29,10 +29,11 @@ to zero width; the :has() 1240px widening of the main block stays as
 the second layer. Expanded state is untouched.
 """
 CSS = '''<style>
+html {color-scheme:light;}
 html,body,p,label,input,button,select,textarea,h1,h2,h3,h4 {font-family:"Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif!important;}
 body {font-variant-numeric:tabular-nums;}
 /* ---- v4 背景：浅蓝灰渐变 + 两处径向光晕 + 极淡等高线纹理（data-URI SVG 平铺） ---- */
-.stApp {
+.stApp {color:#0f2a3d;
  background-color:#e9f1f6;
  background-image:
   url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='360'%3E%3Cg fill='none' stroke='%230e7490' stroke-opacity='0.055'%3E%3Ccircle cx='88' cy='92' r='26'/%3E%3Ccircle cx='88' cy='92' r='52'/%3E%3Ccircle cx='88' cy='92' r='78'/%3E%3Ccircle cx='292' cy='298' r='22'/%3E%3Ccircle cx='292' cy='298' r='46'/%3E%3Ccircle cx='292' cy='298' r='70'/%3E%3C/g%3E%3C/svg%3E"),
@@ -72,23 +73,115 @@ section[data-testid="stSidebar"][aria-expanded="false"] {
 h1 {font-size:2rem!important;letter-spacing:-.04em;}
 h2 {font-size:1.35rem!important;margin-top:1.6rem;}
 h3 {font-size:1.12rem!important;margin-top:1.3rem;}
-[data-testid="stCaptionContainer"] {line-height:1.6;}
+[data-testid="stCaptionContainer"] {line-height:1.6;color:#42586a;}
+/* R12：浅色背景强制时正文/告警/禁用态显式深色，系统深色主题下不白字落浅底；
+   深浅不混搭：页头/输入框/下拉/表格/标签一并强制浅底深字。 */
+.stApp [data-testid="stMarkdownContainer"],.stApp p,.stApp li {color:#0f2a3d;}
+.stApp h1,.stApp h2,.stApp h3,.stApp h4,.stApp label {color:#0f2a3d!important;}
+[data-testid="stAlert"] {color:#0f2a3d;}
+[data-testid="stHeader"] {background:rgba(243,248,251,.85)!important;color:#0f2a3d!important;}
+[data-testid="stToolbar"],[data-testid="stDecoration"] {color:#0f2a3d!important;}
+[data-testid="stTextInput"] input,[data-testid="stTextArea"] textarea,
+[data-testid="stNumberInput"] input,[data-testid="stDateInput"] input,
+.stApp input,.stApp textarea,.stApp select {
+ background:#ffffff!important;color:#0f2a3d!important;
+ border-color:rgba(110,145,170,.55)!important;}
+[data-testid="stSelectbox"] [data-baseweb="select"] > div,
+[data-testid="stMultiSelect"] [data-baseweb="select"] > div {
+ background:#ffffff!important;color:#0f2a3d!important;}
+[data-baseweb="popover"],[data-baseweb="menu"] {
+ background:#ffffff!important;color:#0f2a3d!important;}
+[data-testid="stDataFrame"],[data-testid="stTable"] {
+ background:#ffffff!important;color:#0f2a3d!important;}
+[data-testid="stDataFrame"] > div {
+ background:#ffffff!important;color:#0f2a3d!important;}
+[data-testid="stTable"] th {
+ background:#eef4f8!important;color:#0f2a3d!important;}
+[data-testid="stTable"] td {
+ background:#ffffff!important;color:#0f2a3d!important;}
+/* R12 深色模式不混搭（固定浅色策略）：代码块/JSON 一并浅底深字，
+   语法高亮 span 的浅色 token 不得落在浅底上。 */
+[data-testid="stCode"],[data-testid="stJson"] {
+ background:#ffffff!important;color:#0f2a3d!important;}
+[data-testid="stCode"] div,[data-testid="stCode"] pre,
+[data-testid="stCode"] code,.stApp pre,.stApp code {
+ background:#f6f9fb!important;color:#0f2a3d!important;}
+[data-testid="stCode"] span {
+ background:transparent!important;color:#0f2a3d!important;}
+/* R12：JSON 白底浅色语法高亮（react-json-view token 类），
+   深色 token 在白底可读，不再全单色压平。实际文字在 token
+   容器内的 span 上，须用后代选择器作用于文字本身，否则上方
+   通用 span 深色规则压过容器继承色、高亮只染容器不染字。 */
+[data-testid="stJson"] div,[data-testid="stJson"] span {
+ background:transparent!important;color:#0f2a3d!important;}
+[data-testid="stJson"] .object-key,
+[data-testid="stJson"] .object-key span {
+ color:#0b5cad!important;font-weight:600;}
+[data-testid="stJson"] .string-value,
+[data-testid="stJson"] .string-value span {color:#137333!important;}
+[data-testid="stJson"] .variable-value,
+[data-testid="stJson"] .variable-value span {color:#7b1fa2!important;}
+[data-testid="stJson"] .rjv-grey,
+[data-testid="stJson"] .rjv-grey span {color:#5b7183!important;}
+[data-testid="stExpander"],[data-testid="stTabs"] {color:#0f2a3d;}
+/* 按钮内 <p> 跟随按钮文字色，不得被 .stApp p 深色规则覆盖
+   （主按钮白字落蓝渐变、禁用态灰字均须生效）。 */
+.stApp button p {color:inherit!important;}
+[data-testid="stButton"] button:disabled,[data-testid="stFormSubmitButton"] button:disabled,
+[data-testid="stDownloadButton"] button:disabled {
+ color:#5b7183!important;background:#dbe7ee!important;opacity:1;}
+[data-testid="stButton"] button:disabled p,
+[data-testid="stButton"] button:disabled span,
+[data-testid="stButton"] button:disabled [data-testid="stMarkdownContainer"],
+[data-testid="stFormSubmitButton"] button:disabled p,
+[data-testid="stFormSubmitButton"] button:disabled span,
+[data-testid="stFormSubmitButton"] button:disabled [data-testid="stMarkdownContainer"],
+[data-testid="stDownloadButton"] button:disabled p,
+[data-testid="stDownloadButton"] button:disabled span,
+[data-testid="stDownloadButton"] button:disabled [data-testid="stMarkdownContainer"] {color:#5b7183!important;}
 [data-testid="stForm"] {border-radius:12px;padding:1.25rem;}
 [data-testid="stButton"] button,[data-testid="stFormSubmitButton"] button {min-height:42px;border-radius:8px;}
 [data-testid="stSidebar"] [data-testid="stButton"] button {min-height:36px;}
-/* 主按钮：青→蓝渐变 + 柔和阴影；次按钮：玻璃描边 */
-button[kind="primary"],[data-testid="stBaseButton-primary"] {
- background:linear-gradient(135deg,#0891b2,#2563eb)!important;border:1px solid transparent!important;
+/* 主按钮：青→蓝渐变 + 柔和阴影；次按钮：玻璃描边。表单主提交
+   （kind=primaryFormSubmit）同主按钮，不得落 Streamlit 默认红。 */
+button[kind="primary"],button[kind="primaryFormSubmit"],
+[data-testid="stBaseButton-primary"],
+[data-testid="stBaseButton-primaryFormSubmit"] {
+ background:linear-gradient(135deg,#0e7490,#1d4ed8)!important;border:1px solid transparent!important;
  color:#fff!important;box-shadow:0 8px 20px rgba(37,99,235,.28);
  transition:transform .15s ease, box-shadow .15s ease, filter .15s ease;}
-button[kind="primary"]:hover,[data-testid="stBaseButton-primary"]:hover {
+button[kind="primary"]:hover,button[kind="primaryFormSubmit"]:hover,
+[data-testid="stBaseButton-primary"]:hover,
+[data-testid="stBaseButton-primaryFormSubmit"]:hover {
  filter:brightness(1.07);transform:translateY(-1px);box-shadow:0 12px 26px rgba(37,99,235,.34);}
-button[kind="secondary"],[data-testid="stBaseButton-secondary"] {
+/* R12 主按钮文字白色须穿透 stMarkdownContainer 深色规则：
+   按钮 > markdown 容器 > p > span 全链显式白字（禁用态上方
+   更高特异性的灰字规则仍胜出）。 */
+button[kind="primary"] [data-testid="stMarkdownContainer"],
+button[kind="primary"] p,button[kind="primary"] span,
+button[kind="primary"] code,
+button[kind="primaryFormSubmit"] [data-testid="stMarkdownContainer"],
+button[kind="primaryFormSubmit"] p,
+button[kind="primaryFormSubmit"] span,
+button[kind="primaryFormSubmit"] code,
+[data-testid="stBaseButton-primary"] [data-testid="stMarkdownContainer"],
+[data-testid="stBaseButton-primary"] p,
+[data-testid="stBaseButton-primary"] span,
+[data-testid="stBaseButton-primaryFormSubmit"] [data-testid="stMarkdownContainer"],
+[data-testid="stBaseButton-primaryFormSubmit"] p,
+[data-testid="stBaseButton-primaryFormSubmit"] span {
+ color:#fff!important;background:transparent!important;}
+button[kind="secondary"],button[kind="secondaryFormSubmit"],
+[data-testid="stBaseButton-secondary"],
+[data-testid="stBaseButton-secondaryFormSubmit"] {
+ color:#0f2a3d!important;
  background:rgba(255,255,255,.62)!important;
  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
  border:1px solid rgba(110,145,170,.45)!important;
  transition:transform .15s ease, box-shadow .15s ease;}
-button[kind="secondary"]:hover,[data-testid="stBaseButton-secondary"]:hover {
+button[kind="secondary"]:hover,button[kind="secondaryFormSubmit"]:hover,
+[data-testid="stBaseButton-secondary"]:hover,
+[data-testid="stBaseButton-secondaryFormSubmit"]:hover {
  transform:translateY(-1px);box-shadow:0 6px 16px rgba(31,78,110,.12);}
 [data-testid="stAlert"] {border-radius:9px;}
 .hc-eyebrow {font-size:.8rem;font-weight:600;letter-spacing:.12em;opacity:.7;margin-bottom:.5rem;}
@@ -97,6 +190,14 @@ button[kind="secondary"]:hover,[data-testid="stBaseButton-secondary"]:hover {
 .hc-flow span {padding:.2rem .1rem;opacity:.85;}
 /* 内联文字统计行：项目 · 批次 · 地区与水体 · DeepSeek 状态，一行平铺 */
 .hc-inlinestats {font-size:.95rem;line-height:1.9;opacity:.9;margin:.2rem 0 .4rem;overflow-wrap:anywhere;}
+/* 溯源状态胶囊：静默常驻的状态丸（圆点颜色随状态），不弹窗、不阻断 */
+.hc-provcapsule {display:inline-flex;align-items:center;gap:.45rem;font-size:.85rem;line-height:1.5;
+ padding:.22rem .8rem;margin:.1rem 0 .5rem;border-radius:999px;
+ background:rgba(255,255,255,.55);border:1px solid rgba(14,116,144,.25);color:#0c4a5e;}
+.hc-provdot {width:.55rem;height:.55rem;border-radius:50%;background:#d97706;flex:none;}
+.hc-prov-ok .hc-provdot {background:#15803d;}
+.hc-prov-pending .hc-provdot {background:#dc2626;}
+.hc-provcount {opacity:.65;font-size:.78rem;}
 /* v4 毛玻璃吸顶条：半透明白 + blur + 底部细线，滚动时吸附在顶部 */
 .hc-glassbar {position:sticky;top:.55rem;z-index:60;opacity:1;
  background:rgba(255,255,255,.68);

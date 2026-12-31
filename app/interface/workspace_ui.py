@@ -17,47 +17,72 @@ import streamlit.components.v1 as components
 from openpyxl.utils import get_column_letter
 
 from application import storage
+from core.reporting_basis import (BASIS_SENSITIVE_IONS, allowed_bases, basis_label,
+                                  resolve_declaration_basis)
 from application.errors import ValidationError
 from application.preparation_codecs import load_report, load_cleaning
-from batch5.export_service import ExportService
+from batch5.export_service import ExportService, windows_export_length
 from batch5.export_dependencies import content_status, semantic_identity as export_identity
 import deepseek_service as ds
 from error_messages import humanize_error
 from hydrochem_insights import (assess_data_quality, extract_sample_profiles,
-    render_cbe_balance_svg, render_gibbs_svg, render_piper_svg)
+    render_cbe_balance_svg, render_gibbs_svg, render_piper_svg,
+    resolve_cbe_thresholds, share_precheck_text)
+from derived_binding import (classify as derived_classify, derived_key,
+    historical_session_records, input_key as derived_input_key, make_binding,
+    qc_identity as derived_qc_identity, si_identity as derived_si_identity,
+    wrap_record as derived_wrap)
+from phreeqc_si_ext import si_current_options
 from quality_codecs import load_quality, load_diagnostics
 from quality_dependencies import artifact_current as quality_current
 from quality_service import QualityService
 from report_generator import build_html_report
 from water_rules import (DEFAULT_RULES, MATCH_TYPES, STANDARD_BY_WATER_BODY, WATER_BODY_TYPES,
-    normalize_overrides, normalize_rules, resolve_water_bodies, summarize_water_bodies)
+    inherit_overrides, merge_scoped_overrides, normalize_overrides, normalize_rules,
+    resolve_water_bodies, scoped_overrides, summarize_water_bodies, validate_rules)
 from workspace_runtime import (VerifiedViewCache, preparation, input_columns, pending_axes,
-    selected_cbe, batch_label, snapshot_table, save_structure, declare_inputs,
-    prepare_inputs, create_demo_file, read_local_preferences, write_local_preferences, save_export_to_folder)
+    selected_cbe, qc_review_status, batch_label, snapshot_table, save_structure, declare_inputs,
+    prepare_inputs, create_demo_file, read_local_preferences, write_local_preferences, save_export_to_folder,
+    stage_uploaded_file, local_preferences_corrupt)
 
 APP_HOME = Path(__file__).resolve().parents[2]
-#: 程序根目录（代码自身所在位置），恒定不变。注意与 APP_HOME 的区别：
-#: 入口脚本 app_workspace.py 在 HYDROCHEM_DATA_HOME 存在时会把 APP_HOME
-#: 改写为数据主目录（偏好/项目/导出等数据应跟随该改写），但 extensions/
-#: 下的可插拔扩展是程序资源、随程序目录分发，必须始终相对程序根目录
-#: 解析，禁止改写。最终版起扩展区块移入独立页面（pages/10、11），各页
-#: 以自身文件位置推导同一 PROGRAM_HOME；入口侧边栏的扩展状态检测也用
-#: 本常量。
+# Program resources are fixed. Data paths are resolved once per process, so
+# navigation and Streamlit reruns cannot replace an active preference store.
 PROGRAM_HOME = Path(__file__).resolve().parents[2]
 LOGO_PATH = Path(__file__).resolve().parent / 'assets' / 'hydrochem_logo.png'
-PREFERENCES = APP_HOME / 'local_preferences.json'
-PROJECTS = Path.home() / 'Documents' / 'Codex' / 'HydroChemProjects'
-EXPORTS = Path.home() / 'Documents' / 'Codex' / 'HydroChemExports'
-#: 数据保存位置设置（v4.3）：未设置自定义根目录时的默认位置，与历史行为
-#: 完全一致。app_workspace 在 HYDROCHEM_DATA_HOME 存在时会同步改写这两个
-#: 默认常量，保证经 launch.py 启动时「恢复默认」回到数据主目录而非写死路径。
-DEFAULT_PROJECTS = PROJECTS
-DEFAULT_EXPORTS = EXPORTS
+_DATA_HOME = (Path(os.environ['HYDROCHEM_DATA_HOME']).resolve()
+              if os.environ.get('HYDROCHEM_DATA_HOME') else None)
+PREFERENCES = (_DATA_HOME or APP_HOME) / 'local_preferences.json'
+DEFAULT_PROJECTS = Path.home() / 'Documents' / 'Codex' / 'HydroChemProjects'
+DEFAULT_EXPORTS = Path.home() / 'Documents' / 'Codex' / 'HydroChemExports'
+
+
+def _default_dirs():
+    # Only the launcher's own store inherits its private data directories.
+    if _DATA_HOME and PREFERENCES == _DATA_HOME / 'local_preferences.json':
+        return _DATA_HOME / 'projects', _DATA_HOME / 'exports'
+    return DEFAULT_PROJECTS, DEFAULT_EXPORTS
+
+
+PROJECTS, EXPORTS = _default_dirs()
 #: 用户选定父目录后，软件在其下自动建立的总文件夹名与两个子目录名。
 DATA_ROOT_DIRNAME = 'HydroChem数据'
 DATA_ROOT_PROJECTS_SUBDIR = '项目'
 DATA_ROOT_EXPORTS_SUBDIR = '导出'
 _DATA_ROOT_KEY = 'data_root'
+
+
+def _software_reference(profile):
+    """批 17：程序内核参考值（样品/总量/CBE/逐离子 meq），供 AI
+    演算机械对账；AI 只是多双眼睛核对，永无正式写入权。"""
+    return {
+        'sample_id': profile.get('sample_id'),
+        'sum_cation_meq': profile.get('sum_cation'),
+        'sum_anion_meq': profile.get('sum_anion'),
+        'cbe_pct': profile.get('cbe_pct'),
+        'ions': [{'ion': i.get('ion'), 'meq_per_l': i.get('meq_per_l')}
+                 for i in (profile.get('raw_ions') or [])],
+    }
 
 
 def get_data_root():
@@ -77,7 +102,7 @@ def resolve_data_dirs():
     root = get_data_root()
     if root is not None:
         return root / DATA_ROOT_PROJECTS_SUBDIR, root / DATA_ROOT_EXPORTS_SUBDIR
-    return DEFAULT_PROJECTS, DEFAULT_EXPORTS
+    return _default_dirs()
 
 
 def apply_data_root():
@@ -98,20 +123,47 @@ def set_data_root(parent_dir):
     parent_text = str(parent_dir or '').strip()
     if not parent_text:
         raise ValidationError('请先填写或选择父目录')
+    # 批 11：偏好文件损坏先拒绝，不建夹不改设置，原文件保留。
+    corrupt = local_preferences_corrupt(PREFERENCES)
+    if corrupt:
+        raise ValidationError('本地偏好文件已损坏，未更改数据保存位置：' + corrupt
+                              + '。请修复或手动删除该文件后重试。')
     root = Path(parent_text).expanduser() / DATA_ROOT_DIRNAME
     projects = root / DATA_ROOT_PROJECTS_SUBDIR
     exports = root / DATA_ROOT_EXPORTS_SUBDIR
-    projects.mkdir(parents=True, exist_ok=True)
-    exports.mkdir(parents=True, exist_ok=True)
+    try:
+        projects.mkdir(parents=True, exist_ok=True)
+        exports.mkdir(parents=True, exist_ok=True)
+    except OSError as exc:
+        raise ValidationError(f'数据文件夹无法建立（路径冲突或不可写），已有设置未被改动：{exc}') from exc
     for folder in (projects, exports):
-        probe = folder / '.hydrochem_write_test'
-        probe.write_text('ok', encoding='utf-8')
-        probe.unlink()
+        if not folder.is_dir():
+            raise ValidationError(f'路径冲突：{folder} 已存在且不是文件夹，已有设置未被改动')
+        # 排他创建唯一探针文件：同名既有文件/其他服务配置/历史
+        # 项目一律不覆盖不删除，只清理自己刚创建的探针。
+        probe = folder / ('.hydrochem_write_test_' + uuid4().hex)
+        try:
+            with probe.open('xb') as fh:
+                fh.write(b'ok')
+                fh.flush()
+                os.fsync(fh.fileno())
+        except OSError as exc:
+            raise ValidationError(f'数据文件夹不可写，已有设置未被改动：{folder}（{exc}）') from exc
+        finally:
+            probe.unlink(missing_ok=True)
     prefs = read_local_preferences(PREFERENCES)
     prefs[_DATA_ROOT_KEY] = str(root)
     write_local_preferences(PREFERENCES, prefs)
     PROJECTS, EXPORTS = projects, exports
     return root
+
+
+def effective_dirs_label() -> str:
+    """R12：实际生效目录说明（新建/重开/失败时以此为准，不写死默认路径）。"""
+    projects, exports = resolve_data_dirs()
+    root = get_data_root()
+    kind = '自定义数据根目录' if root else '默认位置'
+    return (f'{kind}：项目目录 {projects}；导出目录 {exports}')
 
 
 def clear_data_root():
@@ -122,7 +174,7 @@ def clear_data_root():
     if _DATA_ROOT_KEY in prefs:
         prefs.pop(_DATA_ROOT_KEY)
         write_local_preferences(PREFERENCES, prefs)
-    PROJECTS, EXPORTS = DEFAULT_PROJECTS, DEFAULT_EXPORTS
+    PROJECTS, EXPORTS = _default_dirs()
 
 
 def pick_folder_dialog():
@@ -249,7 +301,31 @@ def _donut_svg(counts):
             f'<div>{legend}</div></div>')
 
 
-def _cbe_bars_html(frame):
+def cbe_bars_caption(pass_limit, warn_limit) -> str:
+    """R07：偏差一览说明用当前 CBE 结果阈值，不写死 ±5%。"""
+    return ('**CBE 偏差一览**（横条长度按 |CBE| 比例，竖线为 0 与 '
+            f'±{float(pass_limit):g}% 参考线；判级：合格 '
+            f'|CBE|≤{float(pass_limit):g}%、警告 ≤{float(warn_limit):g}%）')
+
+
+def anonymous_report_precheck(report_html, profiles, *, project_title="",
+                              project_path="", region="",
+                              batch_filename="", actor="", object_id="",
+                              revision_id=""):
+    """R10 工作台下载入口预检：样品编号分区判定，项目/批次/操作人/
+    地区/对象/修订即使很短亦按长标识整文检查。"""
+    regions = region if isinstance(region, (list, tuple)) else [region]
+    long_ids = [project_title or "",
+                Path(project_path or "").name if project_path else "",
+                *regions, batch_filename or "", actor or "",
+                object_id or "", revision_id or ""]
+    return share_precheck_text(
+        report_html,
+        [str(p.get('sample_id', '')) for p in profiles],
+        long_identifiers=[i for i in long_ids if i])
+
+
+def _cbe_bars_html(frame, pass_limit=None):
     """Diverging CBE bar list (display only; the dataframe is untouched)."""
     vals = []
     for sid, row in frame.iterrows():
@@ -262,7 +338,13 @@ def _cbe_bars_html(frame):
         return ''
     scale = max(10.0, max(abs(v) for _, v, _ in vals))
     colors = {'合格': '#10b981', '警告': '#f59e0b', '不合格': '#ef4444'}
-    ref = 5.0 / scale * 50.0
+    # R07：参考线用当前 CBE 结果合格阈值（frame attrs 或显式传入）
+    if pass_limit is None:
+        _attrs = getattr(frame, 'attrs', {}) or {}
+        _th = _attrs.get('cbe_thresholds') or {}
+        pass_limit, _warn = resolve_cbe_thresholds(
+            [], _th.get('pass_limit_pct'), _th.get('warn_limit_pct'))
+    ref = float(pass_limit) / scale * 50.0
     parts = ['<div style="margin:.3rem 0 .6rem;">']
     for sid, v, status in vals:
         w = abs(v) / scale * 50.0
@@ -287,9 +369,92 @@ def _cbe_bars_html(frame):
     return ''.join(parts)
 
 
-NATURES = {'请选择来源性质': None, '原始实测（已核实，且没有公式）': 'measured',
+# 批 06：声明性质与核实状态分开——选「原始实测」是声明，不等于已独立
+# 核实；正式核对记录保存后才标实测，批准使用不等于依据核实。
+NATURES = {'请选择来源性质': None, '原始实测（声明为实测，且没有公式）': 'measured',
            '外部处理结果（批准使用，依据未独立核实）': 'external',
            '模拟 / 测试数据（非实测）': 'synthetic'}
+COLUMN_NATURES = {'跟随本批共同来源': None, '原始实测（声明）': 'measured',
+                  '公式派生 / 外部处理（批准使用，未独立核实）': 'external',
+                  '模拟 / 测试数据（非实测）': 'synthetic'}
+_NATURE_LABEL = {'measured': '声明为实测', 'formula_derived': '公式派生',
+                 'unverified': '未核实', None: '待核对'}
+
+
+def revoke_download_ready(session_state):
+    """R08：下载预检失败撤销本次就绪状态，旧 ZIP/回执按钮不再显示。
+
+    只清会话内的就绪标记，不删历史导出文件与本地保存记录。
+    """
+    return session_state.pop('workspace_download', None) is not None
+
+
+def provenance_summary(prep, adopted_columns=(), approved_columns=()):
+    """溯源状态汇总（纯展示推导，只读已核验状态，不新增任何判定逻辑）。
+
+    供顶部状态胶囊与导出前自查清单共用。返回 None 表示尚无输入列。
+    待补齐项 = 指标/单位/来源三轴中尚未正式确认者；已登记/已批准的
+    外部处理列不重复计入「来源待确认」，单列说明其未独立核实状态。
+    """
+    cols = input_columns(prep)
+    if not cols:
+        return None
+    adopted = set(adopted_columns)
+    approved = set(approved_columns)
+    external_idx = adopted | approved
+    axis_labels = {'metric': '指标', 'unit': '单位', 'source_nature': '来源'}
+    pending = []
+    for d in cols:
+        for axis, label in axis_labels.items():
+            if d['effective'].get(axis) is None:
+                if axis == 'source_nature' and d['column_index'] in external_idx:
+                    continue
+                pending.append(f"{d['column_letter']} · {d['metric_selection'] or '未映射'}：{label}待确认")
+    items = list(pending)
+    for d in cols:
+        if d['column_index'] in approved:
+            items.append(f"{d['column_letter']} · {d['metric_selection'] or '未映射'}：外部处理结果（已批准用于计算），修正依据未独立核实")
+        elif d['column_index'] in adopted:
+            items.append(f"{d['column_letter']} · {d['metric_selection'] or '未映射'}：外部处理结果（已登记），修正依据未独立核实")
+    for d in cols:
+        if d['column_index'] in external_idx:
+            continue
+        nature = d['effective'].get('source_nature')
+        if nature == 'formula_derived':
+            items.append(f"{d['column_letter']} · {d['metric_selection'] or '未映射'}：公式派生（非实测，不计入实测覆盖率）")
+    if pending:
+        label, level = f"溯源待补齐 · 缺 {len(pending)} 项声明/核实", 'pending'
+    elif external_idx:
+        label, level = '外部处理 · 依据未独立核实', 'warn'
+    elif all(d['effective'].get('source_nature') == 'measured' for d in cols):
+        label, level = '原始实测 · 声明已确认', 'ok'
+    else:
+        label, level = '声明已确认 · 含公式派生列', 'ok'
+    return {'label': label, 'level': level, 'items': items,
+            'pending_count': len(pending),
+            'external_count': sum(1 for d in cols if d['column_index'] in external_idx),
+            'total': len(cols)}
+
+
+def provenance_for_batch(batch, project_id, batch_id):
+    """当前批次的溯源汇总；外部登记/批准列集合按页面 6 的同一口径推导。
+
+    展示专用：任何推导异常都退化为 None，绝不阻断工作台主流程。
+    """
+    try:
+        prep = preparation(batch)
+        adopted, approved = (), ()
+        try:
+            from ui_external_inputs import registered_columns
+            from ui_approved_calculation import current_authorizations
+            adopted = registered_columns(prep, project_id, batch_id)
+            approved = {c for g in current_authorizations(prep, project_id, batch_id)
+                        for c in g['columns']}
+        except Exception:
+            pass
+        return provenance_summary(prep, adopted, approved)
+    except Exception:
+        return None
 
 
 def preferences(ctx):
@@ -372,7 +537,7 @@ def adopt(ctx, service, actor, *, saved=None):
                synthetic_sources=saved.get('synthetic_sources'),
                region=saved.get('region') or '',
                water_body=saved.get('water_body') if saved.get('water_body') in WATER_BODY_TYPES else '地下水',
-               water_body_rules=normalize_rules(saved.get('water_body_rules')) if saved.get('water_body_rules') else None,
+               water_body_rules=normalize_rules(saved.get('water_body_rules')) if saved.get('water_body_rules') is not None else None,
                water_body_overrides=normalize_overrides(saved.get('water_body_overrides')))
     st.session_state['workspace_next_tab'] = tab
     st.session_state['workspace_next_batch'] = (view.project_id, bid)
@@ -426,7 +591,7 @@ def render_data_root_setting(ctx):
     with _doc_section():
         st.subheader('数据保存位置')
         if root is None:
-            st.write('新项目与导出文件现在保存在默认位置（文档下的 Codex 文件夹）。'
+            st.write('新项目与导出文件现在保存在默认位置（' + effective_dirs_label() + '）。'
                      '你也可以指定一个位置：选好父目录后，软件会自己在里面建一个'
                      '「HydroChem数据」文件夹（内含「项目」「导出」两个子文件夹），'
                      '之后新建的项目和导出都放进去，用完时整个文件夹删掉即可。')
@@ -441,7 +606,7 @@ def render_data_root_setting(ctx):
                          expanded=root is None):
             st.text_input('父目录（软件将在其下建立「HydroChem数据」文件夹）',
                           key='data_root_parent',
-                          placeholder='例如：C:\\Users\\你的用户名\\Desktop')
+                          placeholder='选择可写的本机文件夹')
             _pick_col, _desk_col = st.columns(2)
             if _pick_col.button('📁 选择文件夹…', key='data_root_pick', width='stretch'):
                 _picked = pick_folder_dialog()
@@ -467,8 +632,31 @@ def render_data_root_setting(ctx):
                        '若切换位置后暂时找不到默认位置的项目，可点下方「恢复默认位置」回到默认位置。')
             if root is not None and st.button('恢复默认位置', key='data_root_reset'):
                 clear_data_root()
-                st.session_state['data_root_notice'] = '已恢复默认位置（文档/Codex）。'
+                st.session_state['data_root_notice'] = (
+                    '已恢复默认位置。' + effective_dirs_label())
                 st.rerun()
+
+
+def _fits_new_project(root):
+    # A corrected CBE needs the longest standard path for a new project.
+    member = 'batches/' + '0' * 36 + '/cbe/corrected_precise.json'
+    return os.name != 'nt' or windows_export_length(root.absolute(), [member]) < 260
+
+
+def suggest_project_path(folder, category):
+    stamp = datetime.now().strftime('%m%d_%H%M%S')
+    if category == 'demo':
+        name = 'demo_' + stamp + '_' + uuid4().hex[:4]
+        compact = 'demo_'
+    else:
+        name = 'project_' + stamp
+        compact = 'p_'
+    proposed = folder / name
+    if _fits_new_project(proposed):
+        return proposed
+    # Only the suggested leaf is shortened. Never change a user-specified
+    # folder, move an existing project or abbreviate the evidence names.
+    return folder / (compact + uuid4().hex[:6])
 
 
 def render_home(ctx):
@@ -487,10 +675,12 @@ def render_home(ctx):
         st.caption('DEMO-A1、DEMO-A2 · 非实测 · 预期 CBE 均约 −1.1786%')
         if st.button('新建模拟体验项目', type='primary', key='new_demo', width='stretch'):
             actor = '模拟体验用户'
-            root = PROJECTS / ('demo_' + datetime.now().strftime('%m%d_%H%M%S') + '_' + uuid4().hex[:4])
+            root = suggest_project_path(PROJECTS, 'demo')
             try:
+                if not _fits_new_project(root):
+                    raise ValidationError('保存位置过长，无法保证完整导出。请先选择较短的本机保存位置。')
                 with st.spinner('正在建立独立模拟项目…'):
-                    raw = create_demo_file(APP_HOME / 'inputs' / uuid4().hex / '演示水样_模拟数据.xlsx')
+                    raw = create_demo_file((_DATA_HOME or APP_HOME) / 'inputs' / uuid4().hex / '演示水样_模拟数据.xlsx')
                     svc = QualityService.create_project(root, actor=actor, command_id=str(uuid4()))
                     v = svc.get_project_view()
                     batch_id = str(uuid4())
@@ -510,7 +700,7 @@ def render_home(ctx):
             actor = st.text_input('实际操作者', key='new_actor')
             name = st.text_input('项目名称', value='我的水样项目', key='new_name')
             with st.expander('项目保存位置'):
-                root = st.text_input('新项目文件夹', value=str(PROJECTS / ('project_' + datetime.now().strftime('%m%d_%H%M%S'))), key='new_root')
+                root = st.text_input('新项目文件夹', value=str(suggest_project_path(PROJECTS, 'project')), key='new_root')
             submitted = st.form_submit_button('创建项目，开始导入', width='stretch')
         if submitted:
             try:
@@ -519,6 +709,9 @@ def render_home(ctx):
                 svc = QualityService.create_project(root.strip(), actor=actor.strip(), command_id=str(uuid4()))
                 adopt(ctx, svc, actor.strip())
                 ctx['workspace_title'] = name.strip()
+                if not _fits_new_project(svc.repository.root):
+                    ctx['workspace_notice'] = '项目已创建。所选路径较长，部分结果可能无法导出。建议使用较短的本机保存位置。'
+                    ctx['workspace_notice_kind'] = 'warning'
                 remember(ctx)
                 st.rerun()
             except Exception as exc:
@@ -552,12 +745,10 @@ def render_import(ctx, svc, view, batch):
         if st.button('导入此文件', type='primary', disabled=upload is None and not source_path.strip(), key='import_source'):
             def register():
                 if upload is not None:
-                    suffix = Path(upload.name).suffix.lower()
-                    folder = APP_HOME / 'inputs' / uuid4().hex
-                    folder.mkdir(parents=True)
-                    # File basename only; upload paths never escape staging.
-                    target = folder / Path(upload.name.replace('\\', '/')).name
-                    target.write_bytes(upload.getvalue())
+                    # 批 11：排他暂存副本（原件不触碰，basename only，
+                    # 路径成分剥离）；登记后项目内副本与暂存副本可区分。
+                    target = stage_uploaded_file(upload.name, upload.getvalue(),
+                                                 (_DATA_HOME or APP_HOME) / 'inputs')
                 else:
                     target = Path(source_path.strip())
                 batch_id = str(uuid4())
@@ -655,7 +846,9 @@ def render_review(ctx, svc, view, batch):
     cols = input_columns(prep)
     st.success(f"已保存范围：{prep['mapping']['sample_row_count']} 个样品，{len(cols)} 个输入指标。")
     st.dataframe([{'列': d['column_letter'], '指标': d['metric_selection'], '已确认单位': d['effective']['unit'] or '待选择',
-                   '来源状态': '已确认使用条件' if d['effective']['source_nature'] else '待核对',
+                   '已确认报告基准': (basis_label(d['metric_selection'], d['effective']['reporting_basis'])
+                                      if d['effective'].get('reporting_basis') else '待选择'),
+                   '来源状态': _NATURE_LABEL.get(d['effective']['source_nature'], '待核对'),
                    '公式格数': len(d['source_observations']['formula_rows'])} for d in cols], hide_index=True, width='stretch')
     with st.expander('查看原表或重新选择样品范围'):
         st.dataframe(snapshot_table(batch), hide_index=True, width='stretch')
@@ -671,6 +864,47 @@ def render_review(ctx, svc, view, batch):
     st.caption('单位必须由你明确选择。来源批准仅表示允许使用，不等于独立核实了实验方法。')
     prefix = 'declare:' + ctx['batch_id'] + ':' + view.revision_id
     own_demo = (ctx.get('synthetic_sources') or {}).get(ctx['batch_id']) == batch['source']['sha256']
+    # 批 B（R02）：基准选择与冲突理由在表单外渲染，改选即时刷新
+    # 理由框，提交前可见；表单内改选不刷新、理由框失败后才见。
+    # B2: 基准敏感列逐列声明报告基准（表头建议预填，仍须用户核对保存；
+    # 总碱度列不得自动填成 HCO3- 实测，须选 CaCO3/滴定碱度派生身份）。
+    basis_selections = {}
+    basis_override_reasons = {}
+    sensitive_cols = [d for d in cols if d['metric_selection'] in BASIS_SENSITIVE_IONS]
+    if sensitive_cols:
+        st.caption('报告基准：硝酸盐/铵/亚硝酸盐以离子计还是以元素 N 计相差数倍，'
+                   '总碱度以 CaCO3 计与 HCO3- 实测不同；请逐列核对实验室报告口径。')
+        for d in sensitive_cols:
+            options = [None, *allowed_bases(d['metric_selection'])]
+            current = (d['effective'].get('reporting_basis')
+                       or d.get('reporting_basis_selection')
+                       or d.get('reporting_basis_suggestion'))
+            basis_selections[d['column_index']] = st.selectbox(
+                d['column_letter'] + ' · ' + d['metric_selection'] + ' 报告基准',
+                options, index=options.index(current) if current in options else 0,
+                format_func=lambda v, m=d['metric_selection']: '请选择基准' if v is None else basis_label(m, v),
+                key=prefix + 'basis' + str(d['column_index']))
+            # R02 界面冲突理由入口：表头明示基准与所选声明不一致时，
+            # 逐列填写专门理由；无理由保存将被服务层阻断。
+            _sel = basis_selections[d['column_index']]
+            if _sel:
+                _probe = dict(d)
+                _probe['reporting_basis_override_reason'] = None
+                _resolved = resolve_declaration_basis(
+                    _probe, [], effective_basis=_sel)
+                if _resolved['basis_conflict']:
+                    st.warning(
+                        d['column_letter'] + ' 列基准冲突：'
+                        + _resolved['basis_conflict']['header_evidence']
+                        + '，但声明为 ' + basis_label(d['metric_selection'], _sel)
+                        + '。请改按表头证据声明，或填写覆盖理由说明依据。')
+                    basis_override_reasons[d['column_index']] = st.text_input(
+                        d['column_letter'] + ' · ' + d['metric_selection']
+                        + ' 基准冲突覆盖理由（必填）',
+                        value=d.get('reporting_basis_override_reason') or '',
+                        key=prefix + 'basisreason' + str(d['column_index']),
+                        help='例如：已核对实验室原始记录，表头为误标，'
+                             '数值确按所选基准报告。通用来源说明不能代替此理由。')
     with st.form(prefix):
         preset = st.selectbox('单位方案', ['请选择方案或在下方逐项指定',
             '常用方案：离子和 TDS = mg/L；pH = 无量纲；EC = µS/cm；温度 = °C'], key=prefix+'preset')
@@ -687,11 +921,26 @@ def render_review(ctx, svc, view, batch):
                 format_func=lambda s: s or '使用共同单位', key=prefix+'override'+str(d['column_index']))
                 for d in cols if d['metric_selection'] not in ('TDS', 'pH', 'EC', 'TEMP')}
         nature = st.selectbox('本批数据来源', list(NATURES), index=3 if own_demo else 0, key=prefix+'nature')
+        with st.expander('各列来源不同？逐列指定（公式派生列不要标实测）'):
+            st.caption('例如 TDS 由公式派生、其余离子为实测时，只把 TDS 列选为公式派生/外部处理；'
+                       '该列将按批准使用保存并标未独立核实，不计入实测覆盖率。模拟列同理单独标模拟。')
+            column_natures = {d['column_index']: st.selectbox(
+                d['column_letter'] + ' · ' + str(d['metric_selection']) + ' 来源',
+                list(COLUMN_NATURES), key=prefix + 'colnature' + str(d['column_index']))
+                for d in cols}
+        # 批量操作影响逐列显示：保存前看清每列将被标成什么。
+        _mode_label = {'measured': '声明为实测（正式核对后标实测）',
+                       'external': '外部处理·未独立核实（不计实测覆盖率）',
+                       'synthetic': '模拟（非实测，不计实测覆盖率）', None: '未选择'}
+        st.dataframe([{'列': d['column_letter'], '指标': d['metric_selection'],
+                       '本次来源': _mode_label[COLUMN_NATURES[column_natures[d['column_index']]] or NATURES[nature]],
+                       '公式格数': len(d['source_observations']['formula_rows'])}
+                      for d in cols], hide_index=True, width='stretch')
         provider = st.text_input('提供者（外部或模拟数据必填）', value='软件自带模拟数据' if own_demo else '', key=prefix+'provider')
         reason = st.text_area('来源说明 / 采用理由', value='软件内置合成样品，仅用于体验与测试，不是实测科研数据。' if own_demo else '', key=prefix+'reason',
             help='如为外部结果，可以如实写依据尚未独立核实；不要补造实验说明。')
-        ack = st.checkbox('我已核对本批全部输入列、单位和上述来源，批准按这些条件使用', key=prefix+'ack')
-        submitted = st.form_submit_button('保存单位与来源', type='primary')
+        ack = st.checkbox('我已核对本批全部输入列、单位、报告基准和上述来源，批准按这些条件使用', key=prefix+'ack')
+        submitted = st.form_submit_button('保存单位、报告基准与来源', type='primary')
     if submitted:
         units = {d['column_index']: reference_units.get(d['metric_selection']) if d['metric_selection'] in reference_units
                  else overrides.get(d['column_index']) or ion_value for d in cols}
@@ -699,8 +948,19 @@ def render_review(ctx, svc, view, batch):
             for d in cols:
                 if units[d['column_index']] is None:
                     units[d['column_index']] = {'pH': '无量纲', 'EC': 'µS/cm', 'TEMP': '°C'}.get(d['metric_selection'], 'mg/L')
-        action(ctx, '正在保存单位与来源', lambda: declare_inputs(svc, view, ctx['batch_id'], units=units,
-            mode=NATURES[nature], provider=provider, reason=reason, acknowledged=ack), tab=2)
+        missing_basis = [d['column_letter'] + '·' + d['metric_selection']
+                         for d in cols if d['metric_selection'] in BASIS_SENSITIVE_IONS
+                         and not basis_selections.get(d['column_index'])]
+        if missing_basis:
+            st.error('以下列报告基准未选择，未保存：' + '、'.join(missing_basis)
+                     + '。请逐列声明以离子计/以元素 N 计/总碱度以 CaCO3 计/滴定碱度。')
+        else:
+            action(ctx, '正在保存单位、报告基准与来源', lambda: declare_inputs(
+                svc, view, ctx['batch_id'], units=units, bases=basis_selections,
+                basis_override_reasons=basis_override_reasons,
+                mode=NATURES[nature], provider=provider, reason=reason, acknowledged=ack,
+                column_modes={c: COLUMN_NATURES[v] for c, v in column_natures.items()
+                              if COLUMN_NATURES[v]}), tab=2)
 
 
 def render_calculate(ctx, svc, view, batch):
@@ -737,7 +997,7 @@ def render_calculate(ctx, svc, view, batch):
             ctx['input_prepared_for'] = {'batch_id': ctx['batch_id'], 'revision_id': revision}
         action(ctx, '正在建立追溯、清洗并预检', prepare)
     if cleaning.get('status') == 'completed':
-        st.caption('默认阈值：|CBE| ≤ 5% 合格；5%–10% 警告；> 10% 不合格。')
+        st.caption('本页计算使用默认阈值：|CBE| ≤ 5% 合格；5%–10% 警告；> 10% 不合格（结果页按实际判级阈值显示）。')
         with st.form('calculate:' + ctx['batch_id'] + ':' + view.revision_id):
             ack = st.checkbox('使用本批当前已保存的输入执行正式 CBE，并保存计算与追溯记录', key='calculate_ack:'+view.revision_id)
             submitted = st.form_submit_button('计算并保存 CBE', type='primary')
@@ -750,10 +1010,46 @@ def render_calculate(ctx, svc, view, batch):
     st.caption('有 ND、检出限、重复来源或双表配对？使用左侧“特殊问题”，保留原门禁逐项处理。')
 
 
+
+def _render_send_preview(preview, key_prefix):
+    """外发预览+授权确认（批 11）：展示实际发送字段与完整消息，
+    用户勾选后才返回 True；预览内容变化（digest 变）须重新勾选。
+    未勾选时调用方禁用发送按钮，服务层授权门再兜底零请求。"""
+    st.caption(f"外发预览：将发送到 {preview['endpoint']} · 模型 {preview['model']}"
+               f" · 调用 {preview['runs']} 次。以下字段与消息即实际发送内容，"
+               "确认无误并勾选后才能发送。")
+    if preview.get('fields'):
+        st.json(preview['fields'], expanded=False)
+    messages = preview.get('messages') or preview.get('context_messages') or []
+    with st.expander('查看实际发送的完整消息文本', expanded=False):
+        for msg in messages:
+            st.caption('角色：' + str(msg.get('role')))
+            st.code(str(msg.get('content', '')), language=None)
+    for blocked in preview.get('blocked') or []:
+        st.warning('未发送原因：' + str(blocked))
+    return st.checkbox(
+        '我已核对以上实际发送字段，确认发送到该接口地址',
+        key=key_prefix + ':' + preview['digest'][:16])
+
+
+def _ai_send_block_reason(cfg):
+    """配置层发送阻断原因（损坏/端点未确认），无阻断返回空串。"""
+    if cfg.get('config_error') and cfg.get('key_source') == 'secrets':
+        return '本机 DeepSeek 配置文件已损坏，已阻止使用文件来源密钥发送：' + cfg['config_error']
+    if cfg.get('endpoint_confirmation_required'):
+        return (f"接口地址 {cfg['base_url']} 尚未与当前 API Key 同批确认，"
+                '已阻止发送。请在左侧「AI 辅助分析（可选）」页核对并勾选确认该地址。')
+    return ''
+
+
 def render_results(ctx, svc, view, batch):
     st.header('结果与导出')
     selected = selected_cbe(view, ctx['batch_id'])
     if not selected:
+        # 批 08：无当前 CBE 时扩展快照即历史，清除当前快照（派生原件保留）。
+        _snap = st.session_state.get('workspace_current_batch') or {}
+        if (_snap.get('binding') or {}).get('batch_id') == ctx['batch_id']:
+            st.session_state.pop('workspace_current_batch', None)
         st.info('当前批次没有有效且已保存的 CBE 结果。不会显示其他批次的结果。')
         historical = batch.get('analysis', {}).get('current', {}).get('cbe')
         if historical:
@@ -765,7 +1061,7 @@ def render_results(ctx, svc, view, batch):
     frame = selected['result'].cbe
     if artifact.get('external_input_notice'):
         st.warning(artifact['external_input_notice'])
-        if any('模拟' in str(g) for g in artifact.get('external_input_authorizations', [])):
+        if any(isinstance(g, dict) and g.get('source_classification') in ('synthetic', 'simulated') for g in artifact.get('external_input_authorizations', [])):  # R11 结构化判定，备注不翻转
             st.info('这是模拟 / 测试数据，不是实测科研结果。')
     st.caption('来源：' + batch['source']['filename'] + ' · 批次 ' + ctx['batch_id'][:8] +
                ' · 结果对象 ' + selected['object_id'][:8])
@@ -781,9 +1077,14 @@ def render_results(ctx, svc, view, batch):
     shown.index.name = '样品编号'
     st.dataframe(shown, width='stretch')
     st.caption('电荷平衡合格只评价这一项指标，不等于水质安全或上游修正方法已核实。')
-    _cbe_bars = _cbe_bars_html(frame)
+    _req_th = ((artifact.get('request') or {}).get('thresholds')
+               or (getattr(frame, 'attrs', {}) or {}).get('cbe_thresholds')
+               or {})
+    _pass_limit, _warn_limit = resolve_cbe_thresholds(
+        [], _req_th.get('pass_limit_pct'), _req_th.get('warn_limit_pct'))
+    _cbe_bars = _cbe_bars_html(frame, pass_limit=_pass_limit)
     if _cbe_bars:
-        st.markdown('**CBE 偏差一览**（横条长度按 |CBE| 比例，竖线为 0 与 ±5% 参考线）')
+        st.markdown(cbe_bars_caption(_pass_limit, _warn_limit))
         st.markdown(_cbe_bars, unsafe_allow_html=True)
 
     # ---------- 采样背景与多水体类型（地区 + 批量规则 + 手动覆盖） ----------
@@ -791,9 +1092,12 @@ def render_results(ctx, svc, view, batch):
     if ctx.get('water_body_rules') is None:
         ctx['water_body_rules'] = [dict(r) for r in DEFAULT_RULES]
     rules = normalize_rules(ctx.get('water_body_rules'))
-    overrides = normalize_overrides(ctx.get('water_body_overrides'))
+    # 批 07：手动覆盖按批次作用域，同号样品跨批不串用；批量规则为
+    # 项目级共享配置（按编号规律匹配，界面明示），优先级不变。
+    overrides = scoped_overrides(ctx.get('water_body_overrides'), ctx['batch_id'])
     default_wb = ctx.get('water_body') if ctx.get('water_body') in WATER_BODY_TYPES else '地下水'
-    resolved_map = resolve_water_bodies(sample_ids, rules, overrides, default=default_wb)
+    resolved_map = resolve_water_bodies(sample_ids, rules, ctx.get('water_body_overrides'),
+                                        default=default_wb, batch_id=ctx['batch_id'])
     wb_summary = summarize_water_bodies(resolved_map)
 
     with _doc_section():
@@ -808,7 +1112,22 @@ def render_results(ctx, svc, view, batch):
             ctx['region'] = new_region.strip()
             remember(ctx)
         st.caption('当前分配：' + wb_summary + '。优先级：手动覆盖 > 后定义的规则 > 先定义的规则 > 默认类型；'
+                   '手动覆盖只对本批生效（同号样品跨批不串用），批量规则为项目级共享；'
                    '国标自动匹配：地下水 → GB/T 14848-2017 III类，地表水 → GB 3838-2002 III类，饮用水 → GB 5749-2022。')
+        _rule_errors = validate_rules(ctx.get('water_body_rules'))
+        for _err in _rule_errors:
+            st.warning('已保存规则表达式非法（未生效，请修正）：' + _err['message'])
+        _legacy = {k: v for k, v in scoped_overrides(ctx.get('water_body_overrides'), None).items()
+                   if k in sample_ids and k not in overrides}
+        if _legacy:
+            st.warning('检测到历史无作用域手动覆盖（' + '、'.join(sorted(_legacy))
+                       + '），为防同号跨批串用已不自动生效；确认属于本批后可显式继承。')
+            if st.button('显式继承历史覆盖到本批', key='wb_inherit_legacy:' + ctx['batch_id']):
+                ctx['water_body_overrides'], _records = inherit_overrides(
+                    ctx.get('water_body_overrides'), from_batch_id=None,
+                    to_batch_id=ctx['batch_id'], sample_ids=sample_ids)
+                remember(ctx)
+                st.rerun()
         _wb_counts = {name: sum(1 for v in resolved_map.values() if v['water_body'] == name)
                       for name in ('地下水', '地表水', '饮用水')}
         _wb_donut = _donut_svg(_wb_counts)
@@ -829,15 +1148,19 @@ def render_results(ctx, svc, view, batch):
                 rule_body = rc3.selectbox('水体类型', list(WATER_BODY_TYPES))
                 add_rule = st.form_submit_button('➕ 添加规则（追加在末尾，规则中优先级最高）')
             if add_rule:
-                if rule_pattern.strip():
-                    rules.append({'match_type': rule_type, 'pattern': rule_pattern.strip(), 'water_body': rule_body})
+                _candidate = {'match_type': rule_type, 'pattern': rule_pattern.strip(),
+                              'water_body': rule_body}
+                _errors = validate_rules([_candidate])
+                if _errors:
+                    # 非法表达式定位拒绝、不保存、不显示成功（批 07）。
+                    st.warning('规则未添加：' + '；'.join(e['message'] for e in _errors))
+                else:
+                    rules.append(_candidate)
                     ctx['water_body_rules'] = rules
                     remember(ctx)
                     st.rerun()
-                else:
-                    st.warning('请先填写匹配模式。')
+            del_col, def_col = st.columns(2)
             if rules:
-                del_col, def_col = st.columns(2)
                 del_idx = del_col.selectbox('删除规则', list(range(1, len(rules) + 1)),
                     format_func=lambda i: f"#{i} {rules[i - 1]['match_type']} {rules[i - 1]['pattern']} → {rules[i - 1]['water_body']}",
                     key='wb_rule_del:' + ctx['batch_id'])
@@ -846,12 +1169,13 @@ def render_results(ctx, svc, view, batch):
                     ctx['water_body_rules'] = rules
                     remember(ctx)
                     st.rerun()
-                new_default = def_col.selectbox('默认水体类型（未命中任何规则时）', list(WATER_BODY_TYPES),
-                    index=list(WATER_BODY_TYPES).index(default_wb), key='wb_default:' + ctx['batch_id'])
-                if new_default != default_wb:
-                    ctx['water_body'] = new_default
-                    remember(ctx)
-                    st.rerun()
+            # 默认水体类型选择器不依赖规则是否存在（删光规则后仍可改，修复批 A）
+            new_default = def_col.selectbox('默认水体类型（未命中任何规则时）', list(WATER_BODY_TYPES),
+                index=list(WATER_BODY_TYPES).index(default_wb), key='wb_default:' + ctx['batch_id'])
+            if new_default != default_wb:
+                ctx['water_body'] = new_default
+                remember(ctx)
+                st.rerun()
         st.caption('逐行核对每个样品的水体类型；直接改「水体类型」列即为手动覆盖（优先于全部规则），改回与规则一致即自动取消覆盖。')
         wb_rows = [{'样品编号': sid, '水体类型': resolved_map[sid]['water_body'],
                     '对应国标': resolved_map[sid]['standard'], '分配来源': resolved_map[sid]['source']}
@@ -860,15 +1184,22 @@ def render_results(ctx, svc, view, batch):
             disabled=['样品编号', '对应国标', '分配来源'],
             column_config={'水体类型': st.column_config.SelectboxColumn('水体类型', options=list(WATER_BODY_TYPES), required=True)},
             key='wb_editor:' + ctx['batch_id'] + ':' + view.revision_id)
-        base_map = resolve_water_bodies(sample_ids, rules, {}, default=default_wb)
+        base_map = resolve_water_bodies(sample_ids, rules, {}, default=default_wb,
+                                        batch_id=ctx['batch_id'])
         new_overrides = {row['样品编号']: row['水体类型'] for row in edited_wb
                          if row['水体类型'] != base_map[row['样品编号']]['water_body']}
         if new_overrides != overrides:
-            ctx['water_body_overrides'] = new_overrides
+            # 只写回本批作用域，保留他批覆盖原样（批 07）。
+            ctx['water_body_overrides'] = merge_scoped_overrides(
+                ctx.get('water_body_overrides'), ctx['batch_id'], new_overrides)
             overrides = new_overrides
             remember(ctx)
-            resolved_map = resolve_water_bodies(sample_ids, rules, overrides, default=default_wb)
+            resolved_map = resolve_water_bodies(sample_ids, rules, ctx['water_body_overrides'],
+                                                default=default_wb, batch_id=ctx['batch_id'])
             wb_summary = summarize_water_bodies(resolved_map)
+            # 表格「对应国标/分配来源」列与上方摘要本轮已按旧值渲染，
+            # 立即刷新避免滞后一次操作（修复批 A）
+            st.rerun()
     new_wb = wb_summary
 
     # ---------- 扩展分析：带会话缓存，返回页面不卡顿 ----------
@@ -884,13 +1215,29 @@ def render_results(ctx, svc, view, batch):
     # （学术图件 / 饱和指数 SI / 论文初稿）取用。state_key 与扩展运行
     # 结果的会话键（phreeqc_si_runs 等）口径完全一致，SI 在扩展页算完
     # 后下方报告仍按同一键取数，报告集成不变。
+    # 批 08：派生结果按真实输入摘要+对象ID绑定。state_key 不再只是
+    # 项目:批次:CBE对象——更正/撤销/重算/改地区/改分组都会换键，
+    # 旧图件/SI/初稿/AI 解读随之标历史，不冒用旧结论。
+    _binding = make_binding(project_id=view.project_id, batch_id=ctx['batch_id'],
+        cbe_object_id=selected['object_id'], profiles=profiles,
+        region=new_region, grouping=resolved_map,
+        qc=derived_qc_identity(view.state, ctx['batch_id']))
     st.session_state['workspace_current_batch'] = {
-        'state_key': f"{view.project_id}:{ctx['batch_id']}:{selected['object_id']}",
+        'state_key': derived_input_key(_binding),
+        'binding': _binding,
         'profiles': profiles,
         'project_name': ctx.get('workspace_title') or Path(ctx['project_path']).name,
         'batch_name': batch['source']['filename'],
         'region': new_region,
     }
+    _historical = historical_session_records(
+        st.session_state, _binding, project_id=view.project_id,
+        batch_id=ctx['batch_id'])
+    _historical = [h for h in _historical if h['kind'] != 'snapshot']
+    if _historical:
+        st.warning('以下派生结果已因输入/地区/分组/QC变化成为历史（原件保留，'
+                   '不再作为当前结论展示或纳入报告，请按当前输入重新生成）：'
+                   + '、'.join(sorted({h['label'] for h in _historical})))
 
     with _doc_section():
         st.subheader('📊 水化学专业图件与分类（Piper / Gibbs / 舒卡列夫 / 国标参考）')
@@ -898,18 +1245,31 @@ def render_results(ctx, svc, view, batch):
             'Piper 三线图', 'Gibbs 图', 'CBE 偏差分布', '舒卡列夫分类与国标参考'
         ])
         with tab_piper:
-            components.html(render_piper_svg(profiles), height=550, scrolling=False)
+            # 批 15 方案 B：仅菱形区可见样品名，开关默认开；HTML 报告同开关。
+            show_piper_labels = st.toggle(
+                '菱形区显示样品名', value=True,
+                key='piper_show_labels:' + ctx['batch_id'])
+            # R10：匿名分享与可见标名分治；关标名不等于匿名（悬停仍含编号）。
+            anonymous_charts = st.toggle(
+                '匿名分享图件（样品编号改为样品1、样品2…，含悬停）', value=False,
+                key='anonymous_charts:' + ctx['batch_id'],
+                help='开启后 Piper/Gibbs/CBE 图件及报告内图件不含原样品编号；'
+                     '报告正文样品表仍含编号，整份报告分享前请另行核对。')
+            components.html(render_piper_svg(
+                profiles, show_labels=show_piper_labels,
+                anonymous=anonymous_charts), height=760, scrolling=False)
         with tab_gibbs:
-            components.html(render_gibbs_svg(profiles), height=430, scrolling=False)
+            components.html(render_gibbs_svg(profiles, anonymous=anonymous_charts),
+                            height=445, scrolling=False)
         with tab_cbe:
-            cbe_svg = render_cbe_balance_svg(profiles)
+            cbe_svg = render_cbe_balance_svg(profiles, anonymous=anonymous_charts)
             if cbe_svg:
                 components.html(cbe_svg, height=590, scrolling=False)
             else:
                 st.info('暂无可绘制的 CBE 数值。')
         with tab_cls:
             st.caption('舒卡列夫按主要阴阳离子毫克当量 ≥25% 规则分类；每个样品按其水体类型匹配对应国标参考。'
-                       'TDS/EC 徽章：实测 = 来自导入表，估算 = 缺实测时按离子总和近似（仅 TDS）。')
+                       'TDS/EC 徽章按声明性质+核实+授权区分（实测/公式派生/模拟/外部·未独立核实/声明为实测·未核实/估算）；EC 已按声明单位换算为 µS/cm。')
             st.dataframe([
                 {
                     '样品编号': p['sample_id'],
@@ -919,6 +1279,9 @@ def render_results(ctx, svc, view, batch):
                     'TDS 来源': p.get('tds_source') or '缺失',
                     'EC (µS/cm)': round(p['EC'], 1) if p.get('EC') is not None else None,
                     'EC 来源': p.get('ec_source') or '缺失',
+                    'EC 原报': (f"{p['ec_original_value']:g} {p['ec_original_unit']}"
+                                if p.get('ec_original_value') is not None and p.get('ec_original_unit') else None),
+                    '来源标签': '；'.join(p.get('provenance_labels') or []) or None,
                     'pH': round(p['pH'], 2) if p['pH'] is not None else None,
                     '国标参考': p['gb14848']['summary'],
                 }
@@ -938,15 +1301,19 @@ def render_results(ctx, svc, view, batch):
             with st.spinner('正在核对结果及追溯…'):
                 st.json(svc.get_cbe_explanation(ctx['batch_id'], selected['object_id'], sample, revision_id=view.revision_id))
     with st.expander('质量检查与诊断', expanded=False):
-        st.caption('QC 是辅助复核；无法评估不会显示成通过，诊断提供排查线索。')
-        if st.button('运行本批 QC 检查', key='run_qc'):
-            action(ctx, '正在运行并保存 QC', lambda: svc.run_quality_checks(ctx['batch_id'], {'branch': 'raw'},
+        st.caption('QC 是辅助复核；无法评估不会显示成通过，诊断提供排查线索。此处固定 raw 分支，'
+                   'corrected 分支请到「QC与诊断」页明确选择后运行。')
+        if st.button('运行本批 QC 检查（raw 分支）', key='run_qc'):
+            action(ctx, '正在运行并保存 QC（raw 分支）', lambda: svc.run_quality_checks(ctx['batch_id'], {'branch': 'raw'},
                 command_id=str(uuid4()), expected_revision=view.revision_id))
         q = batch.get('quality', {})
         qid = q.get('current', {}).get('quality')
         qa = q.get('artifacts', {}).get(qid)
         qc_findings = []
-        if qa and quality_current(view.state, ctx['batch_id'], qa):
+        review = qc_review_status(view.state, ctx['batch_id'], qid, branch='raw') if qid else None
+        qc_ready = bool(qa and review and review['usable']
+                        and quality_current(view.state, ctx['batch_id'], qa))
+        if qc_ready:
             report = load_quality(qa['value'])
             qc_findings = [{'rule_id': f.rule_id, 'sample_id': f.sample_id, 'status': f.status, 'message': f.message}
                            for f in report.findings]
@@ -956,13 +1323,20 @@ def render_results(ctx, svc, view, batch):
             if st.button('生成本批诊断线索', key='run_diagnostics'):
                 action(ctx, '正在生成诊断', lambda: svc.run_diagnostics(ctx['batch_id'], qid,
                     command_id=str(uuid4()), expected_revision=view.revision_id))
+        elif review:
+            prefix = 'QC 已执行，' if qa and qa['status'] == 'completed' else ''
+            st.warning(prefix + review['notice'] + '结果仅供本地复核，不参与正式评估或诊断。')
         did = q.get('current', {}).get('diagnostics')
         da = q.get('artifacts', {}).get(did)
-        if da and quality_current(view.state, ctx['batch_id'], da):
+        if (qc_ready and da and da.get('source_quality_object_id') == qid
+                and quality_current(view.state, ctx['batch_id'], da)):
+            st.caption('诊断源于当前 QC 对象 ' + str(qid)[:8] + '（raw 分支）。')
             st.json(load_diagnostics(da['value']).to_dict(), expanded=False)
+        elif da:
+            st.caption('已有诊断源于旧 QC 或已失效，不作为当前诊断展示；请对当前 QC 重新生成。')
 
     # ---------- 数据可用性与准确性详细评估（文档流分节） ----------
-    dq = assess_data_quality(profiles, qc_findings)
+    dq = assess_data_quality(profiles, qc_findings, thresholds=(artifact.get('request') or {}).get('thresholds'))
     with _hl_slot.container():
         _hl_cols = st.columns(4)
         _max_txt = f"{dq['max_abs_cbe']}%" if dq['max_abs_cbe'] is not None else '—'
@@ -987,7 +1361,7 @@ def render_results(ctx, svc, view, batch):
                     + _score_ring(dq['accuracy_score'], '准确性评分', '#0e9490')
                     + _score_ring(dq['usability_score'], '可用性评分', '#2563eb')
                     + '</div>', unsafe_allow_html=True)
-        st.markdown(f'<div class="hc-inlinestats">CBE 合格率 {dq["cbe_pass_rate"]}% · '
+        st.markdown(f'<div class="hc-inlinestats">CBE 合格率（合格 |CBE|≤{dq.get("cbe_pass_limit", 5):g}%、警告 ≤{dq.get("cbe_warn_limit", 10):g}%）{html.escape(dq.get("cbe_pass_rate_label") or (str(dq["cbe_pass_rate"]) + "%"))} · '
                     f'八大离子覆盖率 {dq["ion_coverage_pct"]}%</div>', unsafe_allow_html=True)
         st.markdown(f'<div class="hc-inlinestats">平均 |CBE| {_dq_mean} · '
                     f'最大 |CBE| {_dq_max} · '
@@ -1004,55 +1378,86 @@ def render_results(ctx, svc, view, batch):
     # ---------- AI 一键诊断 + 独立演算双重验证 ----------
     diag_store = st.session_state.setdefault('workspace_ai_diagnosis', {})
     dual_store = st.session_state.setdefault('workspace_dual_verify', {})
-    diag_key = f"{view.project_id}:{ctx['batch_id']}:{selected['object_id']}"
     try:
         secrets_obj = st.secrets
     except Exception:
         secrets_obj = None
     ai_cfg = ds.resolve_config(ds.effective_secrets(secrets_obj),
                                overrides=st.session_state.get('ds_overrides'))
+    # 批 08：AI 解读绑定地区/分组/QC/模型；双重验证绑定输入摘要。
+    _binding_qc = {**_binding, 'qc_identity': derived_qc_identity(view.state, ctx['batch_id'])}
+    diag_key = derived_key(_binding_qc, 'ai_diagnosis', {'model': ai_cfg.get('model')})
+    dual_key = derived_key(_binding, 'dual_verify')
 
     with st.container(key='hc_ai_zone'):
         with st.expander('🤖 AI 一键诊断（结合地区与水体类型）', expanded=bool(diag_store.get(diag_key))):
             if not ai_cfg['configured']:
                 st.info('尚未配置 DeepSeek API Key。可前往左侧「AI 辅助分析（可选）」输入密钥后再回来一键诊断，或直接生成不含 AI 段落的报告。')
+                if ai_cfg.get('config_error'):
+                    st.error('本机 DeepSeek 配置文件已损坏，未静默回退旧配置：' + ai_cfg['config_error'])
             else:
-                if st.button('✨ 生成本批 AI 专业解读与异常排查', key='run_ai_diag:' + diag_key):
-                    cbe_rows_summary = [
-                        {
-                            'sample_id': p['sample_id'],
-                            'cbe_pct': p['cbe_pct'],
-                            'sum_cation': p['sum_cation'],
-                            'sum_anion': p['sum_anion'],
-                            'status': f"{p['status']}（水体：{p.get('water_body') or default_wb}，舒卡列夫：{p['water_type']}）",
-                        }
-                        for p in profiles
-                    ]
-                    summary_txt = ds.format_analysis_summary(
-                        ctx.get('workspace_title') or Path(ctx['project_path']).name,
-                        batch['source']['filename'],
-                        cbe_rows=cbe_rows_summary,
-                        qc_findings=qc_findings,
-                    )
-                    context_prefix = (f"采样地区/流域：{new_region or '未指定'}\n"
-                                      f"水体类型构成（按样品）：{new_wb}\n")
-                    prompt_txt = (
-                        f"请结合【{new_region or '常规区域'}】的水文地质背景与各样品各自的水体类型（构成：{new_wb}），基于以上摘要给出专业解读：\n"
-                        "1. 总体电荷平衡准确性、主导水化学类型及地区成因特征；\n"
-                        "2. 若存在警告/不合格或超标样品，指出最可能的实验室/单位/漏测原因及排查建议；\n"
-                        "3. 数据可用性评价与后续复核建议（控制在 350 字以内，条理清晰）。"
-                    )
+                _diag_block = _ai_send_block_reason(ai_cfg)
+                if _diag_block:
+                    st.warning(_diag_block)
+                cbe_rows_summary = [
+                    {
+                        'sample_id': p['sample_id'],
+                        'cbe_pct': p['cbe_pct'],
+                        'sum_cation': p['sum_cation'],
+                        'sum_anion': p['sum_anion'],
+                        'status': f"{p['status']}（水体：{p.get('water_body') or default_wb}，舒卡列夫：{p['water_type']}）",
+                        'provenance_labels': p.get('provenance_labels') or [],
+                        'tds_source': p.get('tds_source'), 'ec_source': p.get('ec_source'),
+                        'EC_us_cm': p.get('EC'), 'tds': p.get('tds'),
+                    }
+                    for p in profiles
+                ]
+                summary_txt = ds.format_analysis_summary(
+                    ctx.get('workspace_title') or Path(ctx['project_path']).name,
+                    batch['source']['filename'],
+                    cbe_rows=cbe_rows_summary,
+                    qc_findings=qc_findings,
+                )
+                context_prefix = (f"采样地区/流域：{new_region or '未指定'}\n"
+                                  f"水体类型构成（按样品）：{new_wb}\n")
+                prompt_txt = (
+                    f"请结合【{new_region or '常规区域'}】的水文地质背景与各样品各自的水体类型（构成：{new_wb}），基于以上摘要给出专业解读：\n"
+                    "1. 总体电荷平衡准确性、主导水化学类型及地区成因特征；\n"
+                    "2. 若存在警告/不合格或超标样品，指出最可能的实验室/单位/漏测原因及排查建议；\n"
+                    "3. 数据可用性评价与后续复核建议（控制在 350 字以内，条理清晰）。"
+                )
+                _diag_preview = ds.chat_preview(
+                    'ai_diagnosis', prompt_txt, config=ai_cfg,
+                    summary=ds.redact_summary(context_prefix + summary_txt),
+                    fields=[{'project': ctx.get('workspace_title') or Path(ctx['project_path']).name,
+                             'batch_file': batch['source']['filename'],
+                             'region': new_region or '未指定',
+                             'water_body_composition': new_wb,
+                             'sample_ids': [p['sample_id'] for p in profiles],
+                             'qc_finding_count': len(qc_findings)}])
+                _diag_authorized = _render_send_preview(_diag_preview, 'diag_send_confirm')
+                if st.button('✨ 生成本批 AI 专业解读与异常排查', key='run_ai_diag:' + diag_key,
+                             disabled=bool(_diag_block) or not _diag_authorized):
                     with st.spinner('DeepSeek 正在结合地区与水体类型分析…'):
-                        res = ds.chat(prompt_txt, config=ai_cfg, summary=ds.redact_summary(context_prefix + summary_txt))
+                        res = ds.chat(prompt_txt, config=ai_cfg,
+                                      summary=ds.redact_summary(context_prefix + summary_txt),
+                                      preview=_diag_preview,
+                                      authorization=_diag_preview['digest'],
+                                      require_authorization=True)
                     if res.ok:
-                        diag_store[diag_key] = res.text
+                        diag_store[diag_key] = derived_wrap({'text': res.text}, _binding_qc,
+                                                    {'model': ai_cfg.get('model')})
                     else:
                         st.error(res.error)
-            if diag_store.get(diag_key):
-                st.markdown(diag_store[diag_key])
+            _diag_rec = diag_store.get(diag_key)
+            if isinstance(_diag_rec, dict) and _diag_rec.get('text') and derived_classify(
+                    _diag_rec.get('binding'), _binding_qc, 'ai_diagnosis',
+                    record_options=_diag_rec.get('options'),
+                    current_options={'model': ai_cfg.get('model')})[0]:
+                st.markdown(_diag_rec['text'])
                 st.caption('以上为 AI 辅助意见，将自动附入下方导出的图文分析报告中。')
 
-        with st.expander('🔬 AI 独立演算与软件内核双重验证', expanded=bool(dual_store.get(diag_key))):
+        with st.expander('🔬 AI 独立演算与软件内核双重验证', expanded=bool(dual_store.get(dual_key))):
             st.caption('将原始实测浓度发送给 DeepSeek 独立换算 meq/L 并计算 CBE(%)，与软件确定性内核结果逐项比对，实现双重验证。')
             st.caption('💡 建议使用思考模式模型（deepseek-reasoner 或 deepseek-flash）进行核算：非思考模式口算多步单位换算容易出错——实测 deepseek-chat 对 25 个真实样品一键核算曾 25/25 未采用（ΣC 系统性偏低）。模型在左侧「AI 辅助分析（可选）」页切换；AI 回复带逐离子清单时，系统会逐项对账，清单缺离子或逐项和对不上的演算将被判无效、不计入中位数。')
             _dv_runs = ds.normalize_dual_verify_runs(ai_cfg.get('dual_verify_runs'))
@@ -1060,7 +1465,7 @@ def render_results(ctx, svc, view, batch):
                 _dv_runs = st.selectbox(
                     '每样品验证次数', list(ds.DUAL_VERIFY_RUNS_OPTIONS),
                     index=list(ds.DUAL_VERIFY_RUNS_OPTIONS).index(_dv_runs),
-                    key='dv_runs:' + diag_key,
+                    key='dv_runs:' + dual_key,
                     help='每个样品由 AI 独立演算的次数；统计只用有效运行（逐离子清单无效的运行不计）。次数越多结论越稳、成本也越高——思考模型单次 token 消耗远高于非思考模型。选择会记入 DeepSeek 配置（与模型/Key 同一处保存），重启后保留。')
                 if (st.session_state.get('ds_overrides') or {}).get('dual_verify_runs') != _dv_runs:
                     _ov = dict(st.session_state.get('ds_overrides') or {})
@@ -1069,7 +1474,7 @@ def render_results(ctx, svc, view, batch):
             if not ai_cfg['configured']:
                 st.info('配置 DeepSeek API Key 后可使用双重验证演算功能。')
             elif profiles:
-                dv_sample = st.selectbox('选择要双重验证的样品', [p['sample_id'] for p in profiles], key='dv_sample:' + diag_key)
+                dv_sample = st.selectbox('选择要双重验证的样品', [p['sample_id'] for p in profiles], key='dv_sample:' + dual_key)
                 _dv_target0 = next(p for p in profiles if p['sample_id'] == dv_sample)
                 if _dv_target0.get('raw_ions'):
                     st.caption('本样品将发送给 AI 的原始输入（原始值与单位取自核验解释记录的 raw_unit，AI 与软件使用完全一致的输入单位）：')
@@ -1078,7 +1483,16 @@ def render_results(ctx, svc, view, batch):
                                    '软件换算 (meq/L)': i.get('meq_per_l')} for i in _dv_target0['raw_ions']],
                                  hide_index=True, width='stretch')
                 st.caption(f'本次将调用 API {_dv_runs} 次')
-                if st.button('⚡ 启动 AI 独立演算与双重验证', key='run_dual_verify:' + diag_key):
+                _dv_block = _ai_send_block_reason(ai_cfg)
+                if _dv_block:
+                    st.warning(_dv_block)
+                _dv_preview = ds.dual_verify_preview(
+                    dv_sample, _dv_target0.get('raw_ions', []),
+                    config=ai_cfg, runs=_dv_runs)
+                _dv_authorized = _render_send_preview(_dv_preview, 'dv_send_confirm')
+                if st.button('⚡ 启动 AI 独立演算与双重验证', key='run_dual_verify:' + dual_key,
+                             disabled=bool(_dv_block) or
+                             (not _dv_authorized and not _dv_preview.get('blocked'))):
                     target_p = next(p for p in profiles if p['sample_id'] == dv_sample)
                     _missing_single = ds.missing_unit_ions(target_p.get('raw_ions', []))
                     if _missing_single:
@@ -1088,7 +1502,11 @@ def render_results(ctx, svc, view, batch):
                     else:
                         with st.spinner(f'正在让 DeepSeek 对样品 {dv_sample} 独立演算 {_dv_runs} 次（取中位数）并比对…'):
                             dv_res = ds.dual_verify_cbe_multi(dv_sample, target_p.get('raw_ions', []), config=ai_cfg,
-                                                              runs=_dv_runs, software_cbe=target_p.get('cbe_pct'))
+                                                              runs=_dv_runs, software_cbe=target_p.get('cbe_pct'),
+                                                              software_reference=_software_reference(target_p),
+                                                              preview=_dv_preview,
+                                                              authorization=_dv_preview['digest'],
+                                                              require_authorization=True)
                     if dv_res.get('_blocked'):
                         pass
                     elif not dv_res.get('ok'):
@@ -1108,7 +1526,9 @@ def render_results(ctx, svc, view, batch):
                         grade = ds.dual_grade(diff_cbe)
                         adopted = dv_res.get('adopted', True)
                         adopt_reason = dv_res.get('adopt_reason', '')
-                        if not adopted and adopt_reason == 'spread_too_large':
+                        if not adopted and adopt_reason == 'incomplete_reconciliation':
+                            verdict = '⚠️ 未完成复核：缺逐离子清单或对账未完成，不算已核对，中位数不予采用（结果仅供查看）'
+                        elif not adopted and adopt_reason == 'spread_too_large':
                             verdict = f'🔴 AI 不稳定：{_dv_runs} 次演算离散度超限，中位数不予采用'
                         elif not adopted and adopt_reason == 'delta_too_large':
                             verdict = '⚠️ 差异·重点复核：中位数与软件 |ΔCBE| > 1.0，不算通过'
@@ -1124,7 +1544,10 @@ def render_results(ctx, svc, view, batch):
                             verdict += f'（已排除 1 次异常值，采用其余 {(dv_res.get("n_runs") or 1) - 1} 次中位数）'
                         if adopted and adopt_reason == 'single_run':
                             verdict += '（单次运行，未做稳定性判定）'
-                        dual_store[diag_key] = {
+                        dual_store[derived_key(_binding, 'dual_verify',
+                                               {'sample_id': dv_sample, 'runs': _dv_runs})] = {
+                            'binding': _binding,
+                            'options': {'sample_id': dv_sample, 'runs': _dv_runs},
                             'ok': True, 'sample_id': dv_sample,
                             'sw_cat': sw_cat, 'ai_cat': ai_cat, 'diff_cat': diff_cat,
                             'sw_ani': sw_ani, 'ai_ani': ai_ani, 'diff_ani': diff_ani,
@@ -1133,6 +1556,10 @@ def render_results(ctx, svc, view, batch):
                             'ai_type': '（双重验证只核算 CBE，不判型）',
                             'verdict': verdict, 'steps': ai_d.get('steps', ''),
                             'grade': grade, 'adopted': adopted, 'adopt_reason': adopt_reason,
+                            'verification_status': dv_res.get('verification_status'),
+                            'planned_runs': dv_res.get('planned_runs'),
+                            'actual_requests': dv_res.get('actual_requests'),
+                            'invalid_runs': dv_res.get('invalid_runs'),
                             'runs': dv_res.get('runs'), 'n_runs': dv_res.get('n_runs'),
                             'spread_cbe': dv_res.get('spread_cbe'),
                             'rel_spread_cation': dv_res.get('rel_spread_cation'),
@@ -1149,7 +1576,28 @@ def render_results(ctx, svc, view, batch):
                 st.caption(f'本批共 {_n_sendable_ui} 个样品 × 每样品 {_dv_runs} 次 = 共 {_n_sendable_ui * _dv_runs} 次 API 调用'
                            + (f'（另有 {len(profiles) - _n_sendable_ui} 个样品因缺单位声明不发送）' if len(profiles) > _n_sendable_ui else '')
                            + '。以上仅为调用次数：各模型单价不同，且思考模型单次调用消耗的 token 更多，总费用请按所选模型另行预估。')
-                if st.button('⚡ 一键全部核算（批量双重验证）', key='run_dual_verify_all:' + diag_key):
+                _batch_previews = {
+                    p['sample_id']: ds.dual_verify_preview(
+                        p['sample_id'], p.get('raw_ions', []),
+                        config=ai_cfg, runs=_dv_runs)
+                    for p in profiles
+                    if not ds.missing_unit_ions(p.get('raw_ions', []))
+                    and not ds.missing_basis_ions(p.get('raw_ions', []))}
+                _batch_preview = ds.build_send_preview(
+                    'dual_verify_batch', config=ai_cfg,
+                    messages=[msg for pv in _batch_previews.values()
+                              for msg in pv['messages']],
+                    fields=[{'sample_id': sid,
+                             'ions': pv['fields'][0]['ions']}
+                            for sid, pv in _batch_previews.items()],
+                    runs=len(_batch_previews) * _dv_runs)
+                _batch_preview['blocked'] = [
+                    f"样品 {p['sample_id']} 缺单位/基准声明，未发送"
+                    for p in profiles if p['sample_id'] not in _batch_previews]
+                _batch_authorized = _render_send_preview(
+                    _batch_preview, 'dv_batch_send_confirm')
+                if st.button('⚡ 一键全部核算（批量双重验证）', key='run_dual_verify_all:' + dual_key,
+                             disabled=bool(_dv_block) or not _batch_authorized):
                     rows_all = []
                     problems_all = []
                     _sendable = [p for p in profiles if not ds.missing_unit_ions(p.get('raw_ions', []))]
@@ -1159,7 +1607,8 @@ def render_results(ctx, svc, view, batch):
                                    '软件 ΣA': p.get('sum_anion'), 'AI ΣA': None, 'ΔΣA': None,
                                    '软件 CBE%': p.get('cbe_pct'), 'AI CBE%': None, 'ΔCBE': None, '分级': '',
                                    'CBE极差': None, 'ΣC相对极差%': None, 'ΣA相对极差%': None,
-                                   '一致率%': None, '采用': '', '未采用原因': '', '异常值排除': '', '结论': ''}
+                                   '一致率%': None, '复核状态': '', '计划/实际请求': '',
+                                   '采用': '', '未采用原因': '', '异常值排除': '', '结论': ''}
                         _missing_batch = ds.missing_unit_ions(p.get('raw_ions', []))
                         if _missing_batch:
                             _reason = f"缺少单位声明（离子：{'、'.join(_missing_batch)}），未发送"
@@ -1171,8 +1620,13 @@ def render_results(ctx, svc, view, batch):
                             rows_all.append(row_all)
                             progress.progress((idx + 1) / len(profiles), text=f"已完成 {idx + 1}/{len(profiles)}：{p['sample_id']}（未发送）")
                             continue
+                        _pv = _batch_previews.get(p['sample_id'])
                         res_all = ds.dual_verify_cbe_multi(p['sample_id'], p.get('raw_ions', []), config=ai_cfg,
-                                                           runs=_dv_runs, software_cbe=p.get('cbe_pct'))
+                                                           runs=_dv_runs, software_cbe=p.get('cbe_pct'),
+                                                           software_reference=_software_reference(p),
+                                                           preview=_pv,
+                                                           authorization=_pv['digest'] if _pv else None,
+                                                           require_authorization=True)
                         if res_all.get('ok'):
                             ai_d = res_all['data']
                             try:
@@ -1192,13 +1646,22 @@ def render_results(ctx, svc, view, batch):
                                 _grade = ds.dual_grade(d_cbe)
                                 _adopted = res_all.get('adopted', True)
                                 _reason_code = res_all.get('adopt_reason', '')
-                                row_all.update({'AI ΣC': a_cat, 'ΔΣC': abs(p['sum_cation'] - a_cat) if p.get('sum_cation') is not None else None,
+                                row_all.update({'复核状态': {'reconciled': '已机械对账', 'incomplete': '未完成复核', 'mismatch': '对账不符'}.get(res_all.get('verification_status'), '未完成复核'),
+                                                '计划/实际请求': f"{res_all.get('planned_runs')}/{res_all.get('actual_requests')}",
+                                                'AI ΣC': a_cat, 'ΔΣC': abs(p['sum_cation'] - a_cat) if p.get('sum_cation') is not None else None,
                                                 'AI ΣA': a_ani, 'ΔΣA': abs(p['sum_anion'] - a_ani) if p.get('sum_anion') is not None else None,
                                                 'AI CBE%': a_cbe, 'ΔCBE': d_cbe, '分级': _grade,
                                                 '一致率%': round(max(0.0, 100.0 - min(d_cbe, 5.0) / 5.0 * 100.0), 1)})
                                 _runs_txt = '、'.join(f"{r.get('cbe_pct'):.2f}" for r in (res_all.get('runs') or []) if r.get('ok'))
                                 _excl_note = ('；' + str(res_all.get('exclusion_note'))) if (res_all.get('exclusion_attempted') and res_all.get('exclusion_note')) else ''
-                                if not _adopted and _reason_code == 'spread_too_large':
+                                if not _adopted and _reason_code == 'incomplete_reconciliation':
+                                    _inc = '；'.join(res_all.get('incomplete_reasons') or ['缺逐离子清单'])
+                                    row_all.update({'采用': '未采用（未完成复核）', '未采用原因': _inc,
+                                                    '结论': '⚠️ 未完成复核，不算已核对（仅供查看）'})
+                                    problems_all.append({'样品编号': p['sample_id'], '5次CBE值': _runs_txt, 'AI中位数CBE%': a_cbe,
+                                                         '软件 CBE%': p.get('cbe_pct'), 'ΔCBE': d_cbe, 'CBE极差': _spread,
+                                                         '未采用原因': '未完成复核：' + _inc})
+                                elif not _adopted and _reason_code == 'spread_too_large':
                                     _trig = '；'.join(res_all.get('stability_triggers') or [])
                                     row_all.update({'采用': '未采用（AI 不稳定）', '未采用原因': f"稳定性闸触发：{_trig}{_excl_note}",
                                                     '结论': '🔴 AI 不稳定，中位数未采用'})
@@ -1222,10 +1685,10 @@ def render_results(ctx, svc, view, batch):
                                                     '结论': '✅ 一致' if _grade == '一致' else ('🟡 近似一致' if _grade == '近似一致' else '⚠️ 有差异（以软件内核为准）')})
                                 _inv = res_all.get('invalid_runs') or []
                                 if _inv:
-                                    _inv_txt = (f"{len(_inv)} 次清单无效未计入（第 {'、'.join(str(x['run']) for x in _inv)} 次：{_inv[0]['reason']}）")
+                                    _inv_txt = (f"{len(_inv)} 次对账/清单无效未计入（第 {'、'.join(str(x['run']) for x in _inv)} 次：{_inv[0]['reason']}）")
                                     row_all['异常值排除'] = ((row_all.get('异常值排除') + '；') if row_all.get('异常值排除') else '') + _inv_txt
                                     if not _adopted and problems_all:
-                                        problems_all[-1]['未采用原因'] += f"；另有 {len(_inv)} 次演算因清单问题判无效"
+                                        problems_all[-1]['未采用原因'] += f"；另有 {len(_inv)} 次演算因对账/清单问题判无效"
                             else:
                                 row_all['结论'] = '⚠️ AI 返回数值不完整'
                         elif res_all.get('adopt_reason') == 'all_runs_invalid':
@@ -1240,12 +1703,16 @@ def render_results(ctx, svc, view, batch):
                         rows_all.append(row_all)
                         progress.progress((idx + 1) / len(profiles), text=f"已完成 {idx + 1}/{len(profiles)}：{p['sample_id']}")
                     progress.empty()
-                    dual_store[diag_key + ':batch'] = rows_all
-                    dual_store[diag_key + ':batch_runs'] = _dv_runs
-                    dual_store[diag_key + ':problems'] = problems_all
-                batch_rows = dual_store.get(diag_key + ':batch')
+                    _batch_key = derived_key(_binding, 'dual_verify',
+                                             {'batch': True, 'runs': _dv_runs})
+                    dual_store[_batch_key] = derived_wrap(
+                        {'rows': rows_all, 'problems': problems_all}, _binding,
+                        {'batch': True, 'runs': _dv_runs})
+                _batch_rec = dual_store.get(derived_key(
+                    _binding, 'dual_verify', {'batch': True, 'runs': _dv_runs}))
+                batch_rows = _batch_rec.get('rows') if isinstance(_batch_rec, dict) else None
                 if batch_rows:
-                    st.write(f'**批量双重验证汇总**（每样品 AI 独立演算 {dual_store.get(diag_key + ":batch_runs") or _dv_runs} 次取中位数；一致率% = 100 − min(|ΔCBE|, 5) / 5 × 100；分级：|ΔCBE| ≤ 0.2 一致、0.2–1.0 近似一致、> 1.0 差异；中位数须过稳定性闸与差异闸才采用）')
+                    st.write(f'**批量双重验证汇总**（每样品 AI 独立演算 {_dv_runs} 次取中位数；一致率% = 100 − min(|ΔCBE|, 5) / 5 × 100；分级：|ΔCBE| ≤ 0.2 一致、0.2–1.0 近似一致、> 1.0 差异；中位数须过稳定性闸与差异闸才采用）')
                     st.dataframe(batch_rows, hide_index=True, width='stretch')
                     _cnt = {g: sum(1 for r in batch_rows if r.get('分级') == g) for g in ('一致', '近似一致', '差异')}
                     _cnt_txt = f"分级统计：一致 {_cnt['一致']} · 近似一致 {_cnt['近似一致']} · 差异 {_cnt['差异']}"
@@ -1253,11 +1720,22 @@ def render_results(ctx, svc, view, batch):
                     if _n_blocked:
                         _cnt_txt += f" · 未发送（缺单位） {_n_blocked}"
                     st.caption(_cnt_txt)
-                    _problems = dual_store.get(diag_key + ':problems')
+                    _problems = _batch_rec.get('problems') if isinstance(_batch_rec, dict) else None
                     if _problems:
                         st.error(f"**问题清单**：{len(_problems)} 个样品的中位数未被采用或需重点复核，逐项如下（完整清单随结果一并写入导出的 HTML 报告）：")
                         st.dataframe(_problems, hide_index=True, width='stretch')
-            dv_cur = dual_store.get(diag_key)
+            _dv_sample_cur = st.session_state.get('dv_sample:' + dual_key)
+            _dv_runs_cur = ds.normalize_dual_verify_runs(ai_cfg.get('dual_verify_runs'))
+            dv_cur = dual_store.get(derived_key(
+                _binding, 'dual_verify',
+                {'sample_id': _dv_sample_cur, 'runs': _dv_runs_cur})) \
+                if _dv_sample_cur else None
+            if dv_cur and not derived_classify(
+                    dv_cur.get('binding'), _binding, 'dual_verify',
+                    record_options=dv_cur.get('options'),
+                    current_options={'sample_id': _dv_sample_cur,
+                                     'runs': _dv_runs_cur})[0]:
+                dv_cur = None
             if dv_cur and dv_cur.get('ok'):
                 if dv_cur.get('adopted') is False and dv_cur.get('adopt_reason') == 'spread_too_large':
                     st.error(f"样品 **{dv_cur['sample_id']}** 双重验证结果：{dv_cur['verdict']}")
@@ -1286,10 +1764,13 @@ def render_results(ctx, svc, view, batch):
                                    'AI ΣA (meq/L)': round(r['sum_anion_meq'], 4),
                                    'AI CBE%': round(r['cbe_pct'], 3)} for i, r in enumerate(_runs_ok)],
                                  hide_index=True, width='stretch')
+                if dv_cur.get('verification_status') != 'reconciled':
+                    st.warning('复核状态：未完成复核（缺逐离子清单或旧格式记录），不算已核对；'
+                               f"计划/实际请求 {dv_cur.get('planned_runs')}/{dv_cur.get('actual_requests')}。")
                 _runs_invalid = [(i + 1, r) for i, r in enumerate(dv_cur.get('runs') or [])
-                                 if not r.get('ok') and r.get('error_kind') == 'breakdown_invalid']
+                                 if not r.get('ok') and r.get('error_kind') in ('breakdown_invalid', 'arithmetic_invalid', 'reconciliation_invalid', 'bad_response')]
                 if _runs_invalid:
-                    st.warning('以下演算因逐离子清单问题被判无效、未计入中位数与稳定性统计：' +
+                    st.warning('以下演算因对账/清单问题被判无效、未计入中位数与稳定性统计（失败轮次保留）：' +
                                '；'.join(f"第 {i} 次：{r.get('error', '')}" for i, r in _runs_invalid))
                     _stab_txt = (f"稳定性：CBE 极差 {dv_cur.get('spread_cbe'):.3f} 个百分点"
                                  f"（本样品阈值 {dv_cur.get('cbe_spread_gate')}）；"
@@ -1313,6 +1794,20 @@ def render_results(ctx, svc, view, batch):
                         st.warning("⚠️ **差异·重点复核**：中位数稳定性合格，但与软件 |ΔCBE| > 1.0，中位数照常展示、不算通过。"
                                    "请按上方逐项差值与 AI 演算步骤定位差异来源。")
 
+    # ---------- 导出前溯源自查（后置引导：只提示不阻断，标签照旧保留） ----------
+    _prov_exp = provenance_for_batch(batch, view.project_id, ctx['batch_id'])
+    if _prov_exp:
+        with st.expander('🧾 导出前溯源自查（不补齐也能导出，报告保留未核实标签）'):
+            if _prov_exp['items']:
+                st.markdown('**待补齐 / 待核实项：**')
+                for _item in _prov_exp['items']:
+                    st.markdown('• ' + _item)
+                if st.button('前往核对输入补齐', key='prov_export_goto_review'):
+                    go(ctx, 1)
+            else:
+                st.success('本批全部输入列的指标、单位与来源均已确认，无待补齐项。')
+            st.caption('本清单只汇总当前声明与核实状态，不改变任何判定：未补齐时报告与结果包仍按现有规则标注数据身份。')
+
     # ---------- 图文分析报告 ----------
     st.subheader('📄 生成图文分析报告（HTML / 可打印 PDF）')
     _exp_tiles = st.columns(3)
@@ -1329,8 +1824,36 @@ def render_results(ctx, svc, view, batch):
     notice_lines = []
     if artifact.get('external_input_notice'):
         notice_lines.append(artifact['external_input_notice'])
-    if any('模拟' in str(g) for g in artifact.get('external_input_authorizations', [])):
+    if any(isinstance(g, dict) and g.get('source_classification') in ('synthetic', 'simulated') for g in artifact.get('external_input_authorizations', [])):  # R11 结构化判定，备注不翻转
         notice_lines.append('本批包含模拟 / 测试数据，非实测科研结论。')
+    # 批 08：报告只纳入绑定仍为当前的派生结果；历史 AI/SI/双验不混入。
+    _diag_rec = diag_store.get(diag_key)
+    _ai_text = _diag_rec.get('text', '') if isinstance(_diag_rec, dict) and derived_classify(
+        _diag_rec.get('binding'), _binding_qc, 'ai_diagnosis',
+        record_options=_diag_rec.get('options'),
+        current_options={'model': ai_cfg.get('model')})[0] else ''
+    _rep_runs = ds.normalize_dual_verify_runs(ai_cfg.get('dual_verify_runs'))
+    _batch_rec = dual_store.get(derived_key(_binding, 'dual_verify',
+                                            {'batch': True, 'runs': _rep_runs}))
+    _batch_rows = _batch_rec.get('rows') if isinstance(_batch_rec, dict) and derived_classify(
+        _batch_rec.get('binding'), _binding, 'dual_verify',
+        record_options=_batch_rec.get('options'),
+        current_options={'batch': True, 'runs': _rep_runs})[0] else None
+    _si_rec = st.session_state.get('phreeqc_si_runs', {}).get(derived_input_key(_binding))
+    if _si_rec and not derived_classify(
+            _si_rec.get('binding'), _binding, 'si',
+            record_options=_si_rec.get('options'),
+            # R04：扩展身份变化使旧 SI 失效，不纳入报告。
+            current_options=si_current_options(
+                PROGRAM_HOME,
+                (_si_rec.get('options') or {}).get('temperature_c', 25.0)))[0]:
+        _si_rec = None
+    anonymous_report = st.toggle(
+        '匿名分享报告（整份报告样品编号改为样品1、样品2…）', value=False,
+        key='anonymous_report:' + ctx['batch_id'],
+        help='开启后报告正文、图件、QC、AI 解读、双重验证与 SI 表均不含'
+             '原样品编号，项目/批次/操作者亦不进分享件；治理标签保留。'
+             '下载前自动预检，命中残留即阻断下载。')
     report_html = build_html_report(
         project_name=ctx.get('workspace_title') or Path(ctx['project_path']).name,
         batch_name=batch['source']['filename'],
@@ -1339,23 +1862,44 @@ def render_results(ctx, svc, view, batch):
         region=new_region,
         water_body=new_wb,
         qc_findings=qc_findings,
-        ai_diagnosis=diag_store.get(diag_key, ''),
+        ai_diagnosis=_ai_text,
         dual_verify=dv_cur,
-        dual_verify_batch=dual_store.get(diag_key + ':batch'),
-        dual_verify_batch_runs=dual_store.get(diag_key + ':batch_runs'),
-        phreeqc_si=st.session_state.get('phreeqc_si_runs', {}).get(diag_key),
+        dual_verify_batch=_batch_rows,
+        dual_verify_batch_runs=_rep_runs if _batch_rows else None,
+        phreeqc_si=_si_rec,
         object_id=selected['object_id'],
         revision_id=view.revision_id,
         notice_lines=notice_lines,
+        show_piper_labels=show_piper_labels,
+        anonymous_charts=anonymous_charts,
+        anonymous_report=anonymous_report,
     )
-    st.download_button(
-        '📥 下载图文分析报告 (.html)',
-        data=report_html.encode('utf-8'),
-        file_name=f"HydroChem_Report_{ctx['batch_id'][:8]}.html",
-        mime='text/html',
-        type='primary',
-        key='download_html_report:' + diag_key,
-    )
+    _leaks = anonymous_report_precheck(
+        report_html, profiles,
+        project_title=ctx.get('workspace_title') or '',
+        # R10：回退项目目录名（无标题时报告项目名即目录名，有标题时
+        # 目录名仍可能残留在 AI/QC 文本）与地区名一并进长标识名单。
+        project_path=ctx.get('project_path') or '',
+        region=[new_region or '', ctx.get('region') or ''],
+        batch_filename=batch['source']['filename'],
+        actor=ctx.get('actor') or '',
+        object_id=selected['object_id'],
+        revision_id=view.revision_id,
+    ) if anonymous_report else []
+    if _leaks:
+        st.error('匿名报告预检未通过，已阻断下载：' + '；'.join(_leaks[:5]))
+    else:
+        st.download_button(
+            '📥 下载图文分析报告 (.html)',
+            data=report_html.encode('utf-8'),
+            file_name=('HydroChem_Report_anonymous.html' if anonymous_report
+                       else f"HydroChem_Report_{ctx['batch_id'][:8]}.html"),
+            mime='text/html',
+            type='primary',
+            key='download_html_report:' + derived_key(
+                {**_binding_qc, 'si_identity': derived_si_identity(_si_rec),
+                 'anonymous_report': anonymous_report}, 'report'),
+        )
     st.subheader('导出本批结果')
     st.caption('包含精确数值、来源追溯和状态说明。包中可能含样品编号与内部信息，请核对分享对象。')
     with st.form('export:' + ctx['batch_id'] + ':' + view.revision_id):
@@ -1373,7 +1917,12 @@ def render_results(ctx, svc, view, batch):
         latest = max(matching, key=lambda r: r['created_at'])
         status, reasons = content_status(latest, view.state, export_identity())
         if status != 'current':
-            st.info('上次导出已成为历史快照。输入或 QC 已变化，请重新生成本批结果包；历史原包仍保留。')
+            revoke_download_ready(st.session_state)
+            st.warning('本批结果包暂不可作为当前结果下载。' + '；'.join(reasons))
+            if status == 'unapproved_identity':
+                st.caption('重复生成不能解决身份审批问题。需要查阅原包时，请在完整审计与导出页明确选择历史快照。')
+            elif status == 'invalidated':
+                st.caption('请核对变更后重新生成，原包按历史保留。')
             return
         st.success('结果包已生成，无需重复生成。')
         st.caption('可以直接保存到本机文件夹；也可以使用下方的浏览器下载。')
@@ -1385,6 +1934,9 @@ def render_results(ctx, svc, view, batch):
                 st.session_state['workspace_local_export'] = {
                     'project': view.project_id, 'batch': ctx['batch_id'], 'export_id': latest['export_id'], **local}
             except Exception as exc:
+                # R08：本机保存失败撤销下载就绪，旧 ZIP/回执按钮不再显示；
+                # 历史导出文件与本地保存记录保留，不在此删除。
+                revoke_download_ready(st.session_state)
                 st.error('本机保存未完成：' + str(exc))
         saved = st.session_state.get('workspace_local_export', {})
         if (saved.get('project'), saved.get('batch'), saved.get('export_id')) == (view.project_id, ctx['batch_id'], latest['export_id']):
@@ -1404,6 +1956,9 @@ def render_results(ctx, svc, view, batch):
                 st.session_state['workspace_download'] = {'project': view.project_id, 'batch': ctx['batch_id'],
                     'revision': view.revision_id, 'download': download, 'receipt': receipt}
             except Exception as exc:
+                # R08：预检失败撤销就绪状态，旧下载按钮不得继续显示；
+                # 历史导出文件保留在项目/本地目录，不在此删除。
+                revoke_download_ready(st.session_state)
                 st.error('下载预检未通过：' + str(exc))
         dl = st.session_state.get('workspace_download', {})
         if (dl.get('project'), dl.get('batch'), dl.get('revision')) == (view.project_id, ctx['batch_id'], view.revision_id):
@@ -1442,10 +1997,13 @@ def render_workspace():
                 ctx.clear()
                 ctx.update(drafts={}, route='prepare', theme_mode='system')
                 cache.clear()
+                # 批 08：切项目清扩展快照，旧项目派生结果只留历史不冒用。
+                st.session_state.pop('workspace_current_batch', None)
+                st.session_state.pop('workspace_download', None)
                 remember(ctx)
                 st.rerun()
             st.caption('切换只返回项目列表，不会删除已保存的项目或结果。')
-        st.caption('外观：右上角 ⋮ → Light（日间）/ Dark（夜间）/ System（随系统）。')
+        st.caption('HydroChem 1.5.0 固定使用浅色主题，暂不支持切换深色或跟随系统。')
     if not ctx.get('project_path') or not ctx.get('actor'):
         render_home(ctx)
         return
@@ -1491,6 +2049,7 @@ def render_workspace():
                 ctx['batch_id'] = selected
                 ctx['drafts'].clear()
                 st.session_state.pop('workspace_download', None)
+                st.session_state.pop('workspace_current_batch', None)
                 remember(ctx)
                 st.rerun()
         if st.button('重新完整核验', key='force_verify', width='stretch'):
@@ -1505,8 +2064,8 @@ def render_workspace():
         st.caption(f"{'已核验文件未变化' if reused else '完整核验完成'} · {elapsed:.2f} 秒")
         with st.expander('保存位置与版本'):
             st.code(str(view.path), language=None)
-            _dr = get_data_root()
-            st.caption('数据根目录：' + (str(_dr) if _dr else '默认位置（文档/Codex），可在首页「数据保存位置」更改'))
+            st.caption('实际生效目录：' + effective_dirs_label()
+                       + '（可在首页「数据保存位置」更改）')
             st.caption('项目 ' + view.project_id + '\n\n版本 ' + view.revision_id)
     st.title('水样分析工作台')
     bid = ctx.get('batch_id')
@@ -1522,7 +2081,8 @@ def render_workspace():
                                     overrides=st.session_state.get('ds_overrides'))
     if not _ai_cfg_bar['configured']:
         _ds_badge = '⚪ DeepSeek 未配置'
-    elif st.session_state.get('ds_verified_key') == _ai_cfg_bar['api_key']:
+    elif st.session_state.get('ds_verified_key') == _ai_cfg_bar['api_key'] and \
+            st.session_state.get('ds_verified_endpoint') == _ai_cfg_bar['base_url']:
         _ds_badge = '✅ DeepSeek 已连通'
     else:
         _ds_badge = '⏳ DeepSeek 待验证'
@@ -1538,6 +2098,21 @@ def render_workspace():
     ])
     st.markdown(f'<div class="hc-inlinestats hc-glassbar">{html.escape(_status_line)}</div>',
                 unsafe_allow_html=True)
+    # ---------- 溯源状态胶囊（静默常驻：只读展示，不弹窗、不阻断计算与出图） ----------
+    _prov = provenance_for_batch(batch, view.project_id, bid) if batch else None
+    if _prov:
+        st.markdown(
+            f'<div class="hc-provcapsule hc-prov-{_prov["level"]}">'
+            f'<span class="hc-provdot"></span>数据溯源 · {html.escape(_prov["label"])}'
+            f'<span class="hc-provcount">{_prov["total"]} 列输入</span></div>',
+            unsafe_allow_html=True)
+        if _prov['items']:
+            with st.expander(f'溯源完整性清单 · 还差 {len(_prov["items"])} 项（点开补齐，不补也能继续）'):
+                for _item in _prov['items']:
+                    st.markdown('• ' + _item)
+                st.caption('补齐入口在「2 核对输入」：逐列确认单位与来源；外部处理数据如需改标原始实测，须先在详细工具中登记证据并正式核实。未补齐不影响计算与导出，报告会继续保留现有的未核实状态标签。')
+                if st.button('前往核对输入', key='prov_goto_review'):
+                    go(ctx, 1)
     notice_slot = st.empty()
     notice = ctx.pop('workspace_notice', None)
     if notice:

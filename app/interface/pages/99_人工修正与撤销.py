@@ -10,13 +10,10 @@
   未确认阻断，直到重新确认。
 
 如实声明：历史项目只读兼容的代码已完成，但真实项目验收未执行
-（NOT RUN）——当年验收前置检查发现原项目 audit/ 目录修改时间与锁定
-基线不一致，用户已决定跳过该阻断调查。本页不宣称历史项目兼容已验收；
+（NOT RUN）。本页不宣称历史项目兼容已验收；
 旧软件身份的项目在本版按既有保护机制只读打开，新功能适用于本版
 新建项目。
 """
-from uuid import uuid4
-
 import streamlit as st
 
 import sys as _sys
@@ -42,6 +39,8 @@ if not ctx.get('project_path') or not ctx.get('actor'):
     st.stop()
 
 from quality_service import QualityService as ReferenceCalculationService
+from derived_binding import (clear_pending_command, digest as _digest,
+                             impact_preview, pending_command)
 
 service = ReferenceCalculationService.open_project(ctx['project_path'], actor=ctx['actor'])
 view = service.get_project_view()
@@ -63,14 +62,37 @@ prep = data['preparation']
 writable = bool(view.writes_allowed)
 
 
-def _run(action, success_text):
+def _impact():
+    # 批 08：更正/撤销前预览影响——按真实依赖列出将失效并标历史的
+    # CBE/QC/诊断/已发布包/图件/SI/初稿/AI 解读（原件与回执保留）。
+    items = impact_preview(view.state, project_id=view.project_id,
+                           batch_id=bid, session=st.session_state)
+    if items:
+        st.warning('提交后以下当前结果将失效并标为历史（原件、历史结果与'
+                   '发布回执保留，须按新输入重新生成）：'
+                   + '；'.join(f"{i['label']}"
+                               + (f" {i['object_id'][:8]}" if i['object_id'] else '')
+                               for i in items))
+    else:
+        st.caption('影响预览：当前没有依赖本批输入的有效派生结果会被失效。')
+    return items
+
+
+def _run(slot, payload, action, success_text):
+    # 批 08 幂等：失败重试复用原 command_id 按原命令核对，不重复提交；
+    # 载荷变化才生成新命令。成功后清除待提交记录。
+    command_id = pending_command(st.session_state, slot, _digest(payload))
     try:
-        result = action()
-        st.success(success_text)
+        result = action(command_id)
+        clear_pending_command(st.session_state, slot)
+        st.success(success_text + ('（原命令回执，未重复提交）'
+                                   if getattr(result, 'reused', False) else ''))
         ctx['last_read_revision'] = result.revision_id
+        # 扩展快照随更正/撤销失效：清除当前快照，派生原件保留标历史。
+        st.session_state.pop('workspace_current_batch', None)
         st.rerun()
     except Exception as exc:
-        st.error(f'未完成：{exc}')
+        st.error(f'未完成（重试将按原命令核对，不会重复提交）：{exc}')
 
 
 # ---------------------------------------------------------------- 数值更正
@@ -80,28 +102,34 @@ with section_card('人工数值更正', '更正对象是已建立追溯的单元
         st.caption('当前批次尚未建立有效追溯，请先在「详细输入准备」完成结构确认并建立追溯，再回来更正。')
     else:
         records = data['trace_records']
-        labels = {t['trace_id']: (f"{t['sample_id']} · {t['ion']} · {t['cell_address']}"
-                                  f" · 原文 {t['raw_text']!r}") for t in records}
-        trace_id = st.selectbox('目标单元格', [t['trace_id'] for t in records],
-                                format_func=lambda tid: labels[tid], key='b6_correct_trace')
-        trace = next(t for t in records if t['trace_id'] == trace_id)
-        st.write(f"原始文本：{trace['raw_text']!r}；原始解析值：{trace['parsed_value']}"
-                 f"；单位以该列已确认单位为准。")
-        new_value = st.number_input('更正后的数值（有限非负数）', min_value=0.0,
-                                    value=float(trace['parsed_value'])
-                                    if trace['parsed_value'] is not None else 0.0,
-                                    format='%.6g', key='b6_correct_value')
-        reason = st.text_input('更正理由（必填，至少 5 字）', key='b6_correct_reason',
-                               placeholder='例如：实验室复测报告第 2 页更正此值')
-        ack = st.checkbox('我确认新数值与理由无误；提交后清洗结果将失效，须重新清洗',
-                          key='b6_correct_ack')
-        if st.button('提交数值更正', key='b6_correct_submit',
-                     disabled=not writable or not ack):
-            _run(lambda: service.correct_value(
-                     bid, {'trace_id': trace_id, 'new_value': float(new_value),
-                           'reason': reason},
-                     command_id=str(uuid4()), expected_revision=view.revision_id),
-                 '数值更正已保存为新版本；清洗结果已失效，请重新清洗。')
+        if not records:
+            st.caption('追溯状态为已完成，但暂无可更正的单元格记录。')
+        else:
+            labels = {t['trace_id']: (f"{t['sample_id']} · {t['ion']} · {t['cell_address']}"
+                                      f" · 原文 {t['raw_text']!r}") for t in records}
+            trace_id = st.selectbox('目标单元格', [t['trace_id'] for t in records],
+                                    format_func=lambda tid: labels[tid], key='b6_correct_trace')
+            trace = next(t for t in records if t['trace_id'] == trace_id)
+            st.write(f"原始文本：{trace['raw_text']!r}；原始解析值：{trace['parsed_value']}"
+                     f"；单位以该列已确认单位为准。")
+            new_value = st.number_input('更正后的数值（有限非负数）', min_value=0.0,
+                                        value=float(trace['parsed_value'])
+                                        if trace['parsed_value'] is not None else 0.0,
+                                        format='%.6g', key='b6_correct_value')
+            reason = st.text_input('更正理由（必填，至少 5 字）', key='b6_correct_reason',
+                                   placeholder='例如：实验室复测报告第 2 页更正此值')
+            _impact()
+            ack = st.checkbox('我确认新数值与理由无误；提交后清洗结果将失效，须重新清洗',
+                              key='b6_correct_ack')
+            if st.button('提交数值更正', key='b6_correct_submit',
+                         disabled=not writable or not ack):
+                _payload = {'trace_id': trace_id, 'new_value': float(new_value),
+                            'reason': reason}
+                _run('correct:' + bid, _payload,
+                     lambda cid: service.correct_value(
+                         bid, _payload, command_id=cid,
+                         expected_revision=view.revision_id),
+                     '数值更正已保存为新版本；清洗结果已失效，请重新清洗。')
     corrections = prep.get('corrections', [])
     if corrections:
         st.markdown('**更正记录**')
@@ -126,8 +154,10 @@ with section_card('撤销确认', '只列出当前生效的正式确认；撤销
                                   f"（{declaration['metric_selection']}）→ {record['decision']}",
                                   review_id))
     for trace_id, interpretation in prep.get('interpretations', {}).items():
-        revocable.append((f"标记解释 · {trace_id} → {interpretation['meaning']}",
-                          interpretation['review_id']))
+        # review 记录缺失时不可撤销（下方 reviews[review_id] 会 KeyError），跳过（修复批 A）
+        if interpretation.get('review_id') in reviews:
+            revocable.append((f"标记解释 · {trace_id} → {interpretation['meaning']}",
+                              interpretation['review_id']))
     if not revocable:
         st.caption('当前没有可撤销的生效确认。')
     for label, review_id in revocable:
@@ -137,13 +167,16 @@ with section_card('撤销确认', '只列出当前生效的正式确认；撤销
                        f"；当时理由：{record['reason']}")
             reason = st.text_input('撤销理由（必填，至少 5 字）',
                                    key=f'b6_revoke_reason_{review_id}')
+            _impact()
             ack = st.checkbox('我确认撤销这条确认；依赖它的清洗/追溯结果将失效',
                               key=f'b6_revoke_ack_{review_id}')
             if st.button('撤销这条确认', key=f'b6_revoke_submit_{review_id}',
                          disabled=not writable or not ack):
-                _run(lambda rid=review_id, rsn=reason: service.revoke_confirmation(
-                         bid, {'review_id': rid, 'reason': rsn},
-                         command_id=str(uuid4()), expected_revision=view.revision_id),
+                _payload = {'review_id': review_id, 'reason': reason}
+                _run('revoke:' + bid, _payload,
+                     lambda cid, pl=_payload: service.revoke_confirmation(
+                         bid, pl, command_id=cid,
+                         expected_revision=view.revision_id),
                      '确认已撤销；依赖结果已失效。')
 
 # ---------------------------------------------------------- 撤销重复来源确认
@@ -158,14 +191,16 @@ with section_card('撤销重复来源确认', '撤销后该重复组恢复未确
             st.caption(f"确认人：{decision['confirmed_by']}；当时说明：{decision['note']}")
             reason = st.text_input('撤销理由（必填，至少 5 字）',
                                    key=f"b6_duprevoke_reason_{decision['event_id']}")
+            _impact()
             ack = st.checkbox('我确认撤销这条重复来源选择',
                               key=f"b6_duprevoke_ack_{decision['event_id']}")
             if st.button('撤销这条重复确认', key=f"b6_duprevoke_submit_{decision['event_id']}",
                          disabled=not writable or not ack):
-                _run(lambda eid=decision['event_id'], rsn=reason:
-                     service.revoke_duplicate_resolution(
-                         bid, {'event_id': eid, 'reason': rsn},
-                         command_id=str(uuid4()), expected_revision=view.revision_id),
+                _payload = {'event_id': decision['event_id'], 'reason': reason}
+                _run('duprevoke:' + bid, _payload,
+                     lambda cid, pl=_payload: service.revoke_duplicate_resolution(
+                         bid, pl, command_id=cid,
+                         expected_revision=view.revision_id),
                      '重复来源确认已撤销；该重复组恢复未确认阻断。')
 
 # ---------------------------------------------------------------- 状态说明
@@ -176,8 +211,7 @@ with section_card('状态与说明'):
 - 更正或撤销后，受影响的清洗结果立即失效；已生成的计算（CBE）对象随依赖
   指纹变化不再被视为当前结果，须重新清洗/计算，不会静默沿用旧结果。
 - **历史项目只读兼容：代码已完成，真实项目验收未执行（NOT RUN）。**
-  当年验收前置检查发现原项目 `audit/` 目录修改时间与锁定基线不一致，
-  用户已决定跳过该阻断调查；本版不宣称历史项目兼容已验收。旧软件身份的
+  本版不宣称历史项目兼容已验收。旧软件身份的
   项目在本版按既有保护机制只读打开，本页功能适用于本版新建项目。
 - 清洗政策内的 ND 限值确认、配对与来源确认（计算层）不在本页撤销范围内；
   前者随清洗命令整体重跑处理，后者仍在其各自页面处理。

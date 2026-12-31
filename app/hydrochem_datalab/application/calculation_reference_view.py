@@ -95,7 +95,33 @@ class ReferenceCalculationService(CalculationService):
                 review_records = {axis: (review_by_id.get(axis_reviews.get(axis)) if axis_reviews.get(axis) else None)
                                   for axis in ("metric", "unit", "source_nature")}
                 effective = declaration.get("effective", {})
+                # 批 06 五轴：声明/核实/授权/独立性/采用值分开呈现；
+                # EC 规范化 µS/cm 与原值原单位并列（B01）。
+                _nature = effective.get("source_nature")
+                _verified = (review_records["source_nature"] or {}).get("review_state") == "user_confirmed"
+                _label = ("实测" if _nature == "measured" and _verified else
+                          "声明为实测·未核实" if _nature == "measured" else
+                          "公式派生" if _nature == "formula_derived" else "未核实")
+                _corr = next((c for c in prep.get("corrections", [])
+                              if c.get("active") and str(c.get("sample_id")) == str(sample_id)
+                              and c.get("ion") == declaration.get("metric_selection")), None)
+                _orig = cell.get("cached_value") if cell.get("is_formula") else cell.get("value")
+                _adopted = _corr.get("corrected_value") if _corr else _orig
+                _unit = effective.get("unit")
+                _ec_us = None
+                if declaration.get("metric_selection") == "EC" and type(_adopted) in (float, int):
+                    if _unit == "mS/cm":
+                        _ec_us = _adopted * 1000.0
+                    elif _unit in ("µS/cm", "μS/cm", "uS/cm"):
+                        _ec_us = float(_adopted)
                 records.append({
+                    "declared_source_nature": _nature,
+                    "source_verification_state": "formal_review" if _verified else "declared_unverified",
+                    "source_label": _label,
+                    "independence": ("independent" if _label == "实测" else
+                                     "nonindependent_derived" if _label == "公式派生" else "unknown"),
+                    "original_value": _orig, "adopted_value": _adopted,
+                    "correction": _corr, "normalized_us_cm": _ec_us,
                     "project_id": view.project_id, "batch_id": batch_id, "revision_id": view.revision_id,
                     "reference_id": reference_id, "declaration_id": declaration["declaration_id"],
                     "metric": declaration.get("metric_selection"),

@@ -6,7 +6,7 @@ from application.errors import ProjectBlockedError
 from application.models import ProjectView
 from application.preparation_codecs import load_traces,unpack
 from repository_quality import QualityRepository
-from .export_models import ExportRecord, exact, require, digest
+from .export_models import ExportRecord, exact, require, digest, VERSION
 
 
 class ExportRepository(QualityRepository):
@@ -33,7 +33,7 @@ class ExportRepository(QualityRepository):
         ns=state['exports'];exact(ns,('schema','objects','commands'),'exports')
         require(type(ns['schema']) is int and ns['schema']==1,'未知exports schema')
         require(type(ns['objects']) is dict and type(ns['commands']) is dict and len(ns['objects'])==len(ns['commands']),'导出命令/对象基数不符')
-        from .verify_bundle import verify_bundle
+        from .verify_bundle import _verify_bundle
         for eid,r in ns['objects'].items():
             ExportRecord.load(r)
             require(eid==r['export_id'] and r['project_id']==project_id,'导出对象项目/ID不符')
@@ -47,8 +47,15 @@ class ExportRepository(QualityRepository):
                 require(f.is_file() and f.stat().st_size==row['bytes'] and storage.file_sha256(f)==row['sha256'],'导出文件丢失或SHA不符')
             observed={f.relative_to(self.root).as_posix() for f in (self.root/prefix).rglob('*') if f.is_file()}
             require(observed=={r['package']['path']}|{f['path'] for f in r['files']},'导出目录存在未登记文件')
-            verified=verify_bundle(storage.relative_file(self.root,r['package']['path']),expected_package_sha=r['package']['sha256'],
-                                   expected_manifest_sha=r['manifest']['sha256'])
+            # Historical (pre-B1) packages already pinned by this record's
+            # hashes are validated for identity/integrity only, so an old
+            # over-disclosing package cannot lock the whole project; strict
+            # disclosure verification still gates download/external verify.
+            legacy=r['identity']['version']!=VERSION
+            verified=_verify_bundle(storage.relative_file(self.root,r['package']['path']),expected_package_sha=r['package']['sha256'],
+                                   expected_manifest_sha=r['manifest']['sha256'],
+                                   disclosure='legacy_record' if legacy else 'strict',
+                                   repository_identity=None if legacy else r['identity'])
             manifest=verified['manifest']
             require(manifest['export_id']==eid and manifest['project_id']==project_id and manifest['exported_at']==r['created_at']
                     and manifest['mode']==r['request']['mode'] and manifest['scope']==r['scope']
@@ -65,7 +72,7 @@ class ExportRepository(QualityRepository):
             events={e.event_id:e for e in checked_store(self.database_path).query_events()}
             for ref in r['object_refs']:
                 require(ref['read_revision_id']==r['read_revision_id'],'对象读取截面不符')
-                self.validate_ref(ref,history,events,project_id)
+                self.validate_ref(ref,history,events,project_id,legacy=legacy)
             # Read only the authority database's identity; never create another store.
             import sqlite3
             connection=sqlite3.connect(self.database_path.as_uri()+'?mode=ro',uri=True)
@@ -97,9 +104,9 @@ class ExportRepository(QualityRepository):
             anchor=r['audit_anchor'];prefix=[e for e in source_events if e.sequence<=anchor['sequence']]
             require(prefix and len(prefix)==anchor['event_count'] and prefix[-1].event_hash==anchor['head_hash'],'审计锚点不属于实际链')
             for ref in r['object_refs']:
-                self.validate_ref(ref,history,events,r['project_id'])
+                self.validate_ref(ref,history,events,r['project_id'],legacy=r['identity']['version']!=VERSION)
 
-    def validate_ref(self,ref,history,events,project_id):
+    def validate_ref(self,ref,history,events,project_id,legacy=False):
         require(ref['producer_revision_id'] in history,'来源对象生产版本不可达')
         producer=history[ref['producer_revision_id']]
         require(storage.file_sha256(self.root/'revisions'/ref['producer_revision_id']/'manifest.json')==ref['producer_manifest_sha256'],'对象生产摘要不符')
@@ -110,20 +117,30 @@ class ExportRepository(QualityRepository):
         require(ref['read_revision_id'] in history and ref['project_id']==project_id,'来源读取版本/项目不符')
         require(ref['context_sha256']==digest(artifact.get('context',artifact.get('source')))
             and ref['dependencies']==artifact.get('dependencies',{}),'来源上下文/依赖不符')
-        require(ref['source_refs']==self.source_refs(producer,artifact,ref['namespace']),'来源trace不符')
+        require(ref['source_refs']==self.source_refs(producer,artifact,ref['namespace'],bid,legacy=legacy),'来源trace不符')
         event=events[ref['terminal_event_id']]
         require(event.object_id==ref['object_id'] and event.project_id==project_id and event.batch_id==bid
                 and event.parent_event_id==ref['start_event_id'] and event.audit_run_id==ref['audit_run_id'],'来源审计关联不符')
         require(ref['required_event_ids']==list(event.details.get('required_event_ids',[])),'来源必要事件不符')
 
     @staticmethod
-    def source_refs(manifest,artifact,namespace):
+    def source_refs(manifest,artifact,namespace,batch_id=None,legacy=False):
+        # Disclosure-scoped: only the object's own batch traces, plus traces
+        # a CBE provenance explicitly cites (a cited peer trace is a true
+        # cross-batch dependency handled by export authorization).
+        # legacy=True reproduces the pre-B1 all-batch projection solely to
+        # validate historical export records already stored in a project.
         sources=[]
         for source_bid,b in manifest['state']['batches'].items():
             traces=b.get('preparation',{}).get('artifacts',{}).get('traces')
             if not traces:continue
             for t in load_traces(traces['value']).records:
-                used=namespace!='analysis' or artifact['kind']!='cbe' or any(p.get('trace_id')==t.trace_id for p in artifact.get('provenance',[]))
+                if legacy:
+                    used=namespace!='analysis' or artifact['kind']!='cbe' or any(p.get('trace_id')==t.trace_id for p in artifact.get('provenance',[]))
+                elif namespace=='analysis' and artifact['kind']=='cbe':
+                    used=any(p.get('trace_id')==t.trace_id for p in artifact.get('provenance',[]))
+                else:
+                    used=source_bid==batch_id
                 if used:sources.append({'batch_id':source_bid,'source_sha256':b['source']['sha256'],'sheet':t.sheet,
                     'excel_row':t.excel_row,'excel_column':t.excel_column,'cell':t.cell_address,'trace_id':t.trace_id})
         if namespace=='quality':
@@ -159,7 +176,7 @@ class ExportRepository(QualityRepository):
         require(len(candidates)==1,'对象生产命令缺失或多重匹配')
         m=candidates[0];a=m['state']['batches'][bid][namespace]['artifacts'][oid]
         terminal=checked_store(self.database_path).get_event(m['terminal_event_id'])
-        sources=self.source_refs(m,a,namespace)
+        sources=self.source_refs(m,a,namespace,bid)
         return {'project_id':view.project_id,'producer_revision_id':m['revision_id'],
             'producer_manifest_sha256':storage.file_sha256(self.root/'revisions'/m['revision_id']/'manifest.json'),
             'read_revision_id':view.revision_id,'batch_ids':[bid],'namespace':namespace,'kind':a['kind'],'object_id':oid,
@@ -173,10 +190,20 @@ class ExportRepository(QualityRepository):
         view=self.require_writable();require(view.revision_id==expected_revision,'读取版本已变化')
         r=view.state['exports']['objects'][export_id];p=r['publication']
         path=self.root/'revisions'/p['producer_revision_id']/'manifest.json'
+        producer=storage.read_json(path)
         events=checked_store(self.database_path)
-        return {'schema':1,'project_id':view.project_id,'export_id':export_id,'publication_state':'committed',
+        # Scoped receipt (schema 2): the full producer manifest embeds every
+        # batch's state, so it must never travel with a single-batch package.
+        # Only identity fields plus this export's own record are projected;
+        # producer_manifest_sha256 remains the anchor to the original file.
+        projection={k:copy.deepcopy(producer.get(k)) for k in
+                    ('revision_id','parent_revision_id','parent_manifest_sha256','project_id',
+                     'object_id','batch_id','command_id','terminal_event_id')}
+        projection['export_record']=copy.deepcopy(r)
+        return {'schema':2,'project_id':view.project_id,'export_id':export_id,'publication_state':'committed',
             'producer_revision_id':p['producer_revision_id'],'producer_manifest_sha256':storage.file_sha256(path),
-            'producer_manifest':storage.read_json(path),'terminal_event':events.get_event(p['terminal_event_id']).to_dict(),
+            'producer_manifest_projection':projection,
+            'terminal_event':events.get_event(p['terminal_event_id']).to_dict(),
             'start_event':events.get_event(p['start_event_id']).to_dict(),'package':copy.deepcopy(r['package']),
             'export_manifest':copy.deepcopy(r['manifest']),
             'proof_level':'verified_against_project_database_and_reachable_manifests'}

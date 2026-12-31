@@ -10,7 +10,9 @@ from .export_models import require, PRECISE_SCHEMA
 
 NUMERIC={'sum_cation_meq_L':('sum_cation','meq/L'), 'sum_anion_meq_L':('sum_anion','meq/L'),'cbe_pct':('cbe_pct','%')}
 BASE_COLUMNS=['project_id','batch_id','sample_id','branch','cbe_object_id','producer_revision_id','source_sha256',
-              *NUMERIC,'status','status_detail','missing_ions','missing_type','ions_used','ions_excluded','external_input_notice']
+              *NUMERIC,'status','status_detail','missing_ions','missing_type','ions_used','ions_excluded','external_input_notice',
+              # 批 06：来源状态标签随 CSV/精确件走，不丢标签。
+              'source_provenance_labels']
 CSV_COLUMNS=BASE_COLUMNS+[n+'_'+s for n in NUMERIC for s in ('value_kind','availability_state','confirmation_state')]+['operation_state']
 DECIMAL=re.compile(r'-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?\Z')
 
@@ -57,14 +59,16 @@ def csv_bytes(rows, columns=CSV_COLUMNS):
     return out.getvalue().encode('utf-8-sig')
 
 
-def cbe_projection(frame, *, ref, record_id, branch, source_sha, notice):
+def cbe_projection(frame, *, ref, record_id, branch, source_sha, notice, provenance_labels=None):
     displays=[];precise=[]
     for sample, row in frame.iterrows():
         d={k:'' for k in CSV_COLUMNS}
+        _labels=(provenance_labels or {}).get(str(sample),'')
         d.update(project_id=ref['project_id'],batch_id=ref['batch_ids'][0],sample_id=str(sample),branch=branch,
                  cbe_object_id=ref['object_id'],producer_revision_id=ref['producer_revision_id'],source_sha256=source_sha,
-                 external_input_notice=notice,operation_state='completed')
-        p={'sample_id':str(sample),'operation_state':'completed','values':{}}
+                 external_input_notice=notice,source_provenance_labels=_labels,operation_state='completed')
+        p={'sample_id':str(sample),'operation_state':'completed','values':{},
+           'source_provenance_labels':_labels,'external_input_notice':notice}
         for name,(source,unit) in NUMERIC.items():
             # .item converts numpy scalars without converting textual/Decimal data.
             v=row[source]
@@ -82,6 +86,9 @@ def cbe_projection(frame, *, ref, record_id, branch, source_sha, notice):
     for name in BASE_COLUMNS:
         fields.setdefault(name,{'meaning':name,'numeric_type':'text','unit':None,'csv_column':name})
     precise_doc={'precise_schema':PRECISE_SCHEMA,'project_id':ref['project_id'],'batch_id':ref['batch_ids'][0],
+        # Batch 10: top-level source summary binds CSV source_sha256 column,
+        # precise rows and identity_and_trace source_refs to one another.
+        'source_sha256':source_sha,
         'export_id':record_id,'branch':branch,'audit_run_id':ref['audit_run_id'],'result_object_id':ref['object_id'],
         'producer_revision_id':ref['producer_revision_id'],'producer_manifest_sha256':ref['producer_manifest_sha256'],
         'report_run_id':None,'report_run_id_status':'not_defined_for_cbe','source_refs':ref['source_refs'],
@@ -108,6 +115,7 @@ def verify_precise(doc, csv_content, original_frame=None):
     reader=csv.DictReader(io.StringIO(text,newline=''))
     require(reader.fieldnames==CSV_COLUMNS,'CSV字段不符')
     rows=list(reader);require(len(rows)==len(doc['rows']),'精确件/CSV行数不符')
+    require(len({r.get('source_sha256') for r in rows})<=1,'CSV来源摘要逐行不一致')
     if original_frame is not None:
         require([str(x)for x in original_frame.index]==[p['sample_id']for p in doc['rows']],'精确件/原对象样品顺序不符')
     for d,p in zip(rows,doc['rows'],strict=True):
@@ -115,6 +123,15 @@ def verify_precise(doc, csv_content, original_frame=None):
         for column,key in (('project_id','project_id'),('batch_id','batch_id'),('branch','branch'),('cbe_object_id','result_object_id'),('producer_revision_id','producer_revision_id')):
             require(d[column]==doc[key],'CSV/精确件身份不符：'+column)
         require(d['operation_state']==p['operation_state']=='completed','执行状态不符')
+        require(d.get('source_provenance_labels','')==p.get('source_provenance_labels',''),
+                'CSV/精确件来源标签不一致')
+        # Batch 10: external-input notice and source summary are part of the
+        # trace contract in every copy, not display-only decoration.
+        require(d.get('external_input_notice','')==p.get('external_input_notice',''),
+                'CSV/精确件外部输入告知不一致')
+        if doc.get('source_sha256') is not None:
+            require(d.get('source_sha256')==doc['source_sha256'],
+                    'CSV来源摘要与精确件来源摘要不一致')
         for n,(source,unit) in NUMERIC.items():
             t=p['values'][n];require(t['unit']==unit,'单位不符')
             require(d[n]==display_numeric(t),'g15展示不符')

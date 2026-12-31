@@ -14,8 +14,10 @@
   H 1.008、C 12.011、N 14.007、O 15.999、Na 22.98976928、Mg 24.305、
   S 32.06、Cl 35.45、K 39.0983、Ca 40.078、F 18.998403163。
   复算值（HCO3=61.016、CO3=60.008、SO4=96.056、NO3=62.004、NH4=18.039）
-  与本表差异 ≤ 0.002 g/mol，对 CBE（报告到 0.01%）无影响；
-  为与用户既有 Excel 保持一致，本表沿用任务书数值。
+  与本表差异 ≤ 0.002 g/mol；为与用户既有 Excel 保持一致，本表沿用
+  任务书数值。注意：该差异对 CBE 报告值影响约 0.0001pp，但对距阈值
+  ≤0.01pp 的临界样判级可翻转（K1 复现），故元素约定单独声明（见
+  ``ELEMENT_MOLAR_MASS``）且近阈值结果带临界标记。
 * 电荷数与离子分类：GB/T 5750《生活饮用水标准检验方法》与
   APHA Standard Methods (23rd ed.) 的常规水化学离子清单。
 * CBE 默认阈值 5% / 10%：Freeze & Cherry (1979) Groundwater；
@@ -45,7 +47,10 @@ STAGE = "阶段1：计算内核（无界面）"
 #: 主版本=不兼容变更，次版本=新增离子/字段，补丁=数值修正。
 #: ``explain_cbe()`` 会原样返回它，便于论文与审计记录"这份结果用的是哪套常数"。
 #: 全项目只在此处定义，其它模块一律 import，不得重复写版本号。
-CONSTANTS_VERSION = "1.0.0"
+#: 1.0.1（2026-12-27 修复批 05，用户批准方案甲）：元素氮摩尔质量由离子表
+#: 反推的 14.007 改为显式声明的实验室约定 14.0067（见 ELEMENT_MOLAR_MASS），
+#: element_N 换算相对变化 +2.14e-5；1.0.0 结果按旧约定解释。
+CONSTANTS_VERSION = "1.0.1"
 
 STATUS_PASS = "合格"
 STATUS_WARNING = "警告"
@@ -65,6 +70,30 @@ CBE_PASS_LIMIT_PCT = 5.0
 CBE_WARN_LIMIT_PCT = 10.0
 #: 阈值边界比较容差：避免 5.000000000000001 这类浮点误差被误判为"警告"
 CBE_BOUNDARY_TOL_PCT = 1e-9
+#: 近阈值临界带宽（百分点）：|CBE| 距任一判级阈值 ≤ 此值时标记「临界」
+#: 并显示未舍入值与常数版本；只标记、不改变判级规则（修复批 05）。
+CBE_NEAR_THRESHOLD_PP = 0.01
+
+#: 元素摩尔质量显式常数表（g/mol，修复批 05 起唯一来源，不得由离子表反推）。
+#: * N=14.0067：本软件声明的**实验室约定**（方案甲，用户 2026-12-27 批准），
+#:   与 NO3-N 报告惯例（因子 62.004/14.0067≈4.4267）一致，使
+#:   14.0067 mg/L as N 与 62.004 mg/L as NO3- 等摩尔精确等价（差 <1e-12）。
+#:   它不是 IUPAC 2021 常规值（14.007），但在 IUPAC 区间
+#:   [14.00643, 14.00728] 内。代价：元素与离子质量不严格可加
+#:   （14.0067+3×15.999=62.0037≠62.004，差 0.0003）——这是约定而非推导，
+#:   不得据此改离子表。SI/AI 路径（run_si.py、deepseek_service.py）同批同步。
+#: * O=15.999、H=1.008、Ca=40.078：与 IUPAC 2021 常规值/离子表一致。
+#: * C=12.012、S=32.064：离子表反推的历史值显式化（IUPAC 2021 为
+#:   12.011/32.06）；本批不改，避免与 CaCO3 因子/SI 的 S(6) 交叉变更，
+#:   如需同步 IUPAC 须单独裁决并再递增 CONSTANTS_VERSION。
+ELEMENT_MOLAR_MASS: Mapping[str, float] = MappingProxyType({
+    "N": 14.0067,
+    "O": 15.999,
+    "H": 1.008,
+    "C": 12.012,
+    "S": 32.064,
+    "Ca": 40.078,
+})
 
 # =====================================================================
 # 1. 离子表
@@ -132,8 +161,8 @@ _IONS_ROWS = (
     ("SO4",  "SO₄²⁻", "硫酸盐",  96.06,      2, CATEGORY_ANION,  True,  "必需离子"),
     ("NO3",  "NO₃⁻",  "硝酸盐",  62.004,     1, CATEGORY_ANION,  True,  "非必需但默认参与；污染指示指标"),
     ("F",    "F⁻",    "氟化物",  18.998,     1, CATEGORY_ANION,  True,  "非必需但默认参与"),
-    ("NH4",  "NH₄⁺",  "铵",      18.039,     1, CATEGORY_CATION, False, "可选离子，默认不参与 CBE。TODO(待用户决定)：报告基准是 NH4⁺ 还是 NH4-N，两者相差 18.039/14.007 倍"),
-    ("NO2",  "NO₂⁻",  "亚硝酸盐", 46.005,    1, CATEGORY_ANION,  False, "可选离子，默认不参与 CBE。TODO(待用户决定)：报告基准是 NO2⁻ 还是 NO2-N，两者相差 46.005/14.007 倍"),
+    ("NH4",  "NH₄⁺",  "铵",      18.039,     1, CATEGORY_CATION, False, "可选离子，默认不参与 CBE。TODO(待用户决定)：报告基准是 NH4⁺ 还是 NH4-N，两者相差 18.039/14.0067 倍（N 实验室约定，见 ELEMENT_MOLAR_MASS）"),
+    ("NO2",  "NO₂⁻",  "亚硝酸盐", 46.005,    1, CATEGORY_ANION,  False, "可选离子，默认不参与 CBE。TODO(待用户决定)：报告基准是 NO2⁻ 还是 NO2-N，两者相差 46.005/14.0067 倍（N 实验室约定，见 ELEMENT_MOLAR_MASS）"),
 )
 
 IONS: Mapping[str, Ion] = MappingProxyType({row[0]: Ion(*row) for row in _IONS_ROWS})
@@ -482,6 +511,8 @@ __all__ = [
     "CBE_PASS_LIMIT_PCT",
     "CBE_WARN_LIMIT_PCT",
     "CBE_BOUNDARY_TOL_PCT",
+    "CBE_NEAR_THRESHOLD_PP",
+    "ELEMENT_MOLAR_MASS",
     "CATEGORY_CATION",
     "CATEGORY_ANION",
     "Ion",

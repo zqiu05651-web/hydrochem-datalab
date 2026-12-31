@@ -18,6 +18,8 @@ for _p in (str(_HERE.parent), str(_HERE.parents[1] / 'hydrochem_datalab')):
     if _p not in _sys.path:
         _sys.path.insert(0, _p)
 from subpage_layout import page_banner, section_card, status_strip, subpage_css
+from core.reporting_basis import (BASIS_SENSITIVE_IONS, allowed_bases,
+                                    basis_label, resolve_declaration_basis)
 
 subpage_css()
 
@@ -298,6 +300,41 @@ elif step == '单位与来源':
         else:
             unit = pick('unit' + str(column), '原始单位（尚未知可留空）', service.get_reference_unit_options(declaration['metric_selection']), declaration['unit_selection'])
             nature = pick('nature' + str(column), '来源性质', SOURCE_LABELS, declaration['source_nature_selection'], format_func=lambda x: SOURCE_LABELS[x])
+            # B2: 基准敏感列逐列声明报告基准；表头建议预填，仍须正式核对。
+            basis_value = None
+            basis_reason = None
+            basis_conflict = None
+            axis_targets = ['unit', 'source_nature']
+            if declaration['metric_selection'] in BASIS_SENSITIVE_IONS:
+                basis_value = pick(
+                    'reporting_basis' + str(column), '报告基准',
+                    allowed_bases(declaration['metric_selection']),
+                    declaration.get('reporting_basis_selection')
+                    or declaration.get('reporting_basis_suggestion'),
+                    format_func=lambda v, m=declaration['metric_selection']: basis_label(m, v))
+                axis_targets.append('reporting_basis')
+                st.caption('以元素 N 计与以离子计相差数倍；总碱度以 CaCO3 计为派生 HCO3 当量、非实测。')
+                # 批 B（R02）：表头证据与所选基准冲突时，提交前即时
+                # 显示覆盖理由入口；理由随声明保存，通用核对原因不代替。
+                if basis_value:
+                    _probe = dict(declaration)
+                    _probe['reporting_basis_override_reason'] = None
+                    _resolved = resolve_declaration_basis(
+                        _probe, [], effective_basis=basis_value)
+                    basis_conflict = _resolved['basis_conflict']
+                    if basis_conflict:
+                        st.warning(
+                            declaration['column_letter'] + ' 列基准冲突：'
+                            + basis_conflict['header_evidence']
+                            + '，但声明为 '
+                            + basis_label(declaration['metric_selection'],
+                                          basis_value)
+                            + '。请改按表头证据声明，或填写覆盖理由说明依据。')
+                        basis_reason = text(
+                            'basis_reason' + str(column),
+                            '基准冲突覆盖理由（必填）',
+                            declaration.get(
+                                'reporting_basis_override_reason') or '')
             if declaration['metric_selection'] == 'TEMP':
                 st.caption('TEMP确认仅用于来源/单位登记，不代表温度合理性检查。')
             st.caption('.xlsx/.xlsm可读公式文本与已有缓存；.xls不可判定公式，缓存数值不能当作已核实实测。')
@@ -307,11 +344,21 @@ elif step == '单位与来源':
                 proof_view = service.get_evidence_reference_view(bid,purpose='source_nature_proof',
                     target=source_target,expected_revision=view.revision_id)
                 verified_source_options = proof_view['eligible_refs']
-            chosen, rr, ready = review_controls('axes' + str(column), ['unit', 'source_nature'],
+            chosen, rr, ready = review_controls('axes' + str(column), axis_targets,
                 verified_source_options=verified_source_options)
+            if basis_conflict and not (basis_reason or '').strip():
+                ready = False
             if st.button('保存此列本次核对', type='primary', key=prefix + 'save_axis', disabled=not(view.writes_allowed and ready)):
                 body = mapping_body(prep)
-                body.update(declarations={str(column): {'unit_selection': unit, 'source_nature_selection': nature}},
+                decl_edit = {'unit_selection': unit, 'source_nature_selection': nature}
+                if basis_value is not None:
+                    decl_edit['reporting_basis_selection'] = basis_value
+                if basis_conflict:
+                    # 理由排在基准之后提交：改基准清旧理由后由本值重设，
+                    # 沿用相同理由文本也不静默丢弃（批 B）。
+                    decl_edit['reporting_basis_override_reason'] = (
+                        basis_reason.strip() if basis_reason else None)
+                body.update(declarations={str(column): decl_edit},
                             reviews=[{'target': {'axis': axis, 'column': column}, **rr} for axis in chosen])
                 perform(lambda: service.save_mapping_review(bid, body, command_id=command(), expected_revision=view.revision_id))
     with section_card('一次填写多个离子列的单位候选（不默认、不含非离子）'):

@@ -6,7 +6,7 @@ import re
 from application import storage
 from application.errors import ValidationError
 
-VERSION = 'stage4-batch5-export-0.1.0'
+VERSION = 'stage4-batch5-export-0.2.0'
 PACKAGE_SCHEMA = '1.0.0'
 PRECISE_SCHEMA = 'hydrochem-precise-values/1.0.0'
 NATIVE_FILTERS = frozenset(('project_id','batch_id','sample_id','event_type','start_time','end_time','audit_run_id','actor'))
@@ -60,9 +60,28 @@ def now():
     return datetime.now(timezone.utc).isoformat()
 
 
+def normalize_authorizations(value):
+    """Explicit per-batch disclosure authorizations for true cross-batch
+    dependencies. Absent/empty stays absent so pre-B1 stored requests keep
+    normalizing to themselves (historical records remain loadable)."""
+    require(type(value) is list,'disclosure_authorizations必须是列表')
+    result=[]
+    for item in value:
+        exact(item,('batch_id','reason','acknowledged'),'disclosure_authorization')
+        storage.uuid_text(item['batch_id'])
+        require(isinstance(item['reason'],str) and len(item['reason'].strip())>=5,
+                '跨批披露授权须写明至少5字理由')
+        require(item['acknowledged'] is True,'跨批披露授权须显式确认acknowledged=true')
+        result.append({'batch_id':item['batch_id'],'reason':item['reason'].strip(),'acknowledged':True})
+    require(len({x['batch_id'] for x in result})==len(result),'跨批披露授权批次重复')
+    return sorted(result,key=lambda x:x['batch_id'])
+
+
 def normalize_request(request):
-    require(type(request) is dict and not set(request)-{'mode','batch_id','object_ids','allow_partial','filters'},'导出请求含未知字段')
+    require(type(request) is dict and not set(request)-{'mode','batch_id','object_ids','allow_partial','filters','disclosure_authorizations'},'导出请求含未知字段')
     r={'mode':'minimal_results','batch_id':None,'object_ids':[],'allow_partial':False,'filters':{},**request}
+    authorizations=normalize_authorizations(r.pop('disclosure_authorizations',[]))
+    if authorizations:r['disclosure_authorizations']=authorizations
     require(r['mode'] in MODES,'未知导出模式')
     if r['batch_id'] is not None: storage.uuid_text(r['batch_id'])
     require(type(r['object_ids']) is list and all(isinstance(x,str) for x in r['object_ids'])

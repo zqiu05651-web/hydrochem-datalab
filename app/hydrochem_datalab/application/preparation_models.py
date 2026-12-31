@@ -10,7 +10,8 @@ BASES = ('original_detection_record', 'laboratory_statement', 'user_formal_revie
 DETECTION_STATES = ('detected_quantified', 'detected_below_quantification',
     'nondetect_limit_known', 'nondetect_limit_unknown', 'missing', 'invalid_result',
     'not_applicable', 'marker_unresolved')
-AXES = ('metric', 'unit', 'source_nature')
+# B2: reporting_basis 与 metric/unit/source_nature 并列为列的一等属性。
+AXES = ('metric', 'unit', 'source_nature', 'reporting_basis')
 FUTURE = ('pairing', 'cbe', 'qc', 'diagnostics')
 
 def now():

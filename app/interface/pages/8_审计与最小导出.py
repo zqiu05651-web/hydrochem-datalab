@@ -1,18 +1,18 @@
 """Only service calls own export state, file construction and publication."""
 import json
-from uuid import uuid4
-import streamlit as st
-from batch5.export_service import ExportService
-from batch5.audit_views import AuditQueryService
-from batch5.export_models import replay_message,failure_details
-
 import sys as _sys
 from pathlib import Path as _Path
+from uuid import uuid4
 
 _HERE = _Path(__file__).resolve().parent
 for _p in (str(_HERE.parent), str(_HERE.parents[1] / 'hydrochem_datalab')):
     if _p not in _sys.path:
         _sys.path.insert(0, _p)
+
+import streamlit as st
+from batch5.export_service import ExportService
+from batch5.audit_views import AuditQueryService
+from batch5.export_models import replay_message,failure_details
 from subpage_layout import page_banner, section_card, status_strip, subpage_css
 
 subpage_css()
@@ -100,6 +100,7 @@ with section_card('③ 导出范围、预检与登记','先预检范围与状态
         if excerpt_sample:filters['sample_id']=excerpt_sample
     request={'mode':mode,'batch_id':ctx.get('batch_id')if batch_only and mode!='audit_full' else None,
              'object_ids':object_ids,'allow_partial':allow_partial if mode=='minimal_results' else False,'filters':filters}
+    st.info('导出前请检查原表。若排除行含未授权内容，请保留原件，另建移除未授权行的净表，作为新批次导入并重新核实、计算后再导出。仅在界面排除行不能授权披露。')
     if st.button('预检范围与状态',key=prefix+'preflight'):
         try:
             plan=service.preflight(request,expected_revision=revision)
@@ -109,12 +110,29 @@ with section_card('③ 导出范围、预检与登记','先预检范围与状态
     draft=ctx.get('b5_plan')
     valid=draft and draft['project_id']==view.project_id and draft['actor']==ctx['actor'] and draft['revision']==revision and draft['request']==request
     if valid:
-        st.json({'范围':draft['plan']['scope'],'CBE对象数':draft['plan']['cbe_count'],'读取版本':revision})
+        disclosure=draft['plan'].get('disclosure',{})
+        st.json({'范围':draft['plan']['scope'],'CBE对象数':draft['plan']['cbe_count'],'读取版本':revision,
+                 '身份验收':draft['plan'].get('identity_acceptance'),
+                 '披露范围':{k:disclosure.get(k)for k in ('necessary_batch_ids','disclosed_batch_ids',
+                     'authorized_batch_ids','dependencies','authorization_required','blocked')}})
+        _acc=(draft['plan'].get('identity_acceptance') or {}).get('status')
+        if _acc!='accepted':
+            st.warning('当前运行身份组合未核准（'+str(_acc)+'）：生成包不得标已验收/当前，'
+                       '代码变更须按范围重新验收并保留旧登记。哈希一致不等于科学正确。')
         st.warning(draft['plan']['share_notice'])
+        submit_request=request;authorized=True
+        if disclosure.get('blocked'):
+            st.error('本包真正依赖范围外批次证据，未逐批授权不得生成外发包。依赖理由见上方披露范围。')
+            auth_reason=st.text_input('跨批披露授权理由（至少5字，将写入披露清单）',key=prefix+'auth_reason')
+            auth_ack=st.checkbox('我明确授权披露上述依赖批次的必要证据，并知悉其样品与原表快照将随包外发。',key=prefix+'auth_ack')
+            authorized=bool(auth_ack and len(auth_reason.strip())>=5)
+            submit_request={**request,'disclosure_authorizations':[
+                {'batch_id':b,'reason':auth_reason.strip(),'acknowledged':True}
+                for b in disclosure.get('authorization_required',[])]}
         acknowledged=st.checkbox('我已核对导出范围，并知悉原样审计未脱敏，分享前需检查敏感信息。',key=prefix+'ack')
-        if st.button('生成并登记导出包',disabled=not acknowledged,key=prefix+'submit'):
+        if st.button('生成并登记导出包',disabled=not(acknowledged and authorized),key=prefix+'submit'):
             try:
-                result=service.submit(request,command_id=draft['command_id'],expected_revision=revision)
+                result=service.submit(submit_request,command_id=draft['command_id'],expected_revision=revision)
                 # A replay result's revision is historical. Current must be read independently.
                 current=service.get_project_view()
                 ctx['last_read_revision']=current.revision_id
@@ -134,8 +152,12 @@ with section_card('④ 已登记的导出包',key='b5-downloads-card'):
             selected=st.selectbox('选择导出记录',list(options),key=prefix+'saved')
             row=options[selected]
             st.json({'发布':row['publication_status'],'内容':row['content_status'],'审计截面':row['audit_freshness'],
+                     '运行身份核准状态':row['runtime_acceptance']['status'],
                      '结果生产版本':row['producer_revision_id'],'当前项目版本':row['current_revision_id'],'原因':row['reasons']})
-            history=st.checkbox('明确下载历史快照（保留原时间、ID与内容）',key=prefix+'history')
+            history=st.checkbox('明确下载历史快照（保留原时间、ID与内容）',
+                                key=prefix+'history:'+selected)
+            if row['content_status']!='current':
+                st.warning('；'.join(row['reasons']))
             if row['content_status']=='current' or history:
                 download=service.read_download(selected,expected_revision=revision,history=history)
                 st.download_button('下载已登记ZIP',download['data'],download['filename'],'application/zip',key=prefix+'download')

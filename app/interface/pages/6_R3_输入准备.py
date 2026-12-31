@@ -11,6 +11,8 @@ from quality_service import QualityService as ReferenceCalculationService
 from ui_approved_calculation import current_authorizations, authorization_metadata, NOTICE
 from application.errors import StaleRevisionError, ValidationError
 from ui_r3_components import STEPS, progress, declaration_blockers, render_fields, render_details
+from core.reporting_basis import (BASIS_SENSITIVE_IONS, allowed_bases,
+                                  basis_label, resolve_declaration_basis)
 
 import sys as _sys
 from pathlib import Path as _Path
@@ -85,6 +87,55 @@ def render_external_adoption():
                     st.error('外部来源未保存：' + str(exc))
 
 
+
+def render_basis_controls(decls, key_suffix):
+    """批 B（R02）：基准敏感列逐列基准选择 + 冲突覆盖理由入口。
+
+    必须在表单外渲染：改选基准即时刷新理由框，提交前可见。
+    返回 (bases, basis_override_reasons)，键为 column_index；
+    理由仅冲突列出现，保存时随声明提交（通用说明不代替）。
+    """
+    bases, reasons = {}, {}
+    sensitive = [d for d in decls
+                 if d['metric_selection'] in BASIS_SENSITIVE_IONS]
+    if not sensitive:
+        return bases, reasons
+    st.caption('报告基准：硝酸盐/铵/亚硝酸盐以离子计还是以元素 N 计相差数倍，'
+               '总碱度以 CaCO3 计/滴定碱度为派生 HCO3 当量、非实测；'
+               '请逐列核对实验室报告口径（随下方统一确认一并保存）。')
+    for d in sensitive:
+        options = [None, *allowed_bases(d['metric_selection'])]
+        current = (d['effective'].get('reporting_basis')
+                   or d.get('reporting_basis_selection')
+                   or d.get('reporting_basis_suggestion'))
+        sel = st.selectbox(
+            d['column_letter'] + ' · ' + d['metric_selection'] + ' 报告基准',
+            options, index=options.index(current) if current in options else 0,
+            format_func=lambda v, m=d['metric_selection']:
+                '请选择基准' if v is None else basis_label(m, v),
+            key=prefix + 'basis' + key_suffix + str(d['column_index']))
+        if sel:
+            bases[d['column_index']] = sel
+            probe = dict(d)
+            probe['reporting_basis_override_reason'] = None
+            resolved = resolve_declaration_basis(
+                probe, [], effective_basis=sel)
+            if resolved['basis_conflict']:
+                st.warning(
+                    d['column_letter'] + ' 列基准冲突：'
+                    + resolved['basis_conflict']['header_evidence']
+                    + '，但声明为 ' + basis_label(d['metric_selection'], sel)
+                    + '。请改按表头证据声明，或填写覆盖理由说明依据。')
+                reasons[d['column_index']] = st.text_input(
+                    d['column_letter'] + ' · ' + d['metric_selection']
+                    + ' 基准冲突覆盖理由（必填）',
+                    value=d.get('reporting_basis_override_reason') or '',
+                    key=prefix + 'basisreason' + key_suffix
+                    + str(d['column_index']),
+                    help='例如：已核对实验室原始记录，表头为误标，'
+                         '数值确按所选基准报告。通用说明不能代替此理由。')
+    return bases, reasons
+
 def save(payload, next_step=None, notice=None):
     if service.get_project_view().revision_id != view.revision_id:
         raise StaleRevisionError('版本已变化，拒绝覆盖；请重新读取后核对')
@@ -125,6 +176,8 @@ def render_calculation_approval():
     with section_card('采用师姐提供的结果继续计算（无需编造修正依据）'):
         st.write('这是对使用结果的明确批准。不会把数据标为原始实测，也不代表上游修正依据已核实。')
         provider=next((g['metadata']['provider'] for g in current_registrations(prep,view.project_id,bid)),'')
+        appr_bases, appr_reasons = render_basis_controls(
+            list(candidates.values()), 'appr:')
         with st.form(prefix+'approve_calculation'):
             cols=st.multiselect('批准用于计算的输入列',list(candidates),default=list(candidates),
                 format_func=lambda c:candidates[c]['column_letter']+' · '+candidates[c]['metric_selection'],key=prefix+'approval_columns')
@@ -142,6 +195,9 @@ def render_calculation_approval():
         if submitted:
             try:
                 result=service.approve_external_inputs(bid,columns=cols,units={c:units[c] for c in cols},
+                    bases={c: appr_bases[c] for c in cols if c in appr_bases},
+                    basis_override_reasons={c: appr_reasons[c] for c in cols
+                                            if c in appr_reasons},
                     provider=who,note=note,acknowledged=ack,command_id=str(uuid4()),expected_revision=view.revision_id)
                 ctx['last_read_revision']=result.revision_id
                 ctx['r3_step']=STEPS[4]
@@ -324,6 +380,8 @@ if step == STEPS[2]:
     st.subheader('单位与已核实来源的批量确认')
     st.caption('下表是已保存状态。只有本次选中的列和有明确选择的项目才会改变；留空表示保留当前声明。')
     st.caption('未提交的表单内容尚未保存，切页、刷新或关闭可能丢失；只有成功保存的声明才会恢复。')
+    bulk_bases, bulk_reasons = render_basis_controls(
+        list(declarations.values()), 'bulk:')
     with st.form(prefix + 'bulk_form'):
         selected = st.multiselect('本次适用列（请核对预览范围）', list(declarations), default=list(declarations),
             format_func=lambda col: declarations[col]['column_letter'] + ' · ' + declarations[col]['metric_selection'], key=prefix + 'columns')
@@ -351,7 +409,12 @@ if step == STEPS[2]:
                      for col, d in declarations.items() if col in selected}
             refs = [{k: e[k] for k in ('evidence_id', 'source_sha256', 'source_locator')} for e in evidence]
             try:
-                save(bulk_review(prep, selected, units, None if units_only else nature, [] if units_only else refs),
+                save(bulk_review(prep, selected, units, None if units_only else nature, [] if units_only else refs,
+                    bases={} if units_only else {c: bulk_bases[c] for c in selected
+                                                 if c in bulk_bases},
+                    basis_override_reasons={} if units_only else {
+                        c: bulk_reasons[c] for c in selected
+                        if c in bulk_reasons}),
                     notice='单位已保存，来源保持原状。外部结果如需计算，请使用“批准外部结果并继续”。' if units_only else None)
             except Exception as exc:
                 st.error('本组未保存：' + str(exc))
